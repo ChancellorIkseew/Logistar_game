@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Logistar_game.vcxproj" Id="9c91c1ef-b88b-4821-a054-59bcd3c71203" />
+</Solution>
