@@ -15,10 +15,6 @@ enum class SpectralClass : uint8_t {
     Class_WhiteDwarf   // Белый карлик
 };
 
-struct RGBA {
-    uint8_t r, g, b, a;
-};
-
 struct StarHotData {
     float x, y;                   // Координаты в пространстве
     float mass;                   // Масса в массах Солнца (M_sun)
@@ -49,7 +45,7 @@ struct GalaxyConfig {
 class GalaxyGenerator {
     static constexpr float PI_F = 3.14159265f;
 public:
-    static std::vector<StarHotData> Generate(uint32_t seed, const GalaxyConfig& config) {
+    static std::vector<StarHotData> generate(uint32_t seed, const GalaxyConfig& config) {
         std::vector<StarHotData> stars;
         stars.reserve(config.star_count);
 
@@ -133,7 +129,7 @@ public:
             star.x = final_x;
             star.y = final_y;
 
-            AssignPhysicalProperties(star, total_density, r / config.galaxy_radius, dist01(rng));
+            assignPhysicalProperties(star, total_density, r / config.galaxy_radius, dist01(rng));
 
             stars.push_back(star);
         }
@@ -142,7 +138,7 @@ public:
     }
 
 private:
-    static void AssignPhysicalProperties(StarHotData& star, float local_density, float norm_radius, float roll) {
+    static void assignPhysicalProperties(StarHotData& star, float local_density, float norm_radius, float roll) {
         // В рукавах (высокая плотность) шанс получить O/B гигант сильно выше!
         float o_b_modifier = (local_density > 1.5f) ? 3.0f : 0.2f;
 

@@ -23,13 +23,13 @@ int main() {
     Controls::readBindings();
 
     GalaxyConfig config;
-    config.star_count = 10000;
+    config.star_count = 12000;
     config.has_bar = true;
     config.arm_count = 4;
     config.arm_width = 35;
 
     uint32_t seed = 1337;
-    std::vector<StarHotData> galaxy = GalaxyGenerator::Generate(seed, config);
+    std::vector<StarHotData> galaxy = GalaxyGenerator::generate(seed, config);
 
     Camera camera(PixelCoord(2000.f, 2000.f));
     while (window.isOpen()) {
