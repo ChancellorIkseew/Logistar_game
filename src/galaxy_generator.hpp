@@ -2,17 +2,19 @@
 #include <cmath>
 #include <random>
 #include <cstdint>
+#include "engine/coords/math.hpp"
 
 // 1. Компактная структура звезды (DOD-friendly)
 enum class SpectralClass : uint8_t {
     Class_O = 0, // Голубой гигант
     Class_B,     // Бело-голубой
-    Class_A,     // Белый
-    Class_F,     // Жёлто-белый
+    Class_A_F,   // Белый, Жёлто-белый
     Class_G,     // Жёлтый (как Солнце)
     Class_K,     // Оранжевый
     Class_M,     // Красный карлик
-    Class_WhiteDwarf   // Белый карлик
+    Class_white_dwarf,   // Белый карлик
+    Class_newtron_star,
+    Class_black_hole
 };
 
 struct StarHotData {
@@ -27,13 +29,13 @@ struct GalaxyConfig {
     size_t star_count = 10000;
 
     // Размеры (в условных единицах или световых годах)
-    float galaxy_radius = 1000.0f;
-    float core_radius = 150.0f;
+    float galaxy_radius_ly = 1000.0f;
+    float core_radius_ly = 150.0f;
 
     // Параметры бара (перемычки)
     bool has_bar = true;
-    float bar_length = 350.0f;
-    float bar_width = 80.0f;
+    float bar_length_ly = 350.0f;
+    float bar_width_ly = 80.0f;
     float bar_angle_deg = 45.0f; // Угол наклона перемычки
 
     // Параметры спиральных рукавов
@@ -58,19 +60,20 @@ public:
 
         while (stars.size() < config.star_count) {
             // --- ШАГ 1: Генерация случайной точки в пределах диска ---
-            float rx = dist_sym(rng) * config.galaxy_radius;
-            float ry = dist_sym(rng) * config.galaxy_radius;
+            float rx = dist_sym(rng) * config.galaxy_radius_ly;
+            float ry = dist_sym(rng) * config.galaxy_radius_ly;
             float r = std::sqrt(rx * rx + ry * ry);
 
-            if (r > config.galaxy_radius) continue;
+            if (r > config.galaxy_radius_ly)
+                continue;
 
             // --- ШАГ 2: Расчёт карты плотности (Density Grid on-the-fly) ---
 
             // A. Базовый дисковый спад плотности
-            float density_disc = std::exp(-r / (config.galaxy_radius * 0.4f));
+            float density_disc = std::exp(-r / (config.galaxy_radius_ly * 0.4f));
 
             // B. Плотность Сферического Ядра (Bulge)
-            float density_core = (r < config.core_radius) ? std::exp(-r / (config.core_radius * 0.3f)) * 2.0f : 0.0f;
+            float density_core = (r < config.core_radius_ly) ? std::exp(-r / (config.core_radius_ly * 0.3f)) * 2.0f : 0.0f;
 
             // C. Плотность Перемычки (Bar)
             float density_bar = 0.0f;
@@ -79,20 +82,20 @@ public:
                 float rot_x = rx * std::cos(-bar_angle_rad) - ry * std::sin(-bar_angle_rad);
                 float rot_y = rx * std::sin(-bar_angle_rad) + ry * std::cos(-bar_angle_rad);
 
-                if (std::abs(rot_x) < config.bar_length && std::abs(rot_y) < config.bar_width) {
-                    float factor_x = 1.0f - (std::abs(rot_x) / config.bar_length);
-                    float factor_y = 1.0f - (std::abs(rot_y) / config.bar_width);
+                if (std::abs(rot_x) < config.bar_length_ly && std::abs(rot_y) < config.bar_width_ly) {
+                    float factor_x = 1.0f - (std::abs(rot_x) / config.bar_length_ly);
+                    float factor_y = 1.0f - (std::abs(rot_y) / config.bar_width_ly);
                     density_bar = factor_x * factor_y * 2.5f;
                 }
             }
 
             // D. Плотность Спиральных Рукавов
             float density_arms = 0.0f;
-            if (r > config.core_radius * 0.5f) {
+            if (r > config.core_radius_ly * 0.5f) {
                 float angle = std::atan2(ry, rx);
 
                 // Логарифмическая спираль: theta = ln(r / a) / b
-                float expected_angle = std::log(r / config.core_radius) / config.spiral_tightness;
+                float expected_angle = std::log(r / config.core_radius_ly) / config.spiral_tightness;
 
                 // Минимальное расстояние по углу до ближайшего рукава
                 float min_angle_diff = 100.0f;
@@ -116,24 +119,20 @@ public:
             float spawn_probability = std::min(total_density / 3.5f, 1.0f);
 
             // --- ШАГ 3: Rejection Sampling (Отбор) ---
-            if (dist01(rng) > spawn_probability) {
+            if (dist01(rng) > spawn_probability)
                 continue; // Точка отброшена, плотность слишком мала
-            }
 
+            StarHotData star{};
             // Добавляем немного нормального шума/сдвига координаты (гауссиана)
-            float final_x = rx + gauss(rng) * 5.0f;
-            float final_y = ry + gauss(rng) * 5.0f;
+            star.x = rx + gauss(rng) * 5.0f;
+            star.y = ry + gauss(rng) * 5.0f;
 
-            // --- ШАГ 4: Назначение спектрального класса, массы и цвета ---
-            StarHotData star;
-            star.x = final_x;
-            star.y = final_y;
-
-            assignPhysicalProperties(star, total_density, r / config.galaxy_radius, dist01(rng));
+            assignPhysicalProperties(star, total_density, r / config.galaxy_radius_ly, dist01(rng));
 
             stars.push_back(star);
         }
 
+        updateAge(stars, config);
         return stars;
     }
 
@@ -142,40 +141,58 @@ private:
         // В рукавах (высокая плотность) шанс получить O/B гигант сильно выше!
         float o_b_modifier = (local_density > 1.5f) ? 3.0f : 0.2f;
 
-        if (roll < 0.005f * o_b_modifier) { // Класс O (Очень редкий, голубой)
+        if (roll < 0.005f * o_b_modifier) {
             star.spectral_class = SpectralClass::Class_O;
             star.mass = 20.0f + roll * 1000.0f;
             star.color = 0x98'B0'FF'FF;
         }
-        else if (roll < 0.03f * o_b_modifier) { // Класс B (Бело-голубой)
+        else if (roll < 0.03f * o_b_modifier) {
             star.spectral_class = SpectralClass::Class_B;
             star.mass = 6.0f + roll * 100.0f;
             star.color = 0xAA'BF'FF'FF;
         }
-        else if (roll < 0.10f) { // Класс A/F (Белый)
-            star.spectral_class = SpectralClass::Class_A;
+        else if (roll < 0.10f) {
+            star.spectral_class = SpectralClass::Class_A_F;
             star.mass = 1.8f + roll * 10.0f;
             star.color = 0xF8'F7'FF'FF;
         }
-        else if (roll < 0.25f) { // Класс G (Жёлтый, как Солнце)
+        else if (roll < 0.25f) {
             star.spectral_class = SpectralClass::Class_G;
             star.mass = 0.9f + roll * 1.0f;
             star.color = 0xFF'F4'D6'FF;
         }
-        else if (roll < 0.50f) { // Класс K (Оранжевый)
+        else if (roll < 0.50f) {
             star.spectral_class = SpectralClass::Class_K;
             star.mass = 0.6f + roll * 0.5f;
             star.color = 0xFF'D2'A1'FF;
         }
-        else if (roll < 0.92f) { // Класс M (Красный карлик - самый частый)
+        else if (roll < 0.92f) {
             star.spectral_class = SpectralClass::Class_M;
             star.mass = 0.1f + roll * 0.4f;
             star.color = 0xFF'78'5A'FF;
         }
-        else { // Белый карлик (Старые остатки в ядре)
-            star.spectral_class = SpectralClass::Class_WhiteDwarf;
+        else {
+            star.spectral_class = SpectralClass::Class_white_dwarf;
             star.mass = 0.6f + roll * 0.3f;
             star.color = 0xC8'DC'FF'C8;
+        }
+    }
+
+    static void updateAge(std::vector<StarHotData>& galaxy, const GalaxyConfig& config) {
+        const float sqCoreRadius = t1::pow2f(config.core_radius_ly);
+        for (auto& star : galaxy) {
+            float sqDistance = t1::pow2f(star.x) + t1::pow2f(star.y);
+
+            if (sqDistance < sqCoreRadius) {
+                if (star.spectral_class == SpectralClass::Class_O) {
+                    star.spectral_class = SpectralClass::Class_black_hole;
+                    star.color = 0x59'59'6D'FF;
+                }
+                else if (star.spectral_class == SpectralClass::Class_B) {
+                    star.spectral_class = SpectralClass::Class_newtron_star;
+                    star.color = 0xB0'9E'C5'FF;
+                }
+            }
         }
     }
 };
