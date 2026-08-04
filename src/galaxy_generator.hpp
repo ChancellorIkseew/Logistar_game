@@ -20,18 +20,11 @@ struct RGBA {
 };
 
 struct StarHotData {
-    float x, y, z;               // Координаты в пространстве
-    float mass;                  // Масса в массах Солнца (M_sun)
+    float x, y;                   // Координаты в пространстве
+    float mass;                   // Масса в массах Солнца (M_sun)
     SpectralClass spectral_class; // Спектральный класс
-    uint32_t color;                  // Готовый цвет для отрисовки движком
+    uint32_t color;               // Готовый цвет для отрисовки движком
 };
-
-constexpr uint32_t PackRGBA(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255) {
-    return (static_cast<uint32_t>(r) << 24) |
-        (static_cast<uint32_t>(g) << 16) |
-        (static_cast<uint32_t>(b) << 8) |
-        static_cast<uint32_t>(a);
-}
 
 // 2. Параметры генератора
 struct GalaxyConfig {
@@ -54,6 +47,7 @@ struct GalaxyConfig {
 };
 
 class GalaxyGenerator {
+    static constexpr float PI_F = 3.14159265f;
 public:
     static std::vector<StarHotData> Generate(uint32_t seed, const GalaxyConfig& config) {
         std::vector<StarHotData> stars;
@@ -64,7 +58,7 @@ public:
         std::uniform_real_distribution<float> dist_sym(-1.0f, 1.0f);
         std::normal_distribution<float> gauss(0.0f, 1.0f);
 
-        const float bar_angle_rad = config.bar_angle_deg * (3.14159265f / 180.0f);
+        const float bar_angle_rad = config.bar_angle_deg * (PI_F / 180.0f);
 
         while (stars.size() < config.star_count) {
             // --- ШАГ 1: Генерация случайной точки в пределах диска ---
@@ -107,8 +101,8 @@ public:
                 // Минимальное расстояние по углу до ближайшего рукава
                 float min_angle_diff = 100.0f;
                 for (size_t i = 0; i < config.arm_count; ++i) {
-                    float arm_offset = i * (2.0f * 3.14159265f / config.arm_count);
-                    float diff = std::fmod(angle - expected_angle - arm_offset + 5.0f * 3.14159265f, 2.0f * 3.14159265f) - 3.14159265f;
+                    float arm_offset = i * (2.0f * PI_F / config.arm_count);
+                    float diff = std::fmod(angle - expected_angle - arm_offset + 5.0f * PI_F, 2.0f * PI_F) - PI_F;
                     if (std::abs(diff) < std::abs(min_angle_diff)) {
                         min_angle_diff = diff;
                     }
@@ -133,13 +127,11 @@ public:
             // Добавляем немного нормального шума/сдвига координаты (гауссиана)
             float final_x = rx + gauss(rng) * 5.0f;
             float final_y = ry + gauss(rng) * 5.0f;
-            float final_z = gauss(rng) * (30.0f * (1.0f - r / config.galaxy_radius)); // Диск уплощается к краям
 
             // --- ШАГ 4: Назначение спектрального класса, массы и цвета ---
             StarHotData star;
             star.x = final_x;
             star.y = final_y;
-            star.z = final_z;
 
             AssignPhysicalProperties(star, total_density, r / config.galaxy_radius, dist01(rng));
 
@@ -157,37 +149,37 @@ private:
         if (roll < 0.005f * o_b_modifier) { // Класс O (Очень редкий, голубой)
             star.spectral_class = SpectralClass::Class_O;
             star.mass = 20.0f + roll * 1000.0f;
-            star.color = PackRGBA(155, 176, 255, 255);
+            star.color = 0x98'B0'FF'FF;
         }
         else if (roll < 0.03f * o_b_modifier) { // Класс B (Бело-голубой)
             star.spectral_class = SpectralClass::Class_B;
             star.mass = 6.0f + roll * 100.0f;
-            star.color = PackRGBA(170, 191, 255, 255);
+            star.color = 0xAA'BF'FF'FF;
         }
         else if (roll < 0.10f) { // Класс A/F (Белый)
             star.spectral_class = SpectralClass::Class_A;
             star.mass = 1.8f + roll * 10.0f;
-            star.color = PackRGBA(248, 247, 255, 255);
+            star.color = 0xF8'F7'FF'FF;
         }
         else if (roll < 0.25f) { // Класс G (Жёлтый, как Солнце)
             star.spectral_class = SpectralClass::Class_G;
             star.mass = 0.9f + roll * 1.0f;
-            star.color = PackRGBA(255, 244, 214, 255);
+            star.color = 0xFF'F4'D6'FF;
         }
         else if (roll < 0.50f) { // Класс K (Оранжевый)
             star.spectral_class = SpectralClass::Class_K;
             star.mass = 0.6f + roll * 0.5f;
-            star.color = PackRGBA(255, 210, 161, 255);
+            star.color = 0xFF'D2'A1'FF;
         }
         else if (roll < 0.92f) { // Класс M (Красный карлик - самый частый)
             star.spectral_class = SpectralClass::Class_M;
             star.mass = 0.1f + roll * 0.4f;
-            star.color = PackRGBA(255, 120, 90, 255);
+            star.color = 0xFF'78'5A'FF;
         }
         else { // Белый карлик (Старые остатки в ядре)
             star.spectral_class = SpectralClass::Class_WhiteDwarf;
             star.mass = 0.6f + roll * 0.3f;
-            star.color = PackRGBA(200, 220, 255, 200); // Слегка прозрачный
+            star.color = 0xC8'DC'FF'C8;
         }
     }
 };
