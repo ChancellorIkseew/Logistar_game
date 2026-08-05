@@ -5,7 +5,7 @@
 #include "engine/coords/transforms.hpp"
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
-#include "game/player/camera.hpp"
+#include "player/camera.hpp"
 
 constexpr float BASE_CAMERA_ALTITUDE = 10.0f;
 constexpr Sint64 FADING_FRAME_COUNT = 2;

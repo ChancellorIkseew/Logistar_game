@@ -23,7 +23,7 @@ public:
 
     PixelCoord getStart() const noexcept { return start; }
     PixelCoord getEnd() const noexcept { return end; }
-    PixelCoord getCenter() const noexcept { return cameraCenter; }
+    PixelCoord getRealCenter() const noexcept { return cameraCenter; }
     float getMapScale() const noexcept { return mapScale; }
 
     PixelCoord fromMapToScreen(const PixelCoord mapCoord) const noexcept;

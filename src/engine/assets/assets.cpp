@@ -28,9 +28,6 @@ static void loadSounds(Audio& audio) {
 void Assets::load(Renderer& renderer) {
     loadTextures(atlas, renderer);
     loadSounds(audio);
-    indexes.load();
-    presets.load(atlas);
-    waves.load();
 
     auto path = io::folders::RES / "shaders";
     shaders.baseShader.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());

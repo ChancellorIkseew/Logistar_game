@@ -1,7 +1,7 @@
 #include "settings.hpp"
 //
+#include "engine.hpp"
 #include "engine/debug/logger.hpp"
-#include "engine/engine.hpp"
 #include "engine/gui/gui.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/util/platform/platform.hpp"
@@ -82,14 +82,14 @@ void Settings::applySettings(Engine& engine) {
     engine.getAssets().getAudio().updateVolume();
     // "muteInBackground" implemented in game_session.cpp
     //
-    engine.getMainWindow().setFPS(display.fps);
-    engine.getMainWindow().getRenderer().setVSyncMode(VSyncMode(display.vSyncMode));
-    engine.getMainWindow().setFullscreen(display.fullscreen);
+    engine.getWindow().setFPS(display.fps);
+    engine.getWindow().getRenderer().setVSyncMode(VSyncMode(display.vSyncMode));
+    engine.getWindow().setFullscreen(display.fullscreen);
     // "cameraInertia" imlemented in game_session.cpp and fr_graphics.cpp
     // "pauseOnWorldOpen" implemented in engine.cpp
     // "showDebugInfo" implemented local in .cpp files
     // "lang" implemented in gui and main_canvas
     // "guiScale" implemented in gui.cpp and fr_gui.cpp
-    engine.getMainWindow().getCursor().setType(gui.customCursor ? CursorType::arrow : CursorType::OS_default);
+    engine.getWindow().getCursor().setType(gui.customCursor ? CursorType::arrow : CursorType::OS_default);
     util::platform::Console::setVisible(Settings::gui.showConsole);
 }
