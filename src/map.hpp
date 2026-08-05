@@ -64,6 +64,8 @@ public:
         out_chunk_y = static_cast<int32_t>(std::floor(world_position_y / CHUNK_SIZE_IN_LIGHT_YEARS));
     }
 
+    const StarHotData* findNearestStar(float world_position_x, float world_position_y) const;
+
 private:
     std::vector<StarHotData> m_stars;
     std::array<uint32_t, TOTAL_CHUNKS_COUNT + 1> m_chunk_offsets{};
