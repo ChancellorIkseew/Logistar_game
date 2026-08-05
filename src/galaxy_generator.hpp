@@ -1,7 +1,8 @@
-#include <vector>
+#pragma once
 #include <cmath>
-#include <random>
 #include <cstdint>
+#include <random>
+#include <vector>
 #include "engine/coords/math.hpp"
 
 // 1. Компактная структура звезды (DOD-friendly)
@@ -21,6 +22,7 @@ struct StarHotData {
     float x, y;                   // Координаты в пространстве
     float mass;                   // Масса в массах Солнца (M_sun)
     SpectralClass spectral_class; // Спектральный класс
+    uint16_t index;
     uint32_t color;               // Готовый цвет для отрисовки движком
 };
 
@@ -126,6 +128,7 @@ public:
             // Добавляем немного нормального шума/сдвига координаты (гауссиана)
             star.x = rx + gauss(rng) * 5.0f;
             star.y = ry + gauss(rng) * 5.0f;
+            star.index = stars.size();
 
             assignPhysicalProperties(star, total_density, r / config.galaxy_radius_ly, dist01(rng));
 
