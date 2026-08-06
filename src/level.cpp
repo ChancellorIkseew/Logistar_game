@@ -49,6 +49,16 @@ void Level::draw(MainWindow& window, Assets& assets) {
             PixelCoord(2000.f, 1.f), PixelCoord(0.f, 0.f), 0.f, 0xFF'FF'FF'FF);
     }
 
+    renderer.setShaderProgram(*assets.getShaders().starShader);
+
+    float normalizedTime = std::fmod(float(window.getTimeMs()) / 1000.f, 60.0f) / 60.0f;
+    uint32_t alphaByte = static_cast<uint32_t>(normalizedTime * 255.0f);
+    uint32_t packedColor = 0xFF'FF'FF'00 | alphaByte;
+
+    renderer.draw(TextureRect(0.f, 0.f, 1.f, 1.f), PixelCoord(0.f, 0.f), PixelCoord(200.f, 200.f), PixelCoord(100.f, 100.f),
+        0.f, packedColor);
+
+    renderer.setShaderProgram(*assets.getShaders().uiShader);
     renderer.setView(1.f, PixelCoord(0.f, 0.f));
     gui->callback();
     gui->draw(renderer, assets.getAtlas());

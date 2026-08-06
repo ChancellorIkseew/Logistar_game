@@ -1,14 +1,15 @@
 # project:
 build/
 obj/
-res/scripts/
 saves/
 screenshots/
 controls.tin
 settings.tin
 
 #temporary
-res/
+res/sounds/
+res/music/
+res/lang/
 libs/
 
 # logs:

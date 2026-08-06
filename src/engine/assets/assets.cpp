@@ -32,11 +32,6 @@ void Assets::load(Renderer& renderer) {
     auto path = io::folders::RES / "shaders";
     shaders.baseShader.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
     shaders.lightingShader.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, true));
-    shaders.additiveLightShader.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, false));
-    shaders.squareShadowShader.emplace(path / "vertex_lighting.glsl", path / "fragment_shadow.glsl", Pipeline(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, false));
-    shaders.emergeShader.emplace(path / "vertex.glsl", path / "fragment_emerge.glsl", Pipeline());
-    shaders.shieldShader.emplace(path / "vertex.glsl", path / "fragment_shield.glsl", Pipeline());
-    shaders.buildBeamShader.emplace(path / "vertex.glsl", path / "fragment_build_beam.glsl", Pipeline());
-    shaders.vignetteShader.emplace(path / "vertex.glsl", path / "fragment_vignette.glsl", Pipeline());
+    shaders.starShader.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
     shaders.uiShader.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
 }
