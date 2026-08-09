@@ -13,7 +13,7 @@ static PixelCoord startLatin;
 static PixelCoord startCyrilic;
 static PixelCoord atlasSize;
 
-static t1_finline void drawGlyph(Renderer& renderer, char32_t symbol, const PixelCoord position, const uint32_t color) noexcept {
+void text::drawGlyph(Renderer& renderer, char32_t symbol, const PixelCoord position, const uint32_t color) noexcept {
     TextureRect glyphRect = TextureRect(startLatin.x, startLatin.y, GLYPH_SIZE / atlasSize.x, GLYPH_SIZE / atlasSize.y);
     if (symbol >= CYRILIC_BEGIN) {
         glyphRect.x = startCyrilic.x;
@@ -26,11 +26,11 @@ static t1_finline void drawGlyph(Renderer& renderer, char32_t symbol, const Pixe
     renderer.draw(glyphRect, position, PixelCoord(GLYPH_SIZE, GLYPH_SIZE), PixelCoord(0.f, 0.f), 0.f, color);
 }
 
-void text::drawString(Renderer& renderer, const std::u32string_view text, const PixelCoord position, const uint32_t color) {
+void text::drawString(Renderer& renderer, const std::string_view text, const PixelCoord position, const uint32_t color) {
     PixelCoord glyphPosition = PixelCoord(t1::ceil(position));
     for (const auto it : text) {
         if (it != ' ')
-            drawGlyph(renderer, it, glyphPosition, color);
+            text::drawGlyph(renderer, it, glyphPosition, color);
         glyphPosition.x += GLYPH_SIZE / 2.0f;
     }
 }

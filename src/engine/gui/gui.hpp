@@ -20,7 +20,6 @@ public:
 
     void draw(Renderer& renderer, const Atlas& atlas);
     virtual void drawDiegeticElements(Renderer& renderer) = 0;
-    void translate(const std::string& lang);
     virtual void callback();
     void addToOverlay(std::unique_ptr<mingui::Container> container);
     bool overlapsWorld() const { return mainCanvas.hasOverlay(); }

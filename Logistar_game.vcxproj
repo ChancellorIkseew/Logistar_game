@@ -19,28 +19,13 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="libs\include\MINGUI\src\button.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\checkbox.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\clickable.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\container.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\form.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\icon.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\icon_button.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\label.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\layout.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\main_canvas.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\render_queue.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\selector.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\text_edit.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\ui_context.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\ui_node.cpp" />
-    <ClCompile Include="libs\include\MINGUI\src\utf8.cpp" />
     <ClCompile Include="src\engine.cpp" />
     <ClCompile Include="src\engine\assets\assets.cpp" />
     <ClCompile Include="src\engine\audio\audio.cpp" />
     <ClCompile Include="src\engine\audio\sound_queue.cpp" />
     <ClCompile Include="src\engine\debug\logger.cpp" />
     <ClCompile Include="src\engine\gui\gui.cpp" />
+    <ClCompile Include="src\engine\gui\t1_ui_renderer.cpp" />
     <ClCompile Include="src\engine\io\archive.cpp" />
     <ClCompile Include="src\engine\io\comon_pathes.cpp" />
     <ClCompile Include="src\engine\io\folders.cpp" />
@@ -73,32 +58,6 @@
     <ClCompile Include="src\player\camera.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="libs\include\MINGUI\core\config.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\form_validator.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\localization.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\main_canvas.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\palette.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\point.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\text_edit.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\ui_context.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\ui_context_bridge.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\ui_defs.hpp" />
-    <ClInclude Include="libs\include\MINGUI\core\utf8.hpp" />
-    <ClInclude Include="libs\include\MINGUI\render\primitives.hpp" />
-    <ClInclude Include="libs\include\MINGUI\render\render_bridge.hpp" />
-    <ClInclude Include="libs\include\MINGUI\render\render_queue.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\abstract_button.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\button.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\checkbox.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\clickable.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\container.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\form.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\icon.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\icon_button.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\label.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\layout.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\selector.hpp" />
-    <ClInclude Include="libs\include\MINGUI\widgets\ui_node.hpp" />
     <ClInclude Include="src\config.hpp" />
     <ClInclude Include="src\engine.hpp" />
     <ClInclude Include="src\engine\assets\assets.hpp" />
@@ -227,7 +186,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;mingui_win64_d.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)libs\MSVC_lib</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
@@ -248,7 +207,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;mingui_win64.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)libs\MSVC_lib</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
@@ -267,7 +226,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;mingui_win64_d.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)libs\MSVC_lib</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
@@ -288,7 +247,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;SDL3_Mixer.lib;zlib.lib;mingui_win64.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)libs\MSVC_lib</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
