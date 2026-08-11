@@ -59,6 +59,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\config.hpp" />
+    <ClInclude Include="src\draw_grid.hpp" />
     <ClInclude Include="src\engine.hpp" />
     <ClInclude Include="src\engine\assets\assets.hpp" />
     <ClInclude Include="src\engine\assets\shaders.hpp" />

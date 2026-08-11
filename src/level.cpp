@@ -3,6 +3,7 @@
 #include "engine/assets/assets.hpp"
 #include "engine/gui/menu_gui.hpp"
 #include "engine/window/window.hpp"
+#include "draw_grid.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -21,20 +22,6 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Pi
 
 void Level::update() {
 
-}
-
-static void drawGrid(Renderer& renderer, const Camera& camera) {
-    constexpr uint32_t GRID_COLOR = 0xFF'FF'FF'FF;
-    const float scale = camera.getMapScale();
-    auto toScreen = [&camera](int x, int y) noexcept { return t1::floor(camera.fromMapToScreen(PixelCoord(x, y))); };
-
-    for (int i = 1; i < 20; ++i) {
-        renderer.drawRect(toScreen(-1000 + 100 * i, -1000), PixelCoord(1.f, 2000.f * scale), PixelCoord(0, 0), 0.f, GRID_COLOR);
-    }
-
-    for (int i = 1; i < 20; ++i) {
-        renderer.drawRect(toScreen(-1000, -1000 + 100 * i), PixelCoord(2000.f * scale, 1.f), PixelCoord(0, 0), 0.f, GRID_COLOR);
-    }
 }
 
 void Level::draw(MainWindow& window, Assets& assets) {
