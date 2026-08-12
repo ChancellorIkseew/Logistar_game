@@ -9,6 +9,7 @@
 class FrStarInfo : public Container {
     Label* x = nullptr;
     Label* y = nullptr;
+    Label* name = nullptr;
     Engine& engine;
 public:
     FrStarInfo(Engine& engine) :
@@ -16,9 +17,11 @@ public:
         auto names = addNode(new Layout(Orientation::vertical));
         names->addNode(new Label("X"));
         names->addNode(new Label("Y"));
+        names->addNode(new Label("Name"));
         auto stats = addNode(new Layout(Orientation::vertical));
         x = stats->addNode(new Label("0"));
         y = stats->addNode(new Label("0"));
+        name = stats->addNode(new Label("0"));
     }
 
     void callback(UIContext& context) {
@@ -28,6 +31,8 @@ public:
             return;
         x->setText(std::format("{}", star->x));
         y->setText(std::format("{}", star->y));
+        name->setText(std::format("{}{}-{}", char('A' + char((star->x + 1000.f) / 100.f)),
+            int((star->y + 1000.f) / 100.f), star->index_in_chunk + 1));
         markDirty();
     }
 };

@@ -18,11 +18,11 @@ enum class SpectralClass : uint8_t {
     Class_black_hole
 };
 
-struct StarHotData {
+struct Star {
     float x, y;                   // Координаты в пространстве
     float mass;                   // Масса в массах Солнца (M_sun)
     SpectralClass spectral_class; // Спектральный класс
-    uint16_t index;
+    uint16_t index_in_chunk;
     uint32_t color;               // Готовый цвет для отрисовки движком
 };
 
@@ -49,8 +49,8 @@ struct GalaxyConfig {
 class GalaxyGenerator {
     static constexpr float PI_F = 3.14159265f;
 public:
-    static std::vector<StarHotData> generate(uint32_t seed, const GalaxyConfig& config) {
-        std::vector<StarHotData> stars;
+    static std::vector<Star> generate(uint32_t seed, const GalaxyConfig& config) {
+        std::vector<Star> stars;
         stars.reserve(config.star_count);
 
         std::mt19937 rng(seed);
@@ -124,11 +124,10 @@ public:
             if (dist01(rng) > spawn_probability)
                 continue; // Точка отброшена, плотность слишком мала
 
-            StarHotData star{};
+            Star star{};
             // Добавляем немного нормального шума/сдвига координаты (гауссиана)
             star.x = rx + gauss(rng) * 5.0f;
             star.y = ry + gauss(rng) * 5.0f;
-            star.index = stars.size();
 
             assignPhysicalProperties(star, total_density, r / config.galaxy_radius_ly, dist01(rng));
 
@@ -140,7 +139,7 @@ public:
     }
 
 private:
-    static void assignPhysicalProperties(StarHotData& star, float local_density, float norm_radius, float roll) {
+    static void assignPhysicalProperties(Star& star, float local_density, float norm_radius, float roll) {
         // В рукавах (высокая плотность) шанс получить O/B гигант сильно выше!
         float o_b_modifier = (local_density > 1.5f) ? 3.0f : 0.2f;
 
@@ -181,7 +180,7 @@ private:
         }
     }
 
-    static void updateAge(std::vector<StarHotData>& galaxy, const GalaxyConfig& config) {
+    static void updateAge(std::vector<Star>& galaxy, const GalaxyConfig& config) {
         const float sqCoreRadius = t1::pow2f(config.core_radius_ly);
         for (auto& star : galaxy) {
             float sqDistance = t1::pow2f(star.x) + t1::pow2f(star.y);

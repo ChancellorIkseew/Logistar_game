@@ -8,7 +8,7 @@
 #include "galaxy_generator.hpp"
 
 // Чанк теперь является стандартным std::span
-using Chunk = std::span<const StarHotData>;
+using Chunk = std::span<const Star>;
 
 class Map {
 public:
@@ -24,7 +24,7 @@ public:
     static constexpr int32_t HALF_GRID_HEIGHT_CHUNKS = GRID_HEIGHT_CHUNKS / 2;
 
     // Передача сгенерированных звезд, их сортировка, присвоение индексов и построение сетки
-    void loadStars(std::vector<StarHotData> generated_stars);
+    void loadStars(std::vector<Star> generated_stars);
 
     // Получение чанка по целочисленным координатам чанка (chunk_x, chunk_y)
     Chunk getChunk(int32_t chunk_x, int32_t chunk_y) const {
@@ -48,12 +48,12 @@ public:
     }
 
     // Доступ к конкретной звезде по ее сквозному индексу за O(1)
-    const StarHotData& getStarByIndex(uint16_t star_index) const {
+    const Star& getStarByIndex(uint16_t star_index) const {
         return m_stars[star_index];
     }
 
     // Полный доступ ко всем звездам карты (для итерации или рендеринга всей галактики)
-    std::span<const StarHotData> allStars() const {
+    std::span<const Star> allStars() const {
         return m_stars;
     }
 
@@ -64,10 +64,10 @@ public:
         out_chunk_y = static_cast<int32_t>(std::floor(world_position_y / CHUNK_SIZE_IN_LIGHT_YEARS));
     }
 
-    const StarHotData* findNearestStar(float world_position_x, float world_position_y) const;
+    const Star* findNearestStar(float world_position_x, float world_position_y) const;
 
 private:
-    std::vector<StarHotData> m_stars;
+    std::vector<Star> m_stars;
     std::array<uint32_t, TOTAL_CHUNKS_COUNT + 1> m_chunk_offsets{};
 
     // Расчет плоского индекса массива [0...399] с ограничением по границам (std::clamp)
@@ -75,7 +75,7 @@ private:
         int32_t local_chunk_x = std::clamp(chunk_x + HALF_GRID_WIDTH_CHUNKS, 0, GRID_WIDTH_CHUNKS - 1);
         int32_t local_chunk_y = std::clamp(chunk_y + HALF_GRID_HEIGHT_CHUNKS, 0, GRID_HEIGHT_CHUNKS - 1);
 
-        return static_cast<uint32_t>(local_chunk_y * GRID_WIDTH_CHUNKS + local_chunk_x);
+        return static_cast<uint32_t>(local_chunk_x + local_chunk_y * GRID_WIDTH_CHUNKS);
     }
 
     uint32_t calculateChunkIndexByWorldPosition(float world_position_x, float world_position_y) const {

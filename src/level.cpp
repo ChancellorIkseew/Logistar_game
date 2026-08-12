@@ -16,7 +16,7 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Pi
     config.arm_width = 35;
 
     uint32_t seed = 1337;
-    std::vector<StarHotData> galaxy = GalaxyGenerator::generate(seed, config);
+    std::vector<Star> galaxy = GalaxyGenerator::generate(seed, config);
     map.loadStars(galaxy);
 }
 

@@ -1,6 +1,8 @@
 #include "map.hpp"
+//
+#include <ranges>
 
-void Map::loadStars(std::vector<StarHotData> generated_stars) {
+void Map::loadStars(std::vector<Star> generated_stars) {
     m_stars = std::move(generated_stars);
 
     if (m_stars.empty()) {
@@ -9,29 +11,22 @@ void Map::loadStars(std::vector<StarHotData> generated_stars) {
     }
 
     // 1. Сортируем звезды: сначала по номеру чанка, затем внутри чанка по X и Y
-    std::sort(m_stars.begin(), m_stars.end(), [this](const StarHotData& first_star, const StarHotData& second_star) {
-        uint32_t first_chunk_index = calculateChunkIndexByWorldPosition(first_star.x, first_star.y);
-        uint32_t second_chunk_index = calculateChunkIndexByWorldPosition(second_star.x, second_star.y);
+    std::sort(m_stars.begin(), m_stars.end(), [this](const Star& first, const Star& second) {
+        uint32_t first_chunk_index = calculateChunkIndexByWorldPosition(first.x, first.y);
+        uint32_t second_chunk_index = calculateChunkIndexByWorldPosition(second.x, second.y);
 
-        if (first_chunk_index != second_chunk_index) {
+        if (first_chunk_index != second_chunk_index)
             return first_chunk_index < second_chunk_index;
-        }
-        if (first_star.x != second_star.x) {
-            return first_star.x < second_star.x;
-        }
-        return first_star.y < second_star.y;
+        if (first.y != second.y)
+            return first.y < second.y;
+        return first.x < second.x;
         });
-
-    // 2. Назначаем каждой звезде ее финальный сквозной индекс в векторе
-    for (uint16_t star_index = 0; star_index < static_cast<uint16_t>(m_stars.size()); ++star_index) {
-        m_stars[star_index].index = star_index;
-    }
 
     // 3. Заполняем массив смещений чанков (CSR формат)
     m_chunk_offsets.fill(0);
 
     // Подсчитываем количество звезд в каждом чанке
-    for (const StarHotData& star : m_stars) {
+    for (const Star& star : m_stars) {
         uint32_t chunk_index = calculateChunkIndexByWorldPosition(star.x, star.y);
         ++m_chunk_offsets[chunk_index + 1];
     }
@@ -40,9 +35,18 @@ void Map::loadStars(std::vector<StarHotData> generated_stars) {
     for (size_t chunk_index = 1; chunk_index <= TOTAL_CHUNKS_COUNT; ++chunk_index) {
         m_chunk_offsets[chunk_index] += m_chunk_offsets[chunk_index - 1];
     }
+
+    for (size_t i = 0; i < TOTAL_CHUNKS_COUNT; ++i) {
+        const uint32_t chunk_start = m_chunk_offsets[i];
+        const uint32_t chunk_size = m_chunk_offsets[i + 1] - chunk_start;
+        std::span<Star> chunk(m_stars.data() + chunk_start, chunk_size);
+        for (auto&& [index_in_chunk, star] : std::views::enumerate(chunk)) {
+            star.index_in_chunk = index_in_chunk;
+        }
+    }
 }
 
-const StarHotData* Map::findNearestStar(float world_position_x, float world_position_y) const {
+const Star* Map::findNearestStar(float world_position_x, float world_position_y) const {
     if (m_stars.empty())
         return nullptr;
 
@@ -67,24 +71,24 @@ const StarHotData* Map::findNearestStar(float world_position_x, float world_posi
         getChunk(base_chunk_x + offset_x, base_chunk_y + offset_y)
     };
 
-    uint16_t best_star_index = 0;
+    const Star* best_star = nullptr;
     float min_distance_squared = std::numeric_limits<float>::max();
     bool star_found = false;
 
     // 4. Ищем минимальное расстояние среди звезд выбранных чанков
     for (const Chunk& chunk : chunks_to_check) {
-        for (const StarHotData& star : chunk) {
+        for (const Star& star : chunk) {
             float delta_x = star.x - world_position_x;
             float delta_y = star.y - world_position_y;
             float distance_squared = (delta_x * delta_x) + (delta_y * delta_y);
 
             if (distance_squared < min_distance_squared) {
                 min_distance_squared = distance_squared;
-                best_star_index = star.index;
+                best_star = &star;
                 star_found = true;
             }
         }
     }
 
-    return &m_stars[best_star_index];
+    return best_star;
 }
