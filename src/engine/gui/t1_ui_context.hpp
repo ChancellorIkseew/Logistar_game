@@ -2,7 +2,7 @@
 #include "MINGUI/core/ui_context_bridge.hpp"
 #include "MINGUI/widgets/clickable.hpp"
 #include "engine/audio/audio.hpp"
-#include "engine/window/input/input.hpp"
+#include "engine/window/input/bindnames.hpp"
 
 class T1_UIContext : public mingui::UIContextBridge {
     Audio& audio;
@@ -10,12 +10,12 @@ public:
     ~T1_UIContext() final = default;
     T1_UIContext(Input& input, Audio& audio) : audio(audio) {
         UIContextBridge::mousePosition = mingui::Point(input.getMouseCoord());
-        UIContextBridge::mouseClicked = input.jactive(LMB);
+        UIContextBridge::mouseClicked = input.jactiveOrRepeated(LMB);
 
-        UIContextBridge::textInput.delete_ = input.jactive(Delete);
-        UIContextBridge::textInput.backspace_ = input.jactive(Backspace);
-        UIContextBridge::textInput.arrowLeft_ = input.jactive(Arrow_left);
-        UIContextBridge::textInput.arrowRight_ = input.jactive(Arrow_right);
+        UIContextBridge::textInput.delete_ = input.jactiveOrRepeated(Delete);
+        UIContextBridge::textInput.backspace_ = input.jactiveOrRepeated(Backspace);
+        UIContextBridge::textInput.arrowLeft_ = input.jactiveOrRepeated(Arrow_left);
+        UIContextBridge::textInput.arrowRight_ = input.jactiveOrRepeated(Arrow_right);
 
         UIContextBridge::textInput.textEntered = input.getTextEntered();
     }

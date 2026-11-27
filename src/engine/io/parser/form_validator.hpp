@@ -1,5 +1,5 @@
 #pragma once
-#include "MINGUI/core/form_validator.hpp"
+#include <MINGUI/core/form_validator.hpp>
 
 struct Uint64Validator : mingui::Validator {
     const uint64_t min, max;
@@ -68,6 +68,12 @@ struct FloatValidator : mingui::Validator {
 };
 struct ANSIValidator : mingui::Validator {
     ANSIValidator() = default;
+    bool isValid(const char32_t symbol) const final;
+    void validateText(std::string& text) const final;
+    void validateValue(std::string& text) const final;
+};
+struct FilenameValidator : mingui::Validator {
+    FilenameValidator() = default;
     bool isValid(const char32_t symbol) const final;
     void validateText(std::string& text) const final;
     void validateValue(std::string& text) const final;

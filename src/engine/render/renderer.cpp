@@ -147,23 +147,29 @@ void Renderer::drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
-void Renderer::createAtlasTexture(const Surface& surface) {
-    if (!surface.raw())
+void Renderer::createAtlasTexture(const PNGImage& image) {
+    /*if (!surface.raw())
         return;
     Surface converted(SDL_ConvertSurface(surface.raw(), SDL_PIXELFORMAT_RGBA32));
     if (!converted.raw())
-        return;
+        return;*/
     using TextureData = const unsigned char*;
-    atlasTexture.emplace(converted.raw()->w, converted.raw()->h, static_cast<TextureData>(converted.raw()->pixels));
+
+    
+
+    atlasTexture.emplace(image.width, image.height, static_cast<TextureData>(image.data.data()));
 }
 
+#include "surface.hpp"
+
 Surface Renderer::takeScreenshot() const {
+    /*
     const int width = static_cast<int>(viewportSize.x);
     const int height = static_cast<int>(viewportSize.y);
     Surface surface(SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA32));
     if (!surface.raw())
         return surface; /*null object*/
-    constexpr int SCREEN_BUFFER = 0;
+    /*constexpr int SCREEN_BUFFER = 0;
     glBindFramebuffer(GL_READ_FRAMEBUFFER, SCREEN_BUFFER);
     GLint oldAlignment;
     glGetIntegerv(GL_PACK_ALIGNMENT, &oldAlignment);
@@ -178,5 +184,7 @@ Surface Renderer::takeScreenshot() const {
         uint8_t* bottomRow = pixels + (height - 1 - i) * pitch;
         std::swap_ranges(topRow, topRow + pitch, bottomRow);
     }
-    return surface;
+    return surface;*/
+
+    return Surface(nullptr);
 }

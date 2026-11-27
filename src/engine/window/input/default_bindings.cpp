@@ -2,6 +2,7 @@
 //
 #include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_mouse.h"
+#include "bindnames.hpp"
 
 std::unordered_map<std::string, Binding> Controls::bindings = {
     {LMB, Binding(SDL_BUTTON_LEFT, InputType::mouse, false)},
@@ -10,10 +11,10 @@ std::unordered_map<std::string, Binding> Controls::bindings = {
     {Arrow_left, Binding(SDL_SCANCODE_LEFT, InputType::keyboard, false)},
     {Arrow_right, Binding(SDL_SCANCODE_RIGHT, InputType::keyboard, false)},
     {Backspace, Binding(SDL_SCANCODE_BACKSPACE, InputType::keyboard, false)},
+    {Delete, Binding(SDL_SCANCODE_DELETE, InputType::keyboard, false)},
     {Copy, Binding(SDL_SCANCODE_C, InputType::keyboard, false)},
     {Cut, Binding(SDL_SCANCODE_X, InputType::keyboard, false)},
     {Paste, Binding(SDL_SCANCODE_V, InputType::keyboard, false)},
-    {Delete, Binding(SDL_SCANCODE_DELETE, InputType::keyboard, false)},
     {Escape, Binding(SDL_SCANCODE_ESCAPE, InputType::keyboard, false)},
 
     {Build_Shoot, Binding(SDL_BUTTON_LEFT, InputType::mouse)},

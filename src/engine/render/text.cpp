@@ -28,7 +28,7 @@ void text::drawGlyph(Renderer& renderer, char32_t symbol, const PixelCoord posit
 
 void text::drawString(Renderer& renderer, const std::string_view text, const PixelCoord position, const uint32_t color) {
     PixelCoord glyphPosition = PixelCoord(t1::ceil(position));
-    for (const auto it : text) {
+    for (const char it : text) {
         if (it != ' ')
             text::drawGlyph(renderer, it, glyphPosition, color);
         glyphPosition.x += GLYPH_SIZE / 2.0f;

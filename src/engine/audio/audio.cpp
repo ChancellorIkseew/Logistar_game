@@ -32,7 +32,7 @@ Audio::Audio() {
         throw std::runtime_error(SDL_MIXER_ERROR + SDL_GetError());
     mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
     if (!mixer) {
-        logger.error() << SDL_MIXER_ERROR + SDL_GetError();
+        logger.error("{}{}", SDL_MIXER_ERROR, SDL_GetError());
         return;
     }
     fillPool(worldTrackPool, mixer);
@@ -57,20 +57,24 @@ Audio::~Audio() {
     freePool(worldTrackPool);
     freePool(uiTrackPool);
     freePool(musicTrackPool);
+    for (auto& state : loopTrackPool) {
+        MIX_DestroyTrack(state.track);
+    }
     MIX_DestroyMixer(mixer);
     MIX_Quit();
 }
 
-void Audio::loadSound(const std::string& name, const std::filesystem::path& path) {
+void Audio::loadSound(const std::filesystem::path& path) {
+    std::string name = path.filename().stem().string();
     if (sounds.contains(name)) {
-        logger.warning() << "Track already exists." << path.filename().string();
+        logger.warning("Track already exists: \"{}\".", name);
         return;
     }
     std::string blob = io::readFile(path, io::Log::only_error);
     SDL_IOStream* stream = SDL_IOFromConstMem(blob.data(), blob.size());
     MIX_Audio* audio = MIX_LoadAudio_IO(mixer, stream, false, true);
     if (!audio) {
-        logger.error() << "Failed to load audio: " << name << ". " << SDL_GetError();
+        logger.error("Failed to load audio: \"{}\". {}", name, SDL_GetError());
         return;
     }
     const Sint64 frames = MIX_GetAudioDuration(audio);
@@ -161,13 +165,28 @@ void Audio::endFrame() {
     }
 }
 
-void Audio::playUI(const std::string& id) {
-    if (MIX_Track* track = findFreeTrack(uiTrackPool))
-        playMono(sounds[id].audio, track);
+bool Audio::isMusicPlaying() const {
+    for (MIX_Track* track : musicTrackPool) {
+        if (MIX_TrackPlaying(track))
+            return true;
+    }
+    return false;
+}
+
+void Audio::stopMusic() {
+    for (MIX_Track* track : musicTrackPool) {
+        MIX_StopTrack(track, FADING_FRAME_COUNT);
+    }
 }
 
 void Audio::playMusic(const std::string& id) {
+    stopMusic();
     if (MIX_Track* track = findFreeTrack(musicTrackPool))
+        playMono(sounds[id].audio, track);
+}
+
+void Audio::playUI(const std::string& id) {
+    if (MIX_Track* track = findFreeTrack(uiTrackPool))
         playMono(sounds[id].audio, track);
 }
 

@@ -46,7 +46,7 @@ void GUI::draw(Renderer& renderer, const Atlas& atlas) {
         mainCanvas.resize(mainWindow.getSize());
 
     if (showAtlas)
-        renderer.draw(atlas.getComonTextureRect(), PixelCoord(0, 0), atlas.getSize());
+        renderer.draw(FULL_UV_RECT, PixelCoord(0, 0), atlas.getSize());
     if (showGUI) {
         T1_UIRenderer uiRenderer(renderer);
         mainCanvas.draw(uiRenderer);

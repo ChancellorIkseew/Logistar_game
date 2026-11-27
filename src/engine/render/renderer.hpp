@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include "engine/coords/pixel_coord.hpp"
@@ -14,6 +15,7 @@ class RenderGeometry;
 class ShaderProgram;
 class Surface;
 struct TextureRect;
+struct PNGImage;
 
 enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
 
@@ -56,7 +58,7 @@ public:
     void drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
         const PixelCoord p2, const PixelCoord p3, const uint32_t color);
 
-    void createAtlasTexture(const Surface& surface);
+    void createAtlasTexture(const PNGImage& surface);
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Surface takeScreenshot() const;

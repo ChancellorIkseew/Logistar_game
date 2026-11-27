@@ -9,59 +9,58 @@
 constexpr int MAX_PACK_ATTEMPTS = 5;
 static debug::Logger logger("atlas_packer");
 
-static SDL_Point calculateSize(const int square, const int maxWidth, const int maxHeight) {
+static PixelCoord calculateSize(const int square, const int maxWidth, const int maxHeight) {
     int w = maxWidth, h = maxHeight;
     if (maxWidth >= maxHeight)
         h = std::max(square / maxWidth, maxHeight);
     else
         w = std::max(square / maxHeight, maxWidth);
-    w = std::bit_ceil(static_cast<uint32_t>(w));
-    h = std::bit_ceil(static_cast<uint32_t>(h));
-    logger.info() << "1st packing attempt size: " << w << " " << h;
-    return SDL_Point(w, h);
+    w = std::bit_ceil(uint32_t(w));
+    h = std::bit_ceil(uint32_t(h));
+    logger.info("1st packing attempt size: x{} y{}", w, h);
+    return PixelCoord(w, h);
 }
 
-SDL_Point packer::arrangeRects(std::unordered_map<std::string, SDL_Rect>& atlas) {
+PixelCoord packer::arrangeRects(std::unordered_map<std::string, TextureRect>& atlas) {
     std::vector<stbrp_rect> rects(atlas.size());
     int square = 0, maxWidth = 0, maxHeight = 0;
     int i = 0;
     for (const auto& [name, rect] : atlas) {
-        rects[i].id = i;
-        rects[i].w = rect.w + 1;
-        rects[i].h = rect.h + 1;
-        if (rect.w + 1 > maxWidth)
-            maxWidth = rect.w + 1;
-        if (rect.h + 1 > maxHeight)
-            maxHeight = rect.h + 1;
-        square += (rect.w + 1) * (rect.h + 1);
+        stbrp_rect stbRect{ .id = i, .w = stbrp_coord(rect.w + 1.f), .h = stbrp_coord(rect.h + 1.f) };
+        if (stbRect.w > maxWidth)
+            maxWidth = stbRect.w;
+        if (stbRect.h > maxHeight)
+            maxHeight = stbRect.h;
+        square += stbRect.w * stbRect.h;
+        rects[i] = stbRect;
         ++i;
     }
-    SDL_Point size = calculateSize(square, maxWidth, maxHeight);
+    PixelCoord size = calculateSize(square, maxWidth, maxHeight);
     //
     std::vector<stbrp_node> nodes(atlas.size());
     stbrp_context context;
     for (i = 1;; ++i) {
-        stbrp_init_target(&context, size.x, size.y, nodes.data(), static_cast<int>(nodes.size()));
-        int result = stbrp_pack_rects(&context, rects.data(), static_cast<int>(rects.size()));
+        stbrp_init_target(&context, int(size.x), int(size.y), nodes.data(), int(nodes.size()));
+        int result = stbrp_pack_rects(&context, rects.data(), int(rects.size()));
         if (result != 0)
             break;
         if (i >= MAX_PACK_ATTEMPTS) {
-            logger.error() << "Packing failed. Attempts: " << i << ". Final attemtp size: " << size.x << " " << size.y;
+            logger.error("Packing failed. Attempts: {}. Final attemtp size: x{} y{}", i, size.x, size.y);
             break;
         }
         if (size.x >= size.y)
-            size.y *= 2;
+            size.y *= 2.f;
         else
-            size.x *= 2;
+            size.x *= 2.f;
     }
     //
     i = 0;
     for (auto& [name, rect] : atlas) {
-        rect.x = rects[i].x;
-        rect.y = rects[i].y;
-        logger.debug() << "Texture placed: \"" << name << "\" position: " << rect.x << " " << rect.y;
+        rect.x = float(rects[i].x);
+        rect.y = float(rects[i].y);
+        logger.debug("Texture placed: \"{}\" position: x{} y{}", name, rect.x, rect.y);
         ++i;
     }
-    logger.info() << "Atlas packed. Size: " << size.x << " " << size.y;
+    logger.info("Atlas packed. Size: x{} y{}", size.x, size.y);
     return size;
  }
