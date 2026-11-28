@@ -1,15 +1,15 @@
 #include "atlas.hpp"
 //
-#include <SDL3/SDL_render.h>
-#include <unordered_map>
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
 #include "packer/packer.hpp"
 #include "renderer.hpp"
 #include "load_png.hpp"
-#include "surface.hpp"
 
-static void blitImage(const PNGImage& src, PNGImage& dst, const PixelCoord position) {
+namespace fs = std::filesystem;
+static debug::Logger logger("texture_atlas");
+
+static void blitImage(const Image& src, Image& dst, const PixelCoord position) {
     const int channels = src.channels;
     const size_t srcLine = size_t(src.width) * channels;
     const size_t dstLine = size_t(dst.width) * channels;
@@ -22,104 +22,33 @@ static void blitImage(const PNGImage& src, PNGImage& dst, const PixelCoord posit
     }
 }
 
-namespace fs = std::filesystem;
-constexpr Uint32 TRANSPARENT = 0U;
-static debug::Logger logger("texture_atlas");
-
 void Atlas::addTexture(const fs::path& path) {
     std::string name = path.filename().stem().string();
-    if (atlas.contains(name)) {
-        logger.warning("Texture already exists: \"{}\".", name);
-        return;
-    }
+    if (atlas.contains(name))
+        return logger.warning("Texture already exists: '{}'.", name);
     std::string blob = io::readFile(path, io::Log::only_error);
-    PNGImage image = loadPNG(blob);
-
-    //SDL_IOStream* stream = SDL_IOFromConstMem(blob.data(), blob.size());
-    //Surface surface(SDL_LoadPNG_IO(stream, true));
-    //if (!surface.raw()) {
-        //logger.error("Texture was not created. File: {} Error: {}", path.string(), SDL_GetError());
-        //return;
-    //}
-
-
-
+    Image image = loadPNG(blob);
+    if (!image.valid())
+        return logger.error("Failed to load image: '{}'.", name);
     atlas.emplace(name, TextureRect(0.f, 0.f, float(image.width), float(image.height)));
     temporarySurfaces.emplace(name, std::move(image));
 }
 
 void Atlas::build(Renderer& renderer) {
-    if (atlas.empty()) {
-        logger.error("Atlas::build — атлас пуст, size=0");
-        return;
-    }
+    Image whiteRect(1, 1);
+    whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
+    atlas.emplace("white_rect", TextureRect(0.f, 0.f, float(whiteRect.width), float(whiteRect.height)));
+    temporarySurfaces.emplace("white_rect", std::move(whiteRect));
 
     size = packer::arrangeRects(atlas);
+    Image common(size.x, size.y);
 
-    PNGImage common;
-    common.width = size.x;
-    common.height = size.y;
-    common.channels = 4;
-    common.data.assign(common.width * common.height * common.channels, 0);
-
-
-    /*
-    Surface commonSurface(SDL_CreateSurface(
-        int(size.x), int(size.y), SDL_PIXELFORMAT_RGBA32
-    ));
-    if (!commonSurface.raw()) {
-        logger.error("SDL_CreateSurface failed: {}", SDL_GetError());
-        return;
-    }
-    SDL_FillSurfaceRect(commonSurface.raw(), nullptr, TRANSPARENT);
-    */
     for (auto& [name, rect] : atlas) {
-        const SDL_Rect sdlRect{
-            .x = int(rect.x), .y = int(rect.y),
-            .w = int(rect.w), .h = int(rect.h),
-        };
         auto& srcImage = temporarySurfaces.at(name);
-        /*
-        // 1. Число каналов должно совпадать с форматом!
-        //    Либо требуйте RGBA в loadPNG, либо выбирайте формат по channels.
-        SDL_PixelFormat fmt;
-        int pitch;
-        switch (srcImage.channels) {
-        case 3:
-            fmt = SDL_PIXELFORMAT_RGB24;
-            pitch = srcImage.width * 3;
-            break;
-        case 4:
-            fmt = SDL_PIXELFORMAT_RGBA32;
-            pitch = srcImage.width * 4;
-            break;
-        default:
-            logger.error("Texture \"{}\" has unsupported channels={}",
-                name, srcImage.channels);
-            continue;
-        }
-
-        Surface src(SDL_CreateSurfaceFrom(
-            srcImage.width, srcImage.height, fmt,
-            srcImage.data.data(), pitch
-        ));
-        if (!src.raw()) {
-            logger.error("SDL_CreateSurfaceFrom failed for \"{}\": {}",
-                name, SDL_GetError());
-            continue;
-        }
-
-        SDL_BlitSurface(src.raw(), nullptr, commonSurface.raw(), &sdlRect);
-        */
-
         if (common.channels == srcImage.channels) {
-            logger.attention("trying create {}", name);
             blitImage(srcImage, common, PixelCoord(rect.x, rect.y));
         }
 
-
-
-        // Нормализуем в UV [0..1]
         rect.x /= size.x;
         rect.y /= size.y;
         rect.w /= size.x;
@@ -134,7 +63,7 @@ void Atlas::build(Renderer& renderer) {
 TextureRect Atlas::at(const std::string& name) const noexcept {
     if (atlas.contains(name))
         return atlas.at(name);
-    logger.error("Texture was not created yet or does not exist: \"{}\".", name);
+    logger.error("Texture was not created yet or does not exist: '{}'.", name);
     return NULL_TEXTURE_RECT;
 }
 

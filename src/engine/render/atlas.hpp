@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include "config.hpp"
 #include "engine/coords/pixel_coord.hpp"
-//#include "surface.hpp"
+#include "image.hpp"
 #include "texture_rect.hpp"
 #include "load_png.hpp"
 
@@ -13,7 +13,7 @@ class Renderer;
 class Atlas {
     PixelCoord size;
     std::unordered_map <std::string, TextureRect> atlas;
-    std::unordered_map <std::string, PNGImage> temporarySurfaces;
+    std::unordered_map <std::string, Image> temporarySurfaces;
 public:
     Atlas() = default;
     //

@@ -5,16 +5,16 @@
 #include <thread>
 #include "engine/debug/logger.hpp"
 #include "engine/io/folders.hpp"
-#include "engine/render/surface.hpp"
+#include "engine/io/io.hpp"
+#include "engine/render/load_png.hpp"
 
 static std::filesystem::path ICON_PATH = io::folders::RES / "icon.png";
 static debug::Logger logger("main_window");
 
 static inline void loadIcon(SDL_Window* window) {
-    Surface iconSurface(SDL_LoadPNG(ICON_PATH.string().c_str()));
-    if (!iconSurface.raw())
-        logger.error("Could not Load image from file {}", ICON_PATH.string());
-    SDL_SetWindowIcon(window, iconSurface.raw());
+    Image image = loadPNG(io::readFile(ICON_PATH));
+    SDL_Surface* surface = SDL_CreateSurfaceFrom(image.width, image.height, SDL_PIXELFORMAT_RGBA32, image.data.data(), 4);
+    SDL_SetWindowIcon(window, surface);
 }
 
 SDLContext::SDLContext(const std::string& title, const PixelCoord size) {
@@ -98,16 +98,16 @@ void MainWindow::takeScreenshot(const std::filesystem::path& path) const {
         logger.error("Failed to create or find directory.");
         return;
     }
-    Surface windowSurface = renderer.takeScreenshot();
-    if (!windowSurface.raw()) {
+    Image screenshoot = renderer.takeScreenshot();
+    if (screenshoot.data.empty()) {
         logger.error("Failed to take screenshot.");
         return;
-    }
+    }/*
     std::thread thread([path, windowSurface = std::move(windowSurface)]() mutable {
         if (SDL_SavePNG(windowSurface.raw(), path.string().c_str()))
             logger.info("Screenshot saved. Path: {}", path.string());
         else
             logger.error("SDL_SavePNG error: {}", SDL_GetError());
         });
-    thread.detach();
+    thread.detach();*/
 }

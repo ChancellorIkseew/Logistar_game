@@ -13,9 +13,8 @@ typedef struct SDL_GLContextState* SDL_GLContext;
 class LightmapFramebuffer;
 class RenderGeometry;
 class ShaderProgram;
-class Surface;
 struct TextureRect;
-struct PNGImage;
+struct Image;
 
 enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
 
@@ -58,10 +57,10 @@ public:
     void drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
         const PixelCoord p2, const PixelCoord p3, const uint32_t color);
 
-    void createAtlasTexture(const PNGImage& surface);
+    void createAtlasTexture(const Image& surface);
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
-    Surface takeScreenshot() const;
+    Image takeScreenshot() const;
 private:
     t1_disable_copy_and_move(Renderer)
 };

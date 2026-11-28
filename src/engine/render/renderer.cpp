@@ -5,6 +5,7 @@
 #include "atlas.hpp"
 #include "glad/glad.h"
 #include "framebuffer.hpp"
+#include "image.hpp"
 #include "render_geometry.hpp"
 #include "shader_program.hpp"
 
@@ -147,7 +148,7 @@ void Renderer::drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
-void Renderer::createAtlasTexture(const PNGImage& image) {
+void Renderer::createAtlasTexture(const Image& image) {
     /*if (!surface.raw())
         return;
     Surface converted(SDL_ConvertSurface(surface.raw(), SDL_PIXELFORMAT_RGBA32));
@@ -160,9 +161,7 @@ void Renderer::createAtlasTexture(const PNGImage& image) {
     atlasTexture.emplace(image.width, image.height, static_cast<TextureData>(image.data.data()));
 }
 
-#include "surface.hpp"
-
-Surface Renderer::takeScreenshot() const {
+Image Renderer::takeScreenshot() const {
     /*
     const int width = static_cast<int>(viewportSize.x);
     const int height = static_cast<int>(viewportSize.y);
@@ -186,5 +185,5 @@ Surface Renderer::takeScreenshot() const {
     }
     return surface;*/
 
-    return Surface(nullptr);
+    return Image();
 }

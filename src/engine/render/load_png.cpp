@@ -1,13 +1,10 @@
-
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
-#include <stdexcept>
-#include <cmath>
-#include <bit>
 #include <ZLIB/zlib.h>
-#include "engine/io/archive.hpp"
+#include "load_png.hpp"
 
 // ---------- big-endian чтение ----------
 static constexpr uint32_t readU32BigEndian(const uint8_t* p) {
@@ -26,20 +23,14 @@ static int paeth(int a, int b, int c) {
     return c;
 }
 
-// ---------- результат ----------
-struct PNGImage {
-    int width;
-    int height;
-    int channels; // 1 (gray), 2 (gray+α), 3 (RGB), 4 (RGBA)
-    std::vector<uint8_t> data;
-};
-
 // ---------- главная функция ----------
-PNGImage loadPNG(const std::string& blob) {
+Image loadPNG(const std::string& blob) {
     // 1. Проверка сигнатуры PNG
     constexpr uint8_t SIGNATURE[8] = { 0x89, 'P','N','G', 0x0D, 0x0A, 0x1A, 0x0A };
-    if (blob.size() < 8 || std::memcmp(blob.data(), SIGNATURE, 8) != 0)
-        throw std::runtime_error("не PNG");
+    if (blob.size() < 8 || std::memcmp(blob.data(), SIGNATURE, 8) != 0) {
+        //throw std::runtime_error("не PNG");
+        return Image();
+    } 
 
     // 2. Проход по чанкам
     int width = 0, height = 0, bit_depth = 0, color_type = 0;
@@ -59,10 +50,14 @@ PNGImage loadPNG(const std::string& blob) {
             height = int(readU32BigEndian(data + 4));
             bit_depth = data[8];
             color_type = data[9];
-            if (bit_depth != 8)
-                throw std::runtime_error("поддерживается только 8-бит");
-            if (data[12] != 0)
-                throw std::runtime_error("interlace не поддерживается");
+            if (bit_depth != 8) {
+                //throw std::runtime_error("поддерживается только 8-бит");
+                return Image();
+            }
+            if (data[12] != 0) {
+                //throw std::runtime_error("interlace не поддерживается");
+                return Image();
+            }
         }
         else if (std::strcmp(type, "IDAT") == 0) {
             idat.insert(idat.end(), data, data + len);
@@ -81,7 +76,8 @@ PNGImage loadPNG(const std::string& blob) {
     case 4: channels = 2; break; // grayscale + alpha
     case 6: channels = 4; break; // RGBA
     default:
-        throw std::runtime_error("color type не поддерживается (palette пропущен)");
+        //throw std::runtime_error("color type не поддерживается (palette пропущен)");
+        return Image();
     }
 
     // 4. zlib-декомпрессия/*
@@ -89,8 +85,11 @@ PNGImage loadPNG(const std::string& blob) {
     const size_t raw_size = (stride + 1) * height;   // +1 байт на фильтр в каждой строке
     std::vector<uint8_t> raw(raw_size);
     uLong out_len = uLong(raw_size);
-    if (uncompress(raw.data(), &out_len, idat.data(), uLong(idat.size())) != Z_OK)
-        throw std::runtime_error("zlib: ошибка декомпрессии");
+    if (uncompress(raw.data(), &out_len, idat.data(), uLong(idat.size())) != Z_OK) {
+        // throw std::runtime_error("zlib: ошибка декомпрессии");
+        return Image();
+    }
+        
     raw.resize(out_len);
 
 
@@ -112,32 +111,18 @@ PNGImage loadPNG(const std::string& blob) {
             int x = src[i];
             int v;
             switch (filter) {
-            case 0: v = x;                 break;   // None
+            case 0: v = x;                  break;   // None
             case 1: v = x + a;              break;   // Sub
             case 2: v = x + b;              break;   // Up
             case 3: v = x + (a + b) / 2;    break;   // Average
             case 4: v = x + paeth(a, b, c); break;   // Paeth
-            default: throw std::runtime_error("неизвестный тип фильтра");
+            default:
+                //throw std::runtime_error("неизвестный тип фильтра");
+                return Image();
             }
             dst[i] = uint8_t(v & 0xFF);   // mod 256
         }
     }
 
-    return PNGImage{ width, height, channels, std::move(pixels) };
+    return Image(width, height, channels, std::move(pixels));
 }
-/*
-#include "engine/coords/pixel_coord.hpp"
-
-static void blitImage(const PNGImage& src, PNGImage& dst, const PixelCoord position) {
-    const int channels = src.channels;
-    const size_t srcLine = size_t(src.width) * channels;
-    const size_t dstLine = size_t(dst.width) * channels;
-
-    uint8_t* dstStart = dst.data.data() + (size_t(position.y) * dst.width + size_t(position.x)) * channels;
-    const uint8_t* srcStart = src.data.data();
-
-    for (int i = 0; i < src.height; ++i) {
-        std::memcpy(dstStart + i * dstLine, srcStart + i * srcLine, srcLine);
-    }
-}
-*/
