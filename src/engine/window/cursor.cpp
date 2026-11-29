@@ -20,3 +20,7 @@ void Cursor::setImage(const Image& image) {
     SDL_SetCursor(cursor);
     SDL_DestroySurface(surface);
 }
+
+void Cursor::setOSDefault() {
+    SDL_SetCursor(SDL_GetDefaultCursor());
+}

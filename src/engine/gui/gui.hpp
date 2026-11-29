@@ -4,13 +4,13 @@
 class Atlas;
 class Engine;
 class Input;
-class MainWindow;
+class Window;
 class Renderer;
 
 class GUI {
 protected:
     Engine& engine;
-    MainWindow& mainWindow;
+    Window& window;
     mingui::MainCanvas mainCanvas;
     Input& input;
     bool showGUI = true, showAtlas = false;

@@ -1,33 +1,22 @@
 #include "renderer.hpp"
 //
-#include <SDL3/SDL_video.h>
-#include <stdexcept>
-#include "atlas.hpp"
+#include "engine/debug/logger.hpp"
 #include "glad/glad.h"
 #include "framebuffer.hpp"
 #include "image.hpp"
 #include "render_geometry.hpp"
 #include "shader_program.hpp"
 
-Renderer::Renderer(SDL_Window* sdlWindow, const PixelCoord viewportSize) : viewportSize(viewportSize) {
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+static debug::Logger logger("renderer");
 
-    glContext = SDL_GL_CreateContext(sdlWindow);
-    if (!glContext) {
-        const std::string error = SDL_GetError();
-        throw std::runtime_error("SDL_GL_CreateContext Error: " + error);
-    }
-
-    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
-        SDL_GL_DestroyContext(glContext);
-        throw std::runtime_error("GLAD initialization failed");
+Renderer::Renderer(const PixelCoord viewportSize) : viewportSize(viewportSize) {
+    if (!gladLoadGL()) {
+        logger.error("GLAD initialization failed");
+        return;
     }
 
     batchGeometry = std::make_unique<RenderGeometry>();
     lightmapFBO = std::make_unique<LightmapFramebuffer>(static_cast<int>(viewportSize.x), static_cast<int>(viewportSize.y));
-    setVSyncMode(VSyncMode::adaptive);
 
     glCreateBuffers(1, &uboView);
     glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
@@ -38,8 +27,6 @@ Renderer::Renderer(SDL_Window* sdlWindow, const PixelCoord viewportSize) : viewp
 Renderer::~Renderer() {
     if (uboView != 0)
         glDeleteBuffers(1, &uboView);
-    if (glContext)
-        SDL_GL_DestroyContext(glContext);
 }
 
 void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
@@ -93,9 +80,8 @@ void Renderer::clear() {
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void Renderer::present(SDL_Window* sdlWindow) {
+void Renderer::present() {
     batchGeometry->flush();
-    SDL_GL_SwapWindow(sdlWindow);
 }
 
 void Renderer::resize(const int x, const int y) {
@@ -103,13 +89,6 @@ void Renderer::resize(const int x, const int y) {
     glViewport(0, 0, x, y);
     if (lightmapFBO)
         lightmapFBO->resize(x, y);
-}
-
-void Renderer::setVSyncMode(const VSyncMode mode) {
-    SDL_GL_SetSwapInterval(mode);
-    int newMode = 0;
-    SDL_GL_GetSwapInterval(&newMode);
-    vSyncMode = VSyncMode(newMode);
 }
 
 static inline void prepareDraw(const Texture2D& texture2D, unsigned int& currentTextureID, RenderGeometry& batchGeometry) {

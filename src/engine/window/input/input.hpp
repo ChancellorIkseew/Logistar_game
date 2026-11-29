@@ -6,7 +6,7 @@
 
 struct SDL_Window;
 union SDL_Event;
-class MainWindow;
+class Window;
 
 class Input {
     std::optional<Binding> lastKeyPressed;
@@ -40,7 +40,7 @@ public:
 
     void consumeMouseClicks();
 private:
-    friend MainWindow;
+    friend Window;
     void update(const SDL_Event& event);
     void reset(SDL_Window* sdlWindow);
     t1_disable_copy_and_move(Input)

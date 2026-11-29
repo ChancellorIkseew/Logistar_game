@@ -4,8 +4,10 @@
 #include "engine/debug/logger.hpp"
 #include "engine/gui/gui.hpp"
 #include "engine/io/parser/tin_parser.hpp"
+#include "engine/render/load_png.hpp"
 #include "engine/util/platform/platform.hpp"
 #include "engine/window/window.hpp"
+//#include "engine/window/render_context.hpp"
 
 Settings::_Audio Settings::audio;
 Settings::_Display Settings::display;
@@ -52,7 +54,7 @@ void Settings::readSettings() {
     data.get(key_val(audio.muteInBackground), true);
     //
     data.get(key_val(display.fps), 60U);
-    data.get(key_val(display.vSyncMode), VSyncMode::synchronized);
+    //data.get(key_val(display.vSyncMode), VSyncMode::synchronized);
     data.get(key_val(display.fullscreen), false);
     //
     data.get(key_val(gameplay.vingette), true);
@@ -83,13 +85,15 @@ void Settings::applySettings(Engine& engine) {
     // "muteInBackground" implemented in game_session.cpp
     //
     engine.getWindow().setFPS(display.fps);
-    engine.getWindow().getRenderer().setVSyncMode(VSyncMode(display.vSyncMode));
+    //engine.getWindow().setVSyncMode(VSyncMode(display.vSyncMode));
     engine.getWindow().setFullscreen(display.fullscreen);
     // "cameraInertia" imlemented in game_session.cpp and fr_graphics.cpp
     // "pauseOnWorldOpen" implemented in engine.cpp
     // "showDebugInfo" implemented local in .cpp files
     // "lang" implemented in gui and main_canvas
     // "guiScale" implemented in gui.cpp and fr_gui.cpp
-    engine.getWindow().getCursor().setType(gui.customCursor ? CursorType::arrow : CursorType::OS_default);
+    Cursor& cursor = engine.getWindow().getCursor();
+    if (gui.customCursor) cursor.setImage(png::load("res/cursors/arrow.png"));
+    else                  cursor.setOSDefault();
     util::platform::Console::setVisible(Settings::gui.showConsole);
 }

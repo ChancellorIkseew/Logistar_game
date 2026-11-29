@@ -2,21 +2,25 @@
 #include <memory>
 #include "engine/assets/assets.hpp"
 #include "engine/window/window.hpp"
+#include "engine/render/renderer.hpp"
 
 class GUI;
 class Level;
 
 class Engine {
-    MainWindow window;
+    std::unique_ptr<RenderContext> context;
+    Window window;
+    Renderer renderer;
     Assets assets;
     std::unique_ptr<Level> level;
 public:
-    Engine(const std::string& windowTitle, const PixelCoord windowSize);
+    Engine(const std::string_view windowTitle, const PixelCoord windowSize);
     ~Engine();
     void run();
     //
     void closeGame() { window.close(); }
-    MainWindow& getWindow() { return window; }
+    Window& getWindow() { return window; }
+    Renderer& getRenderer() { return renderer; }
     Assets& getAssets() { return assets; }
     Level& getLevel() { return *level; }
     GUI& getGUI();

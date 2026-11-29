@@ -1,44 +1,50 @@
 #include "window.hpp"
 //
 #include <SDL3/SDL.h>
-#include <stdexcept>
-//#include <thread>
 #include "engine/debug/logger.hpp"
 #include "engine/render/image.hpp"
+#include "render_context.hpp"
 
 static debug::Logger logger("main_window");
 
-SDLContext::SDLContext(const std::string& title, const PixelCoord size) {
-    if (!SDL_Init(SDL_INIT_VIDEO))
-        throw std::runtime_error("Could not init SDL");
-    sdlWindow = SDL_CreateWindow(title.c_str(), int(size.x), int(size.y), SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+Window::Window(const std::string_view title, RenderContext& context, const PixelCoord size) : size(size) {
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        logger.error("Could not init SDL.");
+        return;
+    }
+    sdlWindow = SDL_CreateWindow(title.data(), int(size.x), int(size.y), SDL_WINDOW_RESIZABLE | context.getSDLFlag());
     if (!sdlWindow) {
         const std::string error = SDL_GetError();
         SDL_Quit();
-        throw std::runtime_error("SDL_CreateWindow Error: " + error);
+        logger.error("SDL_CreateWindow Error: " + error);
+        return;
     }
+    context.init(sdlWindow);
+    logger.info("Window created {}x{}, OpenGL 4.6 Core context ready.", int(size.x), int(size.y));
 }
 
-SDLContext::~SDLContext() {
-    SDL_DestroyWindow(sdlWindow);
+Window::~Window() {
+    if (sdlWindow)
+        SDL_DestroyWindow(sdlWindow);
     SDL_Quit();
 }
 
-MainWindow::MainWindow(const std::string& title, const PixelCoord size) :
-    SDLContext(title, size), size(size), renderer(sdlWindow, size) {
-}
-
-void MainWindow::setFPS(const uint64_t fps) {
-    this->fps = fps;
+void Window::setFPS(const uint64_t newFps) {
+    fps = newFps;
     requiredDelayNs = NS_PER_SECOND / fps;
 }
 
-void MainWindow::setFullscreen(const bool flag) {
+void Window::setFullscreen(const bool flag) {
     fullscreen = flag;
     SDL_SetWindowFullscreen(sdlWindow, flag);
 }
 
-void MainWindow::pollEvents() {
+void Window::setRelativeMouse(const bool flag) {
+    relativeMouse = flag;
+    SDL_SetWindowRelativeMouseMode(sdlWindow, flag);
+}
+
+void Window::pollEvents() {
     input.reset(sdlWindow);
     SDL_Event event;
     resized = lostFocus = gainedFocus = false;
@@ -47,21 +53,17 @@ void MainWindow::pollEvents() {
         case SDL_EVENT_QUIT:
             close();
             break;
-        case SDL_EVENT_WINDOW_RESIZED:{
+        case SDL_EVENT_WINDOW_RESIZED: {
             resized = true;
             int x = 0, y = 0;
             SDL_GetWindowSize(sdlWindow, &x, &y);
             size = PixelCoord(x, y);
-            renderer.resize(x, y);
-            break;}
+            break;
+        }
         case SDL_EVENT_WINDOW_FOCUS_LOST:
-            lostFocus = true;
-            focused = false;
-            break;
+            lostFocus = true; focused = false; break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            gainedFocus = true;
-            focused = true;
-            break;
+            gainedFocus = true; focused = true; break;
         default:
             input.update(event);
             break;
@@ -71,29 +73,24 @@ void MainWindow::pollEvents() {
     gainedFocus = gainedFocus && focused;
 }
 
-uint64_t MainWindow::getTimeMs() const {
+uint64_t Window::getTimeMs() const {
     return SDL_GetTicks();
 }
 
-void MainWindow::makeDelay() {
+void Window::makeDelay() {
     const uint64_t frameTimeNs = SDL_GetTicksNS() - frameStartNs;
     if (frameTimeNs < requiredDelayNs)
         SDL_DelayNS(requiredDelayNs - frameTimeNs);
     realDelayNs = std::max(frameTimeNs, requiredDelayNs);
     frameStartNs += realDelayNs;
 }
-/*
-void MainWindow::takeScreenshot(const std::filesystem::path& path) const {
-    if (!io::folders::createOrCheckFolder(path.parent_path()))
-        return logger.error("Failed to create or find directory.");
-    Image screenshoot = renderer.takeScreenshot();
-    if (!screenshoot.valid())
-        return logger.error("Failed to take screenshot.");
-    std::thread thread([path, image = std::move(screenshoot)]() mutable { png::save(path, image); });
-    thread.detach();
-}*/
 
-void MainWindow::setIcon(const Image& image) {
+void Window::swapContext(RenderContext& context) {
+    context.swapBuffers();
+    makeDelay();
+}
+
+void Window::setIcon(const Image& image) {
     SDL_Surface* surface = SDL_CreateSurfaceFrom(image.width, image.height, SDL_PIXELFORMAT_RGBA32,
         (void*)(image.data.data()), image.width * image.channels);
     SDL_SetWindowIcon(sdlWindow, surface);

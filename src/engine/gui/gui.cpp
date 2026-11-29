@@ -5,6 +5,7 @@
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/render/atlas.hpp"
 #include "engine/render/text.hpp"
+#include "engine/render/load_png.hpp"
 #include "engine/settings/settings.hpp"
 #include "engine/util/platform/platform.hpp"
 #include "engine/util/time.hpp"
@@ -19,9 +20,9 @@ constexpr uint64_t NS_PER_SECOND = 1'000'000'000U;
 constexpr PixelCoord DEBUD_PANEL_SIZE(220.f, 120.f);
 
 GUI::GUI(Engine& engine) : engine(engine),
-mainWindow(engine.getWindow()), mainCanvas(mainWindow.getSize(), Settings::gui.scale), input(mainWindow.getInput()) { }
+window(engine.getWindow()), mainCanvas(window.getSize(), Settings::gui.scale), input(window.getInput()) { }
 
-static void drawDebugPanel(Renderer& renderer, const MainWindow& mainWindow, const float guiScale) {
+static void drawDebugPanel(Renderer& renderer, const Window& mainWindow, const float guiScale) {
     PixelCoord position = PixelCoord(mainWindow.getSize().x / guiScale - DEBUD_PANEL_SIZE.x , 0.f);
     renderer.drawRect(position, DEBUD_PANEL_SIZE, PixelCoord(0, 0), 0.f, BLACK);
     position += PixelCoord(20.f, 20.f);
@@ -42,8 +43,8 @@ static void drawDebugPanel(Renderer& renderer, const MainWindow& mainWindow, con
 }
 
 void GUI::draw(Renderer& renderer, const Atlas& atlas) {
-    if (mainWindow.justResized())
-        mainCanvas.resize(mainWindow.getSize());
+    if (window.justResized())
+        mainCanvas.resize(window.getSize());
 
     if (showAtlas)
         renderer.draw(FULL_UV_RECT, PixelCoord(0, 0), atlas.getSize());
@@ -51,7 +52,7 @@ void GUI::draw(Renderer& renderer, const Atlas& atlas) {
         T1_UIRenderer uiRenderer(renderer);
         mainCanvas.draw(uiRenderer);
         if (Settings::gui.showFPS)
-            drawDebugPanel(renderer, mainWindow, Settings::gui.scale);
+            drawDebugPanel(renderer, window, Settings::gui.scale);
     }
 }
 
@@ -77,7 +78,8 @@ void GUI::acceptHotkeys() {
         showGUI = !showGUI;
     if (input.jactive(Screenshot)) {
         const std::string timeMs = std::to_string(util::time::getLocalTimeMilliseconds());
-        mainWindow.takeScreenshot(io::folders::SCREENSHOTS / std::format("img{}.png", timeMs));
+        const Image image = engine.getRenderer().takeScreenshot();
+        png::save(io::folders::SCREENSHOTS / std::format("img{}.png", timeMs), image);
     }
     if (input.jactive(Show_FPS)) {
         Settings::gui.showFPS = !Settings::gui.showFPS;
@@ -95,8 +97,8 @@ void GUI::acceptHotkeys() {
         Settings::writeSettings();
     }
     if (input.jactive(Fullscreen)) {
-        mainWindow.setFullscreen(!mainWindow.isFullscreen());
-        Settings::display.fullscreen = mainWindow.isFullscreen();
+        window.setFullscreen(!window.isFullscreen());
+        Settings::display.fullscreen = window.isFullscreen();
         Settings::writeSettings();
     }
 }

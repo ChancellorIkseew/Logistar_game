@@ -12,6 +12,7 @@ public:
     //
     void setVisible(const bool flag);
     void setImage(const Image& image);
+    void setOSDefault();
 private:
     t1_disable_copy_and_move(Cursor)
 };

@@ -6,21 +6,13 @@
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
 
-struct SDL_Window;
-struct SDL_GLContextState;
-typedef struct SDL_GLContextState* SDL_GLContext;
-
 class LightmapFramebuffer;
 class RenderGeometry;
 class ShaderProgram;
 struct TextureRect;
 struct Image;
 
-enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
-
 class Renderer {
-    SDL_GLContext glContext = nullptr;
-    VSyncMode vSyncMode;
     unsigned int uboView = 0;
     unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
     unsigned int currentTextureID = 0xFF'FF'FF'FF;
@@ -31,17 +23,15 @@ class Renderer {
     PixelCoord viewportSize;
     bool targetLightmap = false;
 public:
-    Renderer(SDL_Window* sdlWindow, const PixelCoord viewportSize);
+    Renderer(const PixelCoord viewportSize);
     ~Renderer();
     //
     void setView(const float scale, const PixelCoord translation);
     void setShaderProgram(const ShaderProgram& shaderProgram);
     void resize(const int x, const int y);
-    void setVSyncMode(const VSyncMode mode);
-    VSyncMode getVSyncMode() const noexcept { return vSyncMode; }
     //
     void clear();
-    void present(SDL_Window* sdlWindow);
+    void present();
     //
     void draw(const Texture2D& texture2D, const TextureRect& textureRect,
         const PixelCoord position, const PixelCoord size,

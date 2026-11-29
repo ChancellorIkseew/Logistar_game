@@ -6,7 +6,8 @@
 class Assets;
 class Engine;
 class GUI;
-class MainWindow;
+class Renderer;
+class Window;
 
 class Level {
     std::unique_ptr<GUI> gui;
@@ -17,7 +18,7 @@ public:
     ~Level();
     //
     void update();
-    void draw(MainWindow& window, Assets& assets);
+    void draw(Window& window, Renderer& renderer, Assets& assets);
     //
     GUI& getGUI() { return *gui; }
     Camera& getCamera() { return camera; }

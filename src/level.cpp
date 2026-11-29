@@ -2,6 +2,7 @@
 //
 #include "engine/assets/assets.hpp"
 #include "engine/gui/menu_gui.hpp"
+#include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
 #include "draw_grid.hpp"
 
@@ -24,8 +25,7 @@ void Level::update() {
 
 }
 
-void Level::draw(MainWindow& window, Assets& assets) {
-    Renderer& renderer = window.getRenderer();
+void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     renderer.setShaderProgram(*assets.getShaders().baseShader);
     //
     camera.moveByMouse(window.getInput());
