@@ -2,6 +2,7 @@
 #include "engine/debug/logger.hpp"
 #include "engine/settings/settings.hpp"
 #include "engine/window/input/controls.hpp"
+#include "engine/render/load_png.hpp"
 
 static debug::Logger logger("main");
 
@@ -11,6 +12,7 @@ int main() {
         Settings::readSettings();
         Controls::readBindings();
         Engine engine("Logistar_demo", PixelCoord(720, 480));
+        engine.getWindow().setIcon(png::load("res/icon.png"));
         Settings::applySettings(engine);
         engine.run();
     }

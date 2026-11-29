@@ -2,20 +2,11 @@
 //
 #include <SDL3/SDL.h>
 #include <stdexcept>
-#include <thread>
+//#include <thread>
 #include "engine/debug/logger.hpp"
-#include "engine/io/folders.hpp"
-#include "engine/io/io.hpp"
-#include "engine/render/load_png.hpp"
+#include "engine/render/image.hpp"
 
-static std::filesystem::path ICON_PATH = io::folders::RES / "icon.png";
 static debug::Logger logger("main_window");
-
-static inline void loadIcon(SDL_Window* window) {
-    Image image = loadPNG(io::readFile(ICON_PATH));
-    SDL_Surface* surface = SDL_CreateSurfaceFrom(image.width, image.height, SDL_PIXELFORMAT_RGBA32, image.data.data(), 4);
-    SDL_SetWindowIcon(window, surface);
-}
 
 SDLContext::SDLContext(const std::string& title, const PixelCoord size) {
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -35,7 +26,6 @@ SDLContext::~SDLContext() {
 
 MainWindow::MainWindow(const std::string& title, const PixelCoord size) :
     SDLContext(title, size), size(size), renderer(sdlWindow, size) {
-    loadIcon(sdlWindow);
 }
 
 void MainWindow::setFPS(const uint64_t fps) {
@@ -92,18 +82,20 @@ void MainWindow::makeDelay() {
     realDelayNs = std::max(frameTimeNs, requiredDelayNs);
     frameStartNs += realDelayNs;
 }
-
+/*
 void MainWindow::takeScreenshot(const std::filesystem::path& path) const {
     if (!io::folders::createOrCheckFolder(path.parent_path()))
         return logger.error("Failed to create or find directory.");
     Image screenshoot = renderer.takeScreenshot();
     if (!screenshoot.valid())
-        return logger.error("Failed to take screenshot.");/*
-    std::thread thread([path, windowSurface = std::move(windowSurface)]() mutable {
-        if (SDL_SavePNG(windowSurface.raw(), path.string().c_str()))
-            logger.info("Screenshot saved. Path: {}", path.string());
-        else
-            logger.error("SDL_SavePNG error: {}", SDL_GetError());
-        });
-    thread.detach();*/
+        return logger.error("Failed to take screenshot.");
+    std::thread thread([path, image = std::move(screenshoot)]() mutable { png::save(path, image); });
+    thread.detach();
+}*/
+
+void MainWindow::setIcon(const Image& image) {
+    SDL_Surface* surface = SDL_CreateSurfaceFrom(image.width, image.height, SDL_PIXELFORMAT_RGBA32,
+        (void*)(image.data.data()), image.width * image.channels);
+    SDL_SetWindowIcon(sdlWindow, surface);
+    SDL_DestroySurface(surface);
 }

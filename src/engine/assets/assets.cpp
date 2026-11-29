@@ -9,14 +9,12 @@
 
 static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.clear();
-    for (const auto& entry : fs::recursive_directory_iterator(io::folders::SOUNDS)) {
-        if (!entry.is_regular_file())
-            continue;
-        String name(entry.path().stem().string().c_str());
-        atlas.addTexture(name, loadPNG(io::readFile(entry)));
+    for (const auto& entry : fs::recursive_directory_iterator(io::folders::IMAGES)) {
+        if (entry.is_regular_file())
+            atlas.addTexture(String(entry.path().stem().string().c_str()), png::load(entry)); 
     }
-    atlas.addTexture(String("vc_latin"),   loadPNG(io::readFile(io::folders::FONTS / "vc_latin.png")));
-    atlas.addTexture(String("vc_cyrilic"), loadPNG(io::readFile(io::folders::FONTS / "vc_cyrilic.png")));
+    atlas.addTexture(String("vc_latin"),   png::load(io::folders::FONTS / "vc_latin.png"));
+    atlas.addTexture(String("vc_cyrilic"), png::load(io::folders::FONTS / "vc_cyrilic.png"));
 
     Image whiteRect(1, 1);
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);

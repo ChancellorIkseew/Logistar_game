@@ -53,6 +53,6 @@ void Level::draw(MainWindow& window, Assets& assets) {
     renderer.setShaderProgram(*assets.getShaders().uiShader);
     renderer.setView(1.f, PixelCoord(0.f, 0.f));
     drawGrid(renderer, camera);
-    gui->callback();
     gui->draw(renderer, assets.getAtlas());
+    gui->callback();
 }

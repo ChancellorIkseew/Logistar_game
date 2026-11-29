@@ -5,6 +5,7 @@
 #include "engine/render/renderer.hpp"
 #include "engine/window/input/input.hpp"
 
+struct Image;
 struct SDL_Window;
 
 struct SDLContext {
@@ -27,6 +28,7 @@ public:
     void close() { open = false; }
     void setFullscreen(const bool flag);
     void setFPS(const uint64_t fps);
+    void setIcon(const Image& image);
     bool isOpen()         const noexcept { return open; }
     bool isFullscreen()   const noexcept { return fullscreen; }
     bool justResized()    const noexcept { return resized; }

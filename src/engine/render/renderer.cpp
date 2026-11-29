@@ -133,18 +133,18 @@ void Renderer::draw(const TextureRect& textureRect,
     const PixelCoord position, const PixelCoord size,
     const PixelCoord origin, const float angleRad, const uint32_t color)
 {
-    draw(atlasTexture.value(), textureRect, position, size, origin, angleRad, color);
+    draw(*atlasTexture, textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawRect(const PixelCoord position, const PixelCoord size,
     const PixelCoord origin, const float angleRad, const uint32_t color)
 {
-    draw(atlasTexture.value(), whiteRect, position, size, origin, angleRad, color);
+    draw(*atlasTexture, whiteRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
     const PixelCoord p2, const PixelCoord p3, const uint32_t color) {
-    prepareDraw(atlasTexture.value(), currentTextureID, *batchGeometry);
+    prepareDraw(*atlasTexture, currentTextureID, *batchGeometry);
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
@@ -167,12 +167,13 @@ Image Renderer::takeScreenshot() const {
     glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, imageData.data());
     glPixelStorei(GL_PACK_ALIGNMENT, oldAlignment);
     //
-    
+    const size_t rowBytes = size_t(width) * CHANNELS;
     uint8_t* pixels = imageData.data();
+    //
     for (int i = 0; i < height / 2; ++i) {
-        uint8_t* topRow = pixels + i * CHANNELS;
-        uint8_t* bottomRow = pixels + (height - 1 - i) * CHANNELS;
-        std::swap_ranges(topRow, topRow + CHANNELS, bottomRow);
+        uint8_t* topRow = pixels + size_t(i) * rowBytes;
+        uint8_t* bottomRow = pixels + size_t(height - 1 - i) * rowBytes;
+        std::swap_ranges(topRow, topRow + rowBytes, bottomRow);
     }
     return Image(width, height, CHANNELS, std::move(imageData));
 }

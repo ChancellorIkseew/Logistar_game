@@ -1,32 +1,17 @@
 #pragma once
-#include <cstdint>
+#include "config.hpp"
 
-enum class CursorType : uint8_t {
-    OS_default,
-    none,
-    arrow,
-    finger,
-    target_unit,
-    shooting_aim,
-    mining_aim
-    // TODO: update
-};
-
+struct Image;
 struct SDL_Cursor;
 
 class Cursor {
     SDL_Cursor* cursor = nullptr;
-    CursorType type = CursorType::OS_default;
-    CursorType defaultType = CursorType::OS_default;
 public:
     Cursor() = default;
     ~Cursor();
     //
-    void setType(const CursorType type);
-    CursorType getType() const { return type; }
+    void setVisible(const bool flag);
+    void setImage(const Image& image);
 private:
-    Cursor(const Cursor&) = delete;
-    Cursor(Cursor&&) = delete;
-    Cursor& operator=(const Cursor&) = delete;
-    Cursor& operator=(Cursor&&) = delete;
+    t1_disable_copy_and_move(Cursor)
 };

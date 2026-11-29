@@ -1,5 +1,8 @@
 #pragma once
-#include <string>
+#include <filesystem>
 #include "image.hpp"
 
-Image loadPNG(const std::string& blob);
+namespace png {
+	Image load(const std::filesystem::path& path);
+	bool save(const std::filesystem::path& path, const Image& image);
+}
