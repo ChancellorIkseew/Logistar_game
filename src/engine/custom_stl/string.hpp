@@ -21,12 +21,12 @@ public:
 
 	static constexpr uint8_t capacity() noexcept { return CAPACITY - 1; }
 
-	constexpr uint8_t     size()     const noexcept { return m_size; }
-	constexpr bool        full()     const noexcept { return m_size == String::capacity(); }
-	constexpr bool        empty()    const noexcept { return m_size == 0; }
-	constexpr const char* c_str()    const noexcept { return m_data; }
-	constexpr const char* data()     const noexcept { return m_data; }
-	constexpr char*       data()           noexcept { return m_data; }
+	constexpr uint8_t     size()  const noexcept { return m_size; }
+	constexpr bool        full()  const noexcept { return m_size == String::capacity(); }
+	constexpr bool        empty() const noexcept { return m_size == 0; }
+	constexpr const char* c_str() const noexcept { return m_data; }
+	constexpr const char* data()  const noexcept { return m_data; }
+	constexpr char*       data()        noexcept { return m_data; }
 
 	constexpr const char* cbegin() const noexcept { return m_data; }
 	constexpr const char* begin()  const noexcept { return m_data; }

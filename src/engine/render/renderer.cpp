@@ -149,41 +149,30 @@ void Renderer::drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
 }
 
 void Renderer::createAtlasTexture(const Image& image) {
-    /*if (!surface.raw())
-        return;
-    Surface converted(SDL_ConvertSurface(surface.raw(), SDL_PIXELFORMAT_RGBA32));
-    if (!converted.raw())
-        return;*/
-    using TextureData = const unsigned char*;
-
-    
-
-    atlasTexture.emplace(image.width, image.height, static_cast<TextureData>(image.data.data()));
+    if (image.valid())
+        atlasTexture.emplace(image);
 }
 
 Image Renderer::takeScreenshot() const {
-    /*
     const int width = static_cast<int>(viewportSize.x);
     const int height = static_cast<int>(viewportSize.y);
-    Surface surface(SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA32));
-    if (!surface.raw())
-        return surface; /*null object*/
-    /*constexpr int SCREEN_BUFFER = 0;
+    constexpr int CHANNELS = 4;
+    std::vector<uint8_t> imageData(width * height * CHANNELS);
+
+    constexpr int SCREEN_BUFFER = 0;
     glBindFramebuffer(GL_READ_FRAMEBUFFER, SCREEN_BUFFER);
     GLint oldAlignment;
     glGetIntegerv(GL_PACK_ALIGNMENT, &oldAlignment);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, surface.raw()->pixels);
+    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, imageData.data());
     glPixelStorei(GL_PACK_ALIGNMENT, oldAlignment);
     //
-    const int pitch = surface.raw()->pitch;
-    uint8_t* pixels = static_cast<uint8_t*>(surface.raw()->pixels);
+    
+    uint8_t* pixels = imageData.data();
     for (int i = 0; i < height / 2; ++i) {
-        uint8_t* topRow = pixels + i * pitch;
-        uint8_t* bottomRow = pixels + (height - 1 - i) * pitch;
-        std::swap_ranges(topRow, topRow + pitch, bottomRow);
+        uint8_t* topRow = pixels + i * CHANNELS;
+        uint8_t* bottomRow = pixels + (height - 1 - i) * CHANNELS;
+        std::swap_ranges(topRow, topRow + CHANNELS, bottomRow);
     }
-    return surface;*/
-
-    return Image();
+    return Image(width, height, CHANNELS, std::move(imageData));
 }

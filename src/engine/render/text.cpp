@@ -35,10 +35,10 @@ void text::drawString(Renderer& renderer, const std::string_view text, const Pix
     }
 }
 
-void text::setFont(const Atlas& atlas, const std::string& latin, const std::string& cyrilic) {
-    startLatin.x = atlas.at(latin).x;
-    startLatin.y = atlas.at(latin).y;
-    startCyrilic.x = atlas.at(cyrilic).x;
-    startCyrilic.y = atlas.at(cyrilic).y;
-    atlasSize = atlas.getSize();
+void text::setFont(const TextureRect latin, const TextureRect cyrilic, const PixelCoord atlasSize) {
+    startLatin.x = latin.x;
+    startLatin.y = latin.y;
+    startCyrilic.x = cyrilic.x;
+    startCyrilic.y = cyrilic.y;
+    ::atlasSize = atlasSize;
 }

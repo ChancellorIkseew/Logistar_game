@@ -23,9 +23,9 @@ static void blitImage(const Image& src, Image& dst, const PixelCoord position) {
 }
 
 void Atlas::addTexture(const fs::path& path) {
-    std::string name = path.filename().stem().string();
+    String name = String(path.filename().stem().string().c_str());
     if (atlas.contains(name))
-        return logger.warning("Texture already exists: '{}'.", name);
+        return logger.warning("Image already exists: '{}'.", name.c_str());
     std::string blob = io::readFile(path, io::Log::only_error);
     Image image = loadPNG(blob);
     if (!image.valid())
@@ -57,13 +57,13 @@ void Atlas::build(Renderer& renderer) {
 
     renderer.createAtlasTexture(common);
     temporarySurfaces.clear();
-    renderer.setWhiteRect(Atlas::at("white_rect"));
+    renderer.setWhiteRect(Atlas::at(String("white_rect")));
 }
 
-TextureRect Atlas::at(const std::string& name) const noexcept {
+TextureRect Atlas::at(const String& name) const noexcept {
     if (atlas.contains(name))
         return atlas.at(name);
-    logger.error("Texture was not created yet or does not exist: '{}'.", name);
+    logger.error("Texture was not created yet or does not exist: '{}'.", name.c_str());
     return NULL_TEXTURE_RECT;
 }
 

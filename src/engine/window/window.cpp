@@ -94,15 +94,11 @@ void MainWindow::makeDelay() {
 }
 
 void MainWindow::takeScreenshot(const std::filesystem::path& path) const {
-    if (!io::folders::createOrCheckFolder(path.parent_path())) {
-        logger.error("Failed to create or find directory.");
-        return;
-    }
+    if (!io::folders::createOrCheckFolder(path.parent_path()))
+        return logger.error("Failed to create or find directory.");
     Image screenshoot = renderer.takeScreenshot();
-    if (screenshoot.data.empty()) {
-        logger.error("Failed to take screenshot.");
-        return;
-    }/*
+    if (!screenshoot.valid())
+        return logger.error("Failed to take screenshot.");/*
     std::thread thread([path, windowSurface = std::move(windowSurface)]() mutable {
         if (SDL_SavePNG(windowSurface.raw(), path.string().c_str()))
             logger.info("Screenshot saved. Path: {}", path.string());

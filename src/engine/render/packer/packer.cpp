@@ -21,7 +21,7 @@ static PixelCoord calculateSize(const int square, const int maxWidth, const int 
     return PixelCoord(w, h);
 }
 
-PixelCoord packer::arrangeRects(std::unordered_map<std::string, TextureRect>& atlas) {
+PixelCoord packer::arrangeRects(FlatHashMap<String, TextureRect>& atlas) {
     std::vector<stbrp_rect> rects(atlas.size());
     int square = 0, maxWidth = 0, maxHeight = 0;
     int i = 0;
@@ -58,7 +58,7 @@ PixelCoord packer::arrangeRects(std::unordered_map<std::string, TextureRect>& at
     for (auto& [name, rect] : atlas) {
         rect.x = float(rects[i].x);
         rect.y = float(rects[i].y);
-        logger.debug("Texture placed: \"{}\" position: x{} y{}", name, rect.x, rect.y);
+        logger.debug("Texture placed: \"{}\" position: x{} y{}", name.c_str(), rect.x, rect.y);
         ++i;
     }
     logger.info("Atlas packed. Size: x{} y{}", size.x, size.y);

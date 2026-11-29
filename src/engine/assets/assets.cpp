@@ -13,7 +13,7 @@ static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.addTexture(io::folders::FONTS / "vc_latin.png");
     atlas.addTexture(io::folders::FONTS / "vc_cyrilic.png");
     atlas.build(renderer);
-    text::setFont(atlas, "vc_latin", "vc_cyrilic");
+    text::setFont(atlas.at(String("vc_latin")), atlas.at(String("vc_cyrilic")), atlas.getSize());
 }
 
 static void loadSounds(Audio& audio) {

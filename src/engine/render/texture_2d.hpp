@@ -1,10 +1,12 @@
 #pragma once
 #include "config.hpp"
 
+struct Image;
+
 class Texture2D {
     unsigned int textureID = 0;
 public:
-    Texture2D(int width, int height, const unsigned char* data);
+    Texture2D(const Image& image);
     ~Texture2D();
     //
     unsigned int getID() const { return textureID; }
