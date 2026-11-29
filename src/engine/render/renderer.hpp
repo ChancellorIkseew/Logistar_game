@@ -57,7 +57,7 @@ public:
     void drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
         const PixelCoord p2, const PixelCoord p3, const uint32_t color);
 
-    void createAtlasTexture(const Image& surface);
+    void createAtlasTexture(const Image& image);
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Image takeScreenshot() const;

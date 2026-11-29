@@ -1,18 +1,29 @@
 #include "assets.hpp"
 //
+#include "engine/io/io.hpp"
+#include "engine/render/load_png.hpp"
 #include "engine/io/folders.hpp"
 #include "engine/render/glad/glad.h"
 #include "engine/render/text.hpp"
+#include "engine/render/renderer.hpp"
 
 static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.clear();
     for (const auto& entry : fs::recursive_directory_iterator(io::folders::SOUNDS)) {
-        atlas.addTexture(entry.path());
+        if (!entry.is_regular_file())
+            continue;
+        String name(entry.path().stem().string().c_str());
+        atlas.addTexture(name, loadPNG(io::readFile(entry)));
     }
+    atlas.addTexture(String("vc_latin"),   loadPNG(io::readFile(io::folders::FONTS / "vc_latin.png")));
+    atlas.addTexture(String("vc_cyrilic"), loadPNG(io::readFile(io::folders::FONTS / "vc_cyrilic.png")));
 
-    atlas.addTexture(io::folders::FONTS / "vc_latin.png");
-    atlas.addTexture(io::folders::FONTS / "vc_cyrilic.png");
-    atlas.build(renderer);
+    Image whiteRect(1, 1);
+    whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
+    atlas.addTexture(String("white_rect"), whiteRect);
+
+    renderer.createAtlasTexture(atlas.build());
+    renderer.setWhiteRect(atlas.at(String("white_rect")));
     text::setFont(atlas.at(String("vc_latin")), atlas.at(String("vc_cyrilic")), atlas.getSize());
 }
 

@@ -11,5 +11,5 @@ public:
     //
     unsigned int getID() const { return textureID; }
 private:
-    t1_disable_copy_and_move(Texture2D)
+    t1_disable_copy(Texture2D)
 };

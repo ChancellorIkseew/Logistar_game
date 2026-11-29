@@ -1,12 +1,8 @@
 #include "atlas.hpp"
 //
 #include "engine/debug/logger.hpp"
-#include "engine/io/io.hpp"
 #include "packer/packer.hpp"
-#include "renderer.hpp"
-#include "load_png.hpp"
 
-namespace fs = std::filesystem;
 static debug::Logger logger("texture_atlas");
 
 static void blitImage(const Image& src, Image& dst, const PixelCoord position) {
@@ -22,19 +18,16 @@ static void blitImage(const Image& src, Image& dst, const PixelCoord position) {
     }
 }
 
-void Atlas::addTexture(const fs::path& path) {
-    String name = String(path.filename().stem().string().c_str());
+void Atlas::addTexture(const String& name, const Image& image) {
     if (atlas.contains(name))
         return logger.warning("Image already exists: '{}'.", name.c_str());
-    std::string blob = io::readFile(path, io::Log::only_error);
-    Image image = loadPNG(blob);
     if (!image.valid())
         return logger.error("Failed to load image: '{}'.", name);
     atlas.emplace(name, TextureRect(0.f, 0.f, float(image.width), float(image.height)));
     temporarySurfaces.emplace(name, std::move(image));
 }
 
-void Atlas::build(Renderer& renderer) {
+Image Atlas::build() {
     Image whiteRect(1, 1);
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
     atlas.emplace("white_rect", TextureRect(0.f, 0.f, float(whiteRect.width), float(whiteRect.height)));
@@ -55,9 +48,8 @@ void Atlas::build(Renderer& renderer) {
         rect.h /= size.y;
     }
 
-    renderer.createAtlasTexture(common);
     temporarySurfaces.clear();
-    renderer.setWhiteRect(Atlas::at(String("white_rect")));
+    return common;
 }
 
 TextureRect Atlas::at(const String& name) const noexcept {
