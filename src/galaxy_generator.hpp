@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <random>
 #include <vector>
-#include "engine/coords/math.hpp"
+#include "engine/math/math.hpp"
 
 // 1. Компактная структура звезды (DOD-friendly)
 enum class SpectralClass : uint8_t {

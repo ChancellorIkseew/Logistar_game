@@ -2,18 +2,18 @@
 //
 #include "atlas.hpp"
 #include "config.hpp"
-#include "engine/coords/math.hpp"
+#include "engine/math/math.hpp"
 #include "renderer.hpp"
 #include "texture_rect.hpp"
 
 constexpr char32_t CYRILIC_BEGIN = 1024U;
 constexpr char32_t SYMBOLS_PER_LINE = 16U;
 constexpr float GLYPH_SIZE = 16.0f;
-static PixelCoord startLatin;
-static PixelCoord startCyrilic;
-static PixelCoord atlasSize;
+static FloatPoint startLatin;
+static FloatPoint startCyrilic;
+static FloatPoint atlasSize;
 
-void text::drawGlyph(Renderer& renderer, char32_t symbol, const PixelCoord position, const uint32_t color) noexcept {
+void text::drawGlyph(Renderer& renderer, char32_t symbol, const FloatPoint position, const uint32_t color) noexcept {
     TextureRect glyphRect = TextureRect(startLatin.x, startLatin.y, GLYPH_SIZE / atlasSize.x, GLYPH_SIZE / atlasSize.y);
     if (symbol >= CYRILIC_BEGIN) {
         glyphRect.x = startCyrilic.x;
@@ -23,11 +23,11 @@ void text::drawGlyph(Renderer& renderer, char32_t symbol, const PixelCoord posit
     glyphRect.x += static_cast<float>(symbol % SYMBOLS_PER_LINE) * GLYPH_SIZE / atlasSize.x;
     glyphRect.y += static_cast<float>(symbol / SYMBOLS_PER_LINE) * GLYPH_SIZE / atlasSize.y;
 
-    renderer.draw(glyphRect, position, PixelCoord(GLYPH_SIZE, GLYPH_SIZE), PixelCoord(0.f, 0.f), 0.f, color);
+    renderer.draw(glyphRect, position, FloatPoint(GLYPH_SIZE, GLYPH_SIZE), FloatPoint(0.f, 0.f), 0.f, color);
 }
 
-void text::drawString(Renderer& renderer, const std::string_view text, const PixelCoord position, const uint32_t color) {
-    PixelCoord glyphPosition = PixelCoord(t1::ceil(position));
+void text::drawString(Renderer& renderer, const std::string_view text, const FloatPoint position, const uint32_t color) {
+    FloatPoint glyphPosition = FloatPoint(t1::ceil(position));
     for (const char it : text) {
         if (it != ' ')
             text::drawGlyph(renderer, it, glyphPosition, color);
@@ -35,7 +35,7 @@ void text::drawString(Renderer& renderer, const std::string_view text, const Pix
     }
 }
 
-void text::setFont(const TextureRect latin, const TextureRect cyrilic, const PixelCoord atlasSize) {
+void text::setFont(const TextureRect latin, const TextureRect cyrilic, const FloatPoint atlasSize) {
     startLatin.x = latin.x;
     startLatin.y = latin.y;
     startCyrilic.x = cyrilic.x;

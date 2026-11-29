@@ -1,11 +1,11 @@
 #include "t1_ui_renderer.hpp"
 //
 #include "MINGUI/utfcpp/utf8.h"
-#include "engine/coords/math.hpp"
+#include "engine/math/math.hpp"
 #include "engine/render/text.hpp"
 
 void T1_UIRenderer::drawText(mingui::Text text) {
-    PixelCoord glyphPosition = t1::ceil(PixelCoord(text.position.x, text.position.y));
+    FloatPoint glyphPosition = t1::ceil(FloatPoint(text.position.x, text.position.y));
     auto current = text.string.begin();
     const auto end = text.string.end();
 

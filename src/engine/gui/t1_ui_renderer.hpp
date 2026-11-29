@@ -15,21 +15,21 @@ public:
     T1_UIRenderer(Renderer& renderer) : renderer(renderer) {}
     //
     void drawRect(mingui::Rect rect) final {
-        const PixelCoord position(rect.position.x, rect.position.y);
-        const PixelCoord size(rect.size.x, rect.size.y);
-        constexpr PixelCoord ORIGIN(0.f, 0.f);
+        const FloatPoint position(rect.position.x, rect.position.y);
+        const FloatPoint size(rect.size.x, rect.size.y);
+        constexpr FloatPoint ORIGIN(0.f, 0.f);
         constexpr float ANGLE_RAD = 0;
         renderer.drawRect(position, size, ORIGIN, ANGLE_RAD, rect.color);
     }
     void drawText(mingui::Text text) final;
     void drawSprite(mingui::Sprite sprite) final {
         const TextureRect textureRect = static_cast<T1_UITexture*>(sprite.textureBridge)->textureRect;
-        const PixelCoord position(sprite.position.x, sprite.position.y);
-        const PixelCoord size(sprite.size.x, sprite.size.y);
+        const FloatPoint position(sprite.position.x, sprite.position.y);
+        const FloatPoint size(sprite.size.x, sprite.size.y);
         renderer.draw(textureRect, position, size);
     }
     //
     void setScale(const float scale) final {
-        renderer.setView(scale, PixelCoord(0.f, 0.f));
+        renderer.setView(scale, FloatPoint(0.f, 0.f));
     }
 };

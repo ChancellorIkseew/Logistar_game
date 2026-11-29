@@ -5,7 +5,7 @@
 
 static debug::Logger logger("texture_atlas");
 
-static void blitImage(const Image& src, Image& dst, const PixelCoord position) {
+static void blitImage(const Image& src, Image& dst, const FloatPoint position) {
     const int channels = src.channels;
     const size_t srcLine = size_t(src.width) * channels;
     const size_t dstLine = size_t(dst.width) * channels;
@@ -39,7 +39,7 @@ Image Atlas::build() {
     for (auto& [name, rect] : atlas) {
         auto& srcImage = temporarySurfaces.at(name);
         if (common.channels == srcImage.channels) {
-            blitImage(srcImage, common, PixelCoord(rect.x, rect.y));
+            blitImage(srcImage, common, FloatPoint(rect.x, rect.y));
         }
 
         rect.x /= size.x;

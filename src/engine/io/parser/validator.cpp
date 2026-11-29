@@ -50,8 +50,8 @@ std::optional<Point> validator::stringToPoint(std::string_view str) {
     return Point(x.value(), y.value());
 }
 
-template std::optional<TileCoord>  validator::stringToPoint<TileCoord, int>(std::string_view str);
-template std::optional<PixelCoord> validator::stringToPoint<PixelCoord, float>(std::string_view str);
+template std::optional<FloatPoint> validator::stringToPoint<FloatPoint, float>(std::string_view str);
+template std::optional<IntPoint>   validator::stringToPoint<IntPoint, int>(std::string_view str);
 
 std::optional<bool> validator::toBool(std::string_view str) {
     if (str == "true" || str == "1")

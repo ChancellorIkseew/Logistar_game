@@ -12,7 +12,7 @@ void Input::update(const SDL_Event& event) {
         return;
     }
     if (event.type == SDL_EVENT_MOUSE_MOTION) {
-        mouseCoord = PixelCoord(event.motion.x, event.motion.y);
+        mouseCoord = FloatPoint(event.motion.x, event.motion.y);
         return;
     }
     if (event.type == SDL_EVENT_TEXT_INPUT) {

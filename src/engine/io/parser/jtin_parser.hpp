@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "tin_parser.hpp"
 
 namespace jtin {

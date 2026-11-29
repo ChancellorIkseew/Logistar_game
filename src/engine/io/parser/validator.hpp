@@ -3,8 +3,8 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include "engine/coords/pixel_coord.hpp"
-#include "engine/coords/tile_coord.hpp"
+#include "engine/math/float_point.hpp"
+#include "engine/math/int_point.hpp"
 
 namespace validator {
     template <class T>
@@ -28,8 +28,8 @@ namespace validator {
         else if constexpr (std::is_same_v<T, int8_t>)   return stringToNumber<int8_t>(str);
         else if constexpr (std::is_same_v<T, float>)    return stringToNumber<float>(str);
         else if constexpr (std::is_same_v<T, bool>)     return toBool(str);
-        else if constexpr (std::is_same_v<T, TileCoord>)  return stringToPoint<TileCoord, int>(str);
-        else if constexpr (std::is_same_v<T, PixelCoord>) return stringToPoint<PixelCoord, float>(str);
+        else if constexpr (std::is_same_v<T, FloatPoint>) return stringToPoint<FloatPoint, int>(str);
+        else if constexpr (std::is_same_v<T, IntPoint>)   return stringToPoint<IntPoint, float>(str);
         else {
             static_assert(false, "Unsupported type for validator::to<T>");
             return std::nullopt;

@@ -2,9 +2,9 @@
 //
 #include <SDL3_mixer/SDL_mixer.h>
 #include <span>
-#include "engine/coords/transforms.hpp"
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
+#include "engine/math/math.hpp"
 #include "player/camera.hpp"
 
 constexpr float BASE_CAMERA_ALTITUDE = 10.0f;
@@ -97,18 +97,18 @@ static void playMono(MIX_Audio* audio, MIX_Track* track) {
     MIX_PlayTrack(track, 0);
 }
 
-static constexpr PixelCoord applyGuardZone(const PixelCoord position) {
-    constexpr PixelCoord GUARD_ZONE = PixelCoord(80.f, 80.f) / t1::TILE;
-    return t1::contains(GUARD_ZONE * -1.f, GUARD_ZONE, position) ? PixelCoord(0.f, 0.f) : position;
+static constexpr FloatPoint applyGuardZone(const FloatPoint position) {
+    constexpr FloatPoint GUARD_ZONE = FloatPoint(80.f, 80.f) * (1.f/32.f);
+    return t1::contains(GUARD_ZONE * -1.f, GUARD_ZONE, position) ? FloatPoint(0.f, 0.f) : position;
 }
 
-static MIX_Point3D calculate3DPosition(const PixelCoord object, const Camera& camera) {
-    const PixelCoord delta = applyGuardZone(object - camera.getRealCenter()) / t1::TILE;
+static MIX_Point3D calculate3DPosition(const FloatPoint object, const Camera& camera) {
+    const FloatPoint delta = applyGuardZone(object - camera.getRealCenter()) * (1.f / 32.f);
     const float altitude = BASE_CAMERA_ALTITUDE / camera.getMapScale();
     return MIX_Point3D(delta.x, -delta.y, -altitude);
 }
 
-void Audio::playDiegetic(const std::string& name, const PixelCoord object, const Camera& camera,
+void Audio::playDiegetic(const std::string& name, const FloatPoint object, const Camera& camera,
     const float gainFactor, const float pitch) {
     MIX_Track* track = findFreeTrack(worldTrackPool);
     if (!track)
@@ -122,7 +122,7 @@ void Audio::playDiegetic(const std::string& name, const PixelCoord object, const
     MIX_PlayTrack(track, 0);
 }
 
-void Audio::playLoopDiegetic(const std::string& name, const PixelCoord object, const Camera& camera,
+void Audio::playLoopDiegetic(const std::string& name, const FloatPoint object, const Camera& camera,
     const float gainFactor, const int64_t globalTimeMs) {
     const Sound& resource = sounds[name];
     const MIX_Point3D point3D = calculate3DPosition(object, camera);

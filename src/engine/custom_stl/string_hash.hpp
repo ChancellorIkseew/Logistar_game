@@ -46,6 +46,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include "string.hpp"
 
 namespace string_hash_detail {

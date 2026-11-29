@@ -9,7 +9,7 @@
 
 static debug::Logger logger("renderer");
 
-Renderer::Renderer(const IntPoint size) : viewportSize(PixelCoord(size.x, size.y)) {
+Renderer::Renderer(const IntPoint size) : viewportSize(FloatPoint(size.x, size.y)) {
     if (!gladLoadGL()) {
         logger.error("GLAD initialization failed");
         return;
@@ -56,7 +56,7 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     glBlendFunc(pipeline.srcBlend, pipeline.dstBlend);
 }
 
-void Renderer::setView(const float scale, const PixelCoord translation) {
+void Renderer::setView(const float scale, const FloatPoint translation) {
     batchGeometry->flush();
     GLfloat view[16] = {
         1.0f, 0.0f, 0.0f, 0.0f,
@@ -85,7 +85,7 @@ void Renderer::present() {
 }
 
 void Renderer::resize(const IntPoint size) {
-    viewportSize = PixelCoord(size.x, size.y);
+    viewportSize = FloatPoint(size.x, size.y);
     glViewport(0, 0, size.x, size.y);
     if (lightmapFBO)
         lightmapFBO->resize(size);
@@ -101,28 +101,28 @@ static inline void prepareDraw(const Texture2D& texture2D, unsigned int& current
 }
 
 void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
-    const PixelCoord position, const PixelCoord size,
-    const PixelCoord origin, const float angleRad, const uint32_t color)
+    const FloatPoint position, const FloatPoint size,
+    const FloatPoint origin, const float angleRad, const uint32_t color)
 {
     prepareDraw(texture2D, currentTextureID, *batchGeometry);
     batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::draw(const TextureRect& textureRect,
-    const PixelCoord position, const PixelCoord size,
-    const PixelCoord origin, const float angleRad, const uint32_t color)
+    const FloatPoint position, const FloatPoint size,
+    const FloatPoint origin, const float angleRad, const uint32_t color)
 {
     draw(*atlasTexture, textureRect, position, size, origin, angleRad, color);
 }
 
-void Renderer::drawRect(const PixelCoord position, const PixelCoord size,
-    const PixelCoord origin, const float angleRad, const uint32_t color)
+void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
+    const FloatPoint origin, const float angleRad, const uint32_t color)
 {
     draw(*atlasTexture, whiteRect, position, size, origin, angleRad, color);
 }
 
-void Renderer::drawIrregularQuad(const PixelCoord p0, const PixelCoord p1,
-    const PixelCoord p2, const PixelCoord p3, const uint32_t color) {
+void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
+    const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
     prepareDraw(*atlasTexture, currentTextureID, *batchGeometry);
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }

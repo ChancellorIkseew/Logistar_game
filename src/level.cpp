@@ -8,7 +8,7 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(PixelCoord(2000.f, 2000.f)) {
+Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(FloatPoint(2000.f, 2000.f)) {
     
     GalaxyConfig config;
     config.star_count = 12000;
@@ -30,14 +30,14 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     //
     camera.moveByMouse(window.getInput());
     camera.scale(window.getInput());
-    camera.update(PixelCoord(window.getSize().x, window.getSize().y));
+    camera.update(FloatPoint(window.getSize().x, window.getSize().y));
     renderer.setView(camera.getMapScale(), camera.getTranslation());
     for (const auto& star : map.allStars()) {
         int size = 1;
         if (star.spectral_class == SpectralClass::Class_O) size = 3;
         else if (star.spectral_class == SpectralClass::Class_B) size = 2;
-        PixelCoord pSize(size, size);
-        renderer.drawRect(PixelCoord(star.x, star.y), pSize, pSize / 2.f, 0.f, star.color);
+        FloatPoint pSize(size, size);
+        renderer.drawRect(FloatPoint(star.x, star.y), pSize, pSize * 0.5f, 0.f, star.color);
     }
 
     /*
@@ -51,7 +51,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         0.f, packedColor);
     */
     renderer.setShaderProgram(*assets.getShaders().uiShader);
-    renderer.setView(1.f, PixelCoord(0.f, 0.f));
+    renderer.setView(1.f, FloatPoint(0.f, 0.f));
     drawGrid(renderer, camera);
     gui->draw(renderer, assets.getAtlas());
     gui->callback();

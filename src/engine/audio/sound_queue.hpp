@@ -2,13 +2,13 @@
 #include <random>
 #include <string>
 #include <unordered_map>
-#include "engine/coords/pixel_coord.hpp"
+#include "engine/math/float_point.hpp"
 
 class Audio;
 class Camera;
 
 struct SoundAggregate {
-    PixelCoord accumulatedPosition;
+    FloatPoint accumulatedPosition;
     size_t count = 0;
 };
 
@@ -19,7 +19,7 @@ class SoundQueue {
     std::uniform_real_distribution<float> jitterDist{ -1.0f, 1.0f };
 
 public:
-    void pushSound(const std::string& name, const PixelCoord position);
-    void pushSoundLoop(const std::string& name, const PixelCoord position);
+    void pushSound(const std::string& name, const FloatPoint position);
+    void pushSoundLoop(const std::string& name, const FloatPoint position);
     void play(Audio& audio, const Camera& camera, const int64_t timeMs);
 };

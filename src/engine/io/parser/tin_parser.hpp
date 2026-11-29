@@ -1,9 +1,6 @@
 #pragma once
 #include <optional>
 #include <unordered_map>
-#include <vector>
-#include "engine/coords/pixel_coord.hpp"
-#include "engine/coords/tile_coord.hpp"
 #include "engine/io/io.hpp"
 #include "validator.hpp"
 

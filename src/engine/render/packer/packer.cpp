@@ -9,7 +9,7 @@
 constexpr int MAX_PACK_ATTEMPTS = 5;
 static debug::Logger logger("atlas_packer");
 
-static PixelCoord calculateSize(const int square, const int maxWidth, const int maxHeight) {
+static FloatPoint calculateSize(const int square, const int maxWidth, const int maxHeight) {
     int w = maxWidth, h = maxHeight;
     if (maxWidth >= maxHeight)
         h = std::max(square / maxWidth, maxHeight);
@@ -18,10 +18,10 @@ static PixelCoord calculateSize(const int square, const int maxWidth, const int 
     w = std::bit_ceil(uint32_t(w));
     h = std::bit_ceil(uint32_t(h));
     logger.info("1st packing attempt size: x{} y{}", w, h);
-    return PixelCoord(w, h);
+    return FloatPoint(w, h);
 }
 
-PixelCoord packer::arrangeRects(FlatHashMap<String, TextureRect>& atlas) {
+FloatPoint packer::arrangeRects(FlatHashMap<String, TextureRect>& atlas) {
     std::vector<stbrp_rect> rects(atlas.size());
     int square = 0, maxWidth = 0, maxHeight = 0;
     int i = 0;
@@ -35,7 +35,7 @@ PixelCoord packer::arrangeRects(FlatHashMap<String, TextureRect>& atlas) {
         rects[i] = stbRect;
         ++i;
     }
-    PixelCoord size = calculateSize(square, maxWidth, maxHeight);
+    FloatPoint size = calculateSize(square, maxWidth, maxHeight);
     //
     std::vector<stbrp_node> nodes(atlas.size());
     stbrp_context context;

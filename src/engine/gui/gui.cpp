@@ -17,15 +17,15 @@ namespace plt = util::platform;
 constexpr uint32_t BLACK = 0x00'00'00'FF;
 constexpr uint32_t WHITE = 0xFF'FF'FF'FF;
 constexpr uint64_t NS_PER_SECOND = 1'000'000'000U;
-constexpr PixelCoord DEBUD_PANEL_SIZE(220.f, 120.f);
+constexpr FloatPoint DEBUD_PANEL_SIZE(220.f, 120.f);
 
 GUI::GUI(Engine& engine) : engine(engine),
 window(engine.getWindow()), mainCanvas(window.getSize(), Settings::gui.scale), input(window.getInput()) { }
 
 static void drawDebugPanel(Renderer& renderer, const Window& mainWindow, const float guiScale) {
-    PixelCoord position = PixelCoord(mainWindow.getSize().x / guiScale - DEBUD_PANEL_SIZE.x , 0.f);
-    renderer.drawRect(position, DEBUD_PANEL_SIZE, PixelCoord(0, 0), 0.f, BLACK);
-    position += PixelCoord(20.f, 20.f);
+    FloatPoint position = FloatPoint(mainWindow.getSize().x / guiScale - DEBUD_PANEL_SIZE.x , 0.f);
+    renderer.drawRect(position, DEBUD_PANEL_SIZE, FloatPoint(0, 0), 0.f, BLACK);
+    position += FloatPoint(20.f, 20.f);
     text::drawString(renderer, std::format("FPS|TPS: {}", NS_PER_SECOND / std::max<uint64_t>(mainWindow.getRealFrameDelayNs(), 1)), position, WHITE);
     position.y += 20.f;
     text::drawString(renderer, std::format("Frame|tick time MS: {}", mainWindow.getRealFrameDelayMs()), position, WHITE);
@@ -47,7 +47,7 @@ void GUI::draw(Renderer& renderer, const Atlas& atlas) {
         mainCanvas.resize(window.getSize());
 
     if (showAtlas)
-        renderer.draw(FULL_UV_RECT, PixelCoord(0, 0), atlas.getSize());
+        renderer.draw(FULL_UV_RECT, FloatPoint(0, 0), atlas.getSize());
     if (showGUI) {
         T1_UIRenderer uiRenderer(renderer);
         mainCanvas.draw(uiRenderer);

@@ -25,7 +25,7 @@ public:
     }
 
     void callback(UIContext& context) {
-        const PixelCoord world_pos = engine.getLevel().getCamera().fromScreenToMap(engine.getWindow().getInput().getMouseCoord());
+        const FloatPoint world_pos = engine.getLevel().getCamera().fromScreenToMap(engine.getWindow().getInput().getMouseCoord());
         auto star = engine.getLevel().getMap().findNearestStar(world_pos.x, world_pos.y);
         if (!star)
             return;

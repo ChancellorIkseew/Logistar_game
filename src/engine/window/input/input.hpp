@@ -1,8 +1,9 @@
 #pragma once
 #include <optional>
 #include <string_view>
+#include "config.hpp"
 #include "binding.hpp"
-#include "engine/coords/pixel_coord.hpp"
+#include "engine/math/float_point.hpp"
 
 struct SDL_Window;
 union SDL_Event;
@@ -11,7 +12,7 @@ class Window;
 class Input {
     std::optional<Binding> lastKeyPressed;
     std::string_view textEntered;
-    PixelCoord mouseCoord;
+    FloatPoint mouseCoord;
     MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
     bool textInputActive = false;
 public:
@@ -27,7 +28,7 @@ public:
     bool jactiveOrRepeated(cString bindName) const;
 
     ///@brief Coordinate in window.
-    PixelCoord getMouseCoord() const { return mouseCoord; }
+    FloatPoint getMouseCoord() const { return mouseCoord; }
     ///@brief (none/up/down)
     MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
 

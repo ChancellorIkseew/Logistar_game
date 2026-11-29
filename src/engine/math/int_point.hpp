@@ -1,6 +1,6 @@
 #pragma once
 
-struct alignas(8) IntPoint {
+struct alignas(sizeof(int) * 2) IntPoint {
     int x = 0, y = 0;
 
     constexpr IntPoint(const int x, const int y) noexcept : x(x), y(y) {}

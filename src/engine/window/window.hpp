@@ -3,7 +3,7 @@
 #include <string_view>
 #include "config.hpp"
 #include "cursor.hpp"
-#include "engine/coords/int_point.hpp"
+#include "engine/math/int_point.hpp"
 #include "engine/window/input/input.hpp"
 
 struct Image;

@@ -1,5 +1,5 @@
 #pragma once
-#include "engine/coords/pixel_coord.hpp"
+#include "engine/math/float_point.hpp"
 #include "engine/custom_stl/string.hpp"
 #include "engine/custom_stl/string_hash.hpp"
 #include "engine/custom_stl/flat_hash_map.h"
@@ -9,7 +9,7 @@
 class Renderer;
 
 class Atlas {
-    PixelCoord size;
+    FloatPoint size;
     FlatHashMap<String, TextureRect> atlas;
     FlatHashMap<String, Image> temporarySurfaces;
 public:
@@ -19,5 +19,5 @@ public:
     Image build();
     void addTexture(const String& name, const Image& image);
     TextureRect at(const String& name) const noexcept;
-    PixelCoord getSize() const noexcept { return size; }
+    FloatPoint getSize() const noexcept { return size; }
 };

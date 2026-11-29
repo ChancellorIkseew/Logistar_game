@@ -3,6 +3,7 @@
 #include <cmath>
 #include <vector>
 #include "config.hpp"
+#include "engine/math/float_point.hpp"
 #include "glad/glad.h"
 #include "texture_rect.hpp"
 
@@ -83,8 +84,8 @@ public:
     }
 
     void addIrregularQuad(const TextureRect& textureRect,
-        const PixelCoord p0, const PixelCoord p1,
-        const PixelCoord p2, const PixelCoord p3,
+        const FloatPoint p0, const FloatPoint p1,
+        const FloatPoint p2, const FloatPoint p3,
         const uint32_t colorRGBA)
     {
         Vertex quad[4];
@@ -117,8 +118,8 @@ public:
     }
 
     void addQuad(const TextureRect& textureRect,
-        const PixelCoord position, const PixelCoord size,
-        const PixelCoord origin, const float angleRad,
+        const FloatPoint position, const FloatPoint size,
+        const FloatPoint origin, const float angleRad,
         const uint32_t colorRGBA)
     {
         float localX[4] = { 0.f - origin.x, size.x - origin.x, size.x - origin.x, 0.f - origin.x };

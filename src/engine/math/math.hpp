@@ -1,0 +1,49 @@
+#pragma once
+#include <cmath>
+#include "float_point.hpp"
+#include "int_point.hpp"
+
+namespace t1 {
+    constexpr float PI = 3.1415927f;
+    constexpr float TAU = PI / 2.f;
+
+    constexpr int pow2i(const int value) noexcept {
+        return value * value;
+    }
+    constexpr float pow2f(const float value) noexcept {
+        return value * value;
+    }
+
+    constexpr FloatPoint ceil(const FloatPoint value) noexcept {
+        return FloatPoint(std::ceil(value.x), std::ceil(value.y));
+    }
+    constexpr FloatPoint floor(const FloatPoint value) noexcept {
+        return FloatPoint(std::floor(value.x), std::floor(value.y));
+    }
+
+    constexpr float atan(const FloatPoint value) noexcept {
+        return std::atan2(value.x, value.y);
+    }
+
+    constexpr int squareDistance(const IntPoint first, const IntPoint second) noexcept {
+        return pow2i(first.x - second.x) + pow2i(first.y - second.y);
+    }
+    constexpr float squareDistance(const FloatPoint first, const FloatPoint second) noexcept {
+        return pow2f(first.x - second.x) + pow2f(first.y - second.y);
+    }
+    inline bool areCloserCircle(const FloatPoint first, const FloatPoint second, const float distance) noexcept {
+        return pow2f(distance) > squareDistance(first, second);
+    }
+    inline bool areCloserRect(const FloatPoint first, const FloatPoint second, const float distance) noexcept {
+        return std::abs(first.x - second.x) < distance && std::abs(first.y - second.y) < distance; // abs is not cxpr
+    }
+
+    constexpr bool contains(const IntPoint start, const IntPoint end, const IntPoint target) noexcept {
+        return target.x >= start.x && target.x <= end.x &&
+            target.y >= start.y && target.y <= end.y;
+    }
+    constexpr bool contains(const FloatPoint start, const FloatPoint end, const FloatPoint target) noexcept {
+        return target.x >= start.x && target.x <= end.x &&
+            target.y >= start.y && target.y <= end.y;
+    }
+}

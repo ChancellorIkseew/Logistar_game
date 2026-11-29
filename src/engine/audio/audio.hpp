@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <string>
 #include <unordered_map>
-#include "engine/coords/pixel_coord.hpp"
+#include "engine/math/float_point.hpp"
 
 struct MIX_Audio;
 struct MIX_Mixer;
@@ -38,8 +38,8 @@ public:
     Audio();
     ~Audio();
     void loadSound(const std::filesystem::path& path);
-    void playDiegetic(const std::string& name, const PixelCoord object, const Camera& camera, const float gainFactor, const float pitch);
-    void playLoopDiegetic(const std::string& name, const PixelCoord object, const Camera& camera,
+    void playDiegetic(const std::string& name, const FloatPoint object, const Camera& camera, const float gainFactor, const float pitch);
+    void playLoopDiegetic(const std::string& name, const FloatPoint object, const Camera& camera,
         const float gainFactor, const int64_t globalTimeMs);
     void endFrame();
     //

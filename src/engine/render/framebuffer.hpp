@@ -1,7 +1,7 @@
 #pragma once
 #include <stdexcept>
 #include "config.hpp"
-#include "engine/coords/int_point.hpp"
+#include "engine/math/int_point.hpp"
 #include "glad/glad.h"
 
 class LightmapFramebuffer {
