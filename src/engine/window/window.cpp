@@ -7,12 +7,12 @@
 
 static debug::Logger logger("main_window");
 
-Window::Window(const std::string_view title, RenderContext& context, const PixelCoord size) : size(size) {
+Window::Window(const std::string_view title, RenderContext& context, const IntPoint size) : size(size) {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         logger.error("Could not init SDL.");
         return;
     }
-    sdlWindow = SDL_CreateWindow(title.data(), int(size.x), int(size.y), SDL_WINDOW_RESIZABLE | context.getSDLFlag());
+    sdlWindow = SDL_CreateWindow(title.data(), size.x, size.y, SDL_WINDOW_RESIZABLE | context.getSDLFlag());
     if (!sdlWindow) {
         const std::string error = SDL_GetError();
         SDL_Quit();
@@ -53,13 +53,10 @@ void Window::pollEvents() {
         case SDL_EVENT_QUIT:
             close();
             break;
-        case SDL_EVENT_WINDOW_RESIZED: {
+        case SDL_EVENT_WINDOW_RESIZED:
             resized = true;
-            int x = 0, y = 0;
-            SDL_GetWindowSize(sdlWindow, &x, &y);
-            size = PixelCoord(x, y);
+            SDL_GetWindowSize(sdlWindow, &size.x, &size.y);
             break;
-        }
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             lostFocus = true; focused = false; break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:

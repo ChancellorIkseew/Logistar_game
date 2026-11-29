@@ -11,7 +11,7 @@ int main() {
         debug::Logger::init("latest_log.txt");
         Settings::readSettings();
         Controls::readBindings();
-        Engine engine("Logistar_demo", PixelCoord(720, 480));
+        Engine engine("Logistar_demo", IntPoint(720, 480));
         engine.getWindow().setIcon(png::load("res/icon.png"));
         Settings::applySettings(engine);
         engine.run();

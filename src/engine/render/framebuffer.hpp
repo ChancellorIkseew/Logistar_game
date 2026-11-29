@@ -1,26 +1,24 @@
 #pragma once
 #include <stdexcept>
 #include "config.hpp"
+#include "engine/coords/int_point.hpp"
 #include "glad/glad.h"
 
 class LightmapFramebuffer {
     unsigned int fbo = 0;
     unsigned int textureID = 0;
-    int currentWidth = 0;
-    int currentHeight = 0;
-
+    IntPoint currentSize;
 public:
-    LightmapFramebuffer(const int width, const int height) {
-        init(width, height);
+    LightmapFramebuffer(const IntPoint size) {
+        init(size);
     }
 
     ~LightmapFramebuffer() {
         cleanup();
     }
 
-    void init(const int width, const int height) {
-        currentWidth = width;
-        currentHeight = height;
+    void init(const IntPoint size) {
+        currentSize = size;
 
         constexpr GLsizei FRAMEBUFFERS_COUNT = 1;
         glCreateFramebuffers(FRAMEBUFFERS_COUNT, &fbo);
@@ -29,7 +27,7 @@ public:
         glCreateTextures(GL_TEXTURE_2D, TEXTURES_COUNT, &textureID);
         // 
         constexpr GLsizei MIPMAP_LEVELS_COUNT = 1;
-        glTextureStorage2D(textureID, MIPMAP_LEVELS_COUNT, GL_RGB8, width, height);
+        glTextureStorage2D(textureID, MIPMAP_LEVELS_COUNT, GL_RGB8, size.x, size.y);
         //
         glTextureParameteri(textureID, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTextureParameteri(textureID, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -44,11 +42,11 @@ public:
         }
     }
 
-    void resize(const int width, const int height) {
-        if (width == currentWidth && height == currentHeight)
+    void resize(const IntPoint size) {
+        if (size != currentSize)
             return;
         cleanup();
-        init(width, height);
+        init(size);
     }
 
     void bindForRender() const noexcept {

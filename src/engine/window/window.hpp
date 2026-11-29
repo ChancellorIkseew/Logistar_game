@@ -3,7 +3,7 @@
 #include <string_view>
 #include "config.hpp"
 #include "cursor.hpp"
-#include "engine/coords/pixel_coord.hpp"
+#include "engine/coords/int_point.hpp"
 #include "engine/window/input/input.hpp"
 
 struct Image;
@@ -13,7 +13,7 @@ struct SDL_Window;
 class Window {
     struct NativeHandle { void* window = nullptr; void* displayType = nullptr; };
     static constexpr uint64_t NS_PER_SECOND = 1'000'000'000, NS_PER_MS = 1'000'000;
-    PixelCoord size;
+    IntPoint size;
     Cursor cursor;
     Input input;
     SDL_Window* sdlWindow = nullptr;
@@ -22,7 +22,7 @@ class Window {
     bool lostFocus = false, gainedFocus = false, focused = true;
     bool relativeMouse = false;
 public:
-    Window(const std::string_view title, RenderContext& context, const PixelCoord size);
+    Window(const std::string_view title, RenderContext& context, const IntPoint size);
     ~Window();
     //
     void close() { open = false; }
@@ -42,7 +42,7 @@ public:
     uint64_t getRealFrameDelayNs() const noexcept { return realDelayNs; }
     uint64_t getRealFrameDelayMs() const noexcept { return realDelayNs / NS_PER_MS; }
     uint64_t getTimeMs() const;
-    PixelCoord getSize() const noexcept { return size; }
+    IntPoint getSize() const noexcept { return size; }
     //
     SDL_Window*  getSDLWindow() const noexcept { return sdlWindow; }
     NativeHandle getNativeHandle() const;

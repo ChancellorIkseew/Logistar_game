@@ -28,7 +28,7 @@ static void drawDebugPanel(Renderer& renderer, const Window& mainWindow, const f
     position += PixelCoord(20.f, 20.f);
     text::drawString(renderer, std::format("FPS|TPS: {}", NS_PER_SECOND / std::max<uint64_t>(mainWindow.getRealFrameDelayNs(), 1)), position, WHITE);
     position.y += 20.f;
-    text::drawString(renderer, std::format("Frame|tick time MS: ", mainWindow.getRealFrameDelayMs()), position, WHITE);
+    text::drawString(renderer, std::format("Frame|tick time MS: {}", mainWindow.getRealFrameDelayMs()), position, WHITE);
     static uint64_t updateTimer = 1001;
     static plt::MemoryUsage memUsage = plt::MemoryUsage(0, 0);
     updateTimer += mainWindow.getRealFrameDelayMs();
@@ -37,9 +37,9 @@ static void drawDebugPanel(Renderer& renderer, const Window& mainWindow, const f
         memUsage = plt::getMemoryUsage();
     }
     position.y += 20.f;
-    text::drawString(renderer, std::format("Mem reserved MB: ", memUsage.reservedMB), position, WHITE);
+    text::drawString(renderer, std::format("Mem reserved MB: {}", memUsage.reservedMB), position, WHITE);
     position.y += 20.f;
-    text::drawString(renderer, std::format("Mem used MB    : ", memUsage.usedMB), position, WHITE);
+    text::drawString(renderer, std::format("Mem used MB    : {}", memUsage.usedMB), position, WHITE);
 }
 
 void GUI::draw(Renderer& renderer, const Atlas& atlas) {

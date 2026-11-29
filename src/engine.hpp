@@ -14,7 +14,7 @@ class Engine {
     Assets assets;
     std::unique_ptr<Level> level;
 public:
-    Engine(const std::string_view windowTitle, const PixelCoord windowSize);
+    Engine(const std::string_view windowTitle, const IntPoint windowSize);
     ~Engine();
     void run();
     //

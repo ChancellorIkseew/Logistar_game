@@ -9,14 +9,14 @@
 
 static debug::Logger logger("renderer");
 
-Renderer::Renderer(const PixelCoord viewportSize) : viewportSize(viewportSize) {
+Renderer::Renderer(const IntPoint size) : viewportSize(PixelCoord(size.x, size.y)) {
     if (!gladLoadGL()) {
         logger.error("GLAD initialization failed");
         return;
     }
 
     batchGeometry = std::make_unique<RenderGeometry>();
-    lightmapFBO = std::make_unique<LightmapFramebuffer>(static_cast<int>(viewportSize.x), static_cast<int>(viewportSize.y));
+    lightmapFBO = std::make_unique<LightmapFramebuffer>(size);
 
     glCreateBuffers(1, &uboView);
     glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
@@ -70,7 +70,7 @@ void Renderer::setView(const float scale, const PixelCoord translation) {
     view[10] = -1.0f;
 
     view[12] = -1.0f + (-2.0f * translation.x / viewportSize.x) * scale;
-    view[13] = 1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
+    view[13] =  1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
 
     glNamedBufferSubData(uboView, 0, sizeof(view), view);
 }
@@ -84,11 +84,11 @@ void Renderer::present() {
     batchGeometry->flush();
 }
 
-void Renderer::resize(const int x, const int y) {
-    viewportSize = PixelCoord(x, y);
-    glViewport(0, 0, x, y);
+void Renderer::resize(const IntPoint size) {
+    viewportSize = PixelCoord(size.x, size.y);
+    glViewport(0, 0, size.x, size.y);
     if (lightmapFBO)
-        lightmapFBO->resize(x, y);
+        lightmapFBO->resize(size);
 }
 
 static inline void prepareDraw(const Texture2D& texture2D, unsigned int& currentTextureID, RenderGeometry& batchGeometry) {

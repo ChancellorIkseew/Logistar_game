@@ -6,7 +6,7 @@
 #include "level.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
-Engine::Engine(const std::string_view windowTitle, const PixelCoord windowSize) :
+Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
     context(std::make_unique<OpenGL460Context>()),
     window(windowTitle, *context, windowSize), renderer(windowSize) { }
 Engine::~Engine() = default;
@@ -19,10 +19,8 @@ void Engine::run() {
 
     while (window.isOpen()) {
         window.pollEvents();
-        if (window.justResized()) {
-            auto size = window.getSize();
-            renderer.resize(size.x, size.y);
-        }
+        if (window.justResized())
+            renderer.resize(window.getSize());
         renderer.clear();
         if (level) {
             level->update();

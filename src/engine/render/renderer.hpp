@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include "engine/coords/int_point.hpp"
 #include "engine/coords/pixel_coord.hpp"
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
@@ -23,12 +24,12 @@ class Renderer {
     PixelCoord viewportSize;
     bool targetLightmap = false;
 public:
-    Renderer(const PixelCoord viewportSize);
+    Renderer(const IntPoint size);
     ~Renderer();
     //
     void setView(const float scale, const PixelCoord translation);
     void setShaderProgram(const ShaderProgram& shaderProgram);
-    void resize(const int x, const int y);
+    void resize(const IntPoint size);
     //
     void clear();
     void present();

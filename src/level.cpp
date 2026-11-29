@@ -30,7 +30,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     //
     camera.moveByMouse(window.getInput());
     camera.scale(window.getInput());
-    camera.update(window.getSize());
+    camera.update(PixelCoord(window.getSize().x, window.getSize().y));
     renderer.setView(camera.getMapScale(), camera.getTranslation());
     for (const auto& star : map.allStars()) {
         int size = 1;
