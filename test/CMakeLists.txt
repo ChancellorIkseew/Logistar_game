@@ -1,5 +1,6 @@
 add_executable(Logistar_tests
     string_test.cpp
+    flat_hash_map_test.cpp
     catch2/catch_amalgamated.cpp
 )
 
