@@ -1,10 +1,12 @@
 #include "level.hpp"
 //
+#include "draw_grid.hpp"
 #include "engine/assets/assets.hpp"
 #include "engine/gui/menu_gui.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
-#include "draw_grid.hpp"
+#include "engine/window/input/bindnames.hpp"
+#include "game/hspace_moving.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -22,7 +24,7 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Fl
 }
 
 void Level::update() {
-
+    moveShipsInHSpace(hsd, map);
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
@@ -37,7 +39,11 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         if (star.spectral_class == SpectralClass::Class_O) size = 3;
         else if (star.spectral_class == SpectralClass::Class_B) size = 2;
         FloatPoint pSize(size, size);
-        renderer.drawRect(FloatPoint(star.x, star.y), pSize, pSize * 0.5f, 0.f, star.color);
+        renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
+    }
+
+    for (const auto& it : hsd) {
+        renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
     /*
@@ -55,4 +61,17 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     drawGrid(renderer, camera);
     gui->draw(renderer, assets.getAtlas());
     gui->callback();
+
+    const Input& input = window.getInput();
+    if (input.jactive(RMB))
+        hsd.push_back(HSpaceData{ .position = FloatPoint(0, 0) });
+
+    if (input.jactive(LMB)) {
+        const Star* star = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
+        if (star) {
+            const uint16_t index = map.getStarAbsoluteIndex(*star);
+            jumpTo(hsd.back(), *star, index);
+        }
+    }
+    
 }

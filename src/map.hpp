@@ -24,16 +24,16 @@ public:
     static constexpr int32_t HALF_GRID_HEIGHT_CHUNKS = GRID_HEIGHT_CHUNKS / 2;
 
     // Передача сгенерированных звезд, их сортировка, присвоение индексов и построение сетки
-    void loadStars(std::vector<Star> generated_stars);
+    void loadStars(std::vector<Star> generatedStars);
 
     // Получение чанка по целочисленным координатам чанка (chunk_x, chunk_y)
-    Chunk getChunk(int32_t chunk_x, int32_t chunk_y) const {
+    Chunk getChunk(IntPoint chunk) const {
         if (m_stars.empty())
             return Chunk();
 
-        uint32_t flat_chunk_index = calculateFlatChunkIndex(chunk_x, chunk_y);
-        uint32_t start_star_index = m_chunk_offsets[flat_chunk_index];
-        uint32_t end_star_index = m_chunk_offsets[flat_chunk_index + 1];
+        uint32_t flat_chunk_index = calculateFlatChunkIndex(chunk);
+        uint32_t start_star_index = m_chunkOffsets[flat_chunk_index];
+        uint32_t end_star_index = m_chunkOffsets[flat_chunk_index + 1];
 
         uint32_t stars_count_in_chunk = end_star_index - start_star_index;
 
@@ -41,15 +41,13 @@ public:
     }
 
     // Получение чанка напрямую по плавающим мировым координатам (world_x, world_y)
-    Chunk getChunkByWorldPosition(float world_position_x, float world_position_y) const {
-        int32_t chunk_x = 0, chunk_y = 0;
-        convertWorldToChunkCoordinates(world_position_x, world_position_y, chunk_x, chunk_y);
-        return getChunk(chunk_x, chunk_y);
+    Chunk getChunkByWorldPosition(FloatPoint worldPos) const {
+        return getChunk(convertWorldToChunkCoordinates(worldPos));
     }
 
     // Доступ к конкретной звезде по ее сквозному индексу за O(1)
-    const Star& getStarByIndex(uint16_t star_index) const {
-        return m_stars[star_index];
+    const Star& getStarByIndex(uint16_t index) const {
+        return m_stars[index];
     }
 
     // Полный доступ ко всем звездам карты (для итерации или рендеринга всей галактики)
@@ -58,29 +56,32 @@ public:
     }
 
     // Перевод мировых float-координат в целочисленные координаты чанка
-    static void convertWorldToChunkCoordinates(float world_position_x, float world_position_y,
-        int32_t& out_chunk_x, int32_t& out_chunk_y) {
-        out_chunk_x = static_cast<int32_t>(std::floor(world_position_x / CHUNK_SIZE_IN_LIGHT_YEARS));
-        out_chunk_y = static_cast<int32_t>(std::floor(world_position_y / CHUNK_SIZE_IN_LIGHT_YEARS));
+    static IntPoint convertWorldToChunkCoordinates(FloatPoint point) {
+        int x = static_cast<int32_t>(std::floor(point.x / CHUNK_SIZE_IN_LIGHT_YEARS));
+        int y = static_cast<int32_t>(std::floor(point.y / CHUNK_SIZE_IN_LIGHT_YEARS));
+        return IntPoint(x, y);
     }
 
-    const Star* findNearestStar(float world_position_x, float world_position_y) const;
+    // nullptr on no star in 4 nerest chunks
+    const Star* findNearestStar(FloatPoint worldPos) const;
+
+    uint16_t getStarAbsoluteIndex(const Star& star) {
+        return star.index_in_chunk + m_chunkOffsets[calculateChunkIndexByWorldPosition(star.pos)];
+    }
 
 private:
     std::vector<Star> m_stars;
-    std::array<uint32_t, TOTAL_CHUNKS_COUNT + 1> m_chunk_offsets{};
+    std::array<uint32_t, TOTAL_CHUNKS_COUNT + 1> m_chunkOffsets{};
 
     // Расчет плоского индекса массива [0...399] с ограничением по границам (std::clamp)
-    static uint32_t calculateFlatChunkIndex(int32_t chunk_x, int32_t chunk_y) {
-        int32_t local_chunk_x = std::clamp(chunk_x + HALF_GRID_WIDTH_CHUNKS, 0, GRID_WIDTH_CHUNKS - 1);
-        int32_t local_chunk_y = std::clamp(chunk_y + HALF_GRID_HEIGHT_CHUNKS, 0, GRID_HEIGHT_CHUNKS - 1);
+    static uint32_t calculateFlatChunkIndex(IntPoint chunk) {
+        int32_t localChunkX = std::clamp(chunk.x + HALF_GRID_WIDTH_CHUNKS, 0, GRID_WIDTH_CHUNKS - 1);
+        int32_t localChunkY = std::clamp(chunk.y + HALF_GRID_HEIGHT_CHUNKS, 0, GRID_HEIGHT_CHUNKS - 1);
 
-        return static_cast<uint32_t>(local_chunk_x + local_chunk_y * GRID_WIDTH_CHUNKS);
+        return static_cast<uint32_t>(localChunkX + localChunkY * GRID_WIDTH_CHUNKS);
     }
 
-    uint32_t calculateChunkIndexByWorldPosition(float world_position_x, float world_position_y) const {
-        int32_t chunk_x = 0, chunk_y = 0;
-        convertWorldToChunkCoordinates(world_position_x, world_position_y, chunk_x, chunk_y);
-        return calculateFlatChunkIndex(chunk_x, chunk_y);
+    uint32_t calculateChunkIndexByWorldPosition(FloatPoint worldPos) const {
+        return calculateFlatChunkIndex(convertWorldToChunkCoordinates(worldPos));
     }
 };

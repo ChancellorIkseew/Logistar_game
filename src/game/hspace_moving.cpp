@@ -1,0 +1,30 @@
+#include "map.hpp"
+#include "ship.hpp"
+
+static float getBonus(FloatPoint position, const Map& map) {
+	return 1.f; // implement later
+}
+
+void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const Map& map) {
+    for (auto& hsd : hSpaceData) {
+        if (!hsd.inHSpace)
+            continue;
+        const FloatPoint prev = hsd.position;
+        hsd.position += hsd.basicVelocity * getBonus(hsd.position, map);
+        const bool arrived = t1::containsUnordered(prev, hsd.position, hsd.dest);
+        if (arrived) {
+            hsd.position = hsd.dest;
+            hsd.inHSpace = false;
+        }
+    }
+}
+
+// prototype
+void jumpTo(HSpaceData& hsd, const Star& star, uint16_t index) {
+	hsd.dest = star.pos;
+	hsd.destStar = index;
+	hsd.inHSpace = true;
+	const float jumpAngle = t1::atan(hsd.dest - hsd.position);
+	hsd.basicVelocity.x = std::sin(jumpAngle) * hsd.hdPower;
+	hsd.basicVelocity.y = std::cos(jumpAngle) * hsd.hdPower;
+}

@@ -19,7 +19,7 @@ enum class SpectralClass : uint8_t {
 };
 
 struct Star {
-    float x, y;                   // Координаты в пространстве
+    FloatPoint pos;                   // Координаты в пространстве
     float mass;                   // Масса в массах Солнца (M_sun)
     SpectralClass spectral_class; // Спектральный класс
     uint16_t index_in_chunk;
@@ -126,8 +126,8 @@ public:
 
             Star star{};
             // Добавляем немного нормального шума/сдвига координаты (гауссиана)
-            star.x = rx + gauss(rng) * 5.0f;
-            star.y = ry + gauss(rng) * 5.0f;
+            star.pos.x = rx + gauss(rng) * 5.0f;
+            star.pos.y = ry + gauss(rng) * 5.0f;
 
             assignPhysicalProperties(star, total_density, r / config.galaxy_radius_ly, dist01(rng));
 
@@ -183,7 +183,7 @@ private:
     static void updateAge(std::vector<Star>& galaxy, const GalaxyConfig& config) {
         const float sqCoreRadius = t1::pow2f(config.core_radius_ly);
         for (auto& star : galaxy) {
-            float sqDistance = t1::pow2f(star.x) + t1::pow2f(star.y);
+            float sqDistance = t1::pow2f(star.pos.x) + t1::pow2f(star.pos.y);
 
             if (sqDistance < sqCoreRadius) {
                 if (star.spectral_class == SpectralClass::Class_O) {

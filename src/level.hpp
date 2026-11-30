@@ -2,6 +2,7 @@
 #include <memory>
 #include "player/camera.hpp"
 #include "map.hpp"
+#include "game/ship.hpp"
 
 class Assets;
 class Engine;
@@ -13,6 +14,8 @@ class Level {
     std::unique_ptr<GUI> gui;
     Camera camera;
     Map map;
+
+    std::vector<HSpaceData> hsd;
 public:
     Level(Engine& engine);
     ~Level();

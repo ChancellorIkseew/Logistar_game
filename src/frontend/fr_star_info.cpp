@@ -26,13 +26,13 @@ public:
 
     void callback(UIContext& context) {
         const FloatPoint world_pos = engine.getLevel().getCamera().fromScreenToMap(engine.getWindow().getInput().getMouseCoord());
-        auto star = engine.getLevel().getMap().findNearestStar(world_pos.x, world_pos.y);
+        auto star = engine.getLevel().getMap().findNearestStar(world_pos);
         if (!star)
             return;
-        x->setText(std::format("{}", star->x));
-        y->setText(std::format("{}", star->y));
-        name->setText(std::format("{}{}-{}", char('A' + char((star->x + 1000.f) / 100.f)),
-            int((star->y + 1000.f) / 100.f), star->index_in_chunk + 1));
+        x->setText(std::format("{}", star->pos.x));
+        y->setText(std::format("{}", star->pos.y));
+        name->setText(std::format("{}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
+            int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
         markDirty();
     }
 };

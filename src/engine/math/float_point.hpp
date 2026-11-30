@@ -7,7 +7,7 @@ struct alignas(sizeof(float) * 2) FloatPoint {
     constexpr FloatPoint(const float x, const float y) noexcept : x(x), y(y) {}
     constexpr FloatPoint() noexcept = default;
 
-    constexpr auto operator==(const FloatPoint& rhs) const noexcept {
+    constexpr auto operator==(const FloatPoint rhs) const noexcept {
         return x == rhs.x && y == rhs.y;
     }
 

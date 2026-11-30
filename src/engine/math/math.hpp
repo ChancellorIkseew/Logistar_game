@@ -7,6 +7,15 @@ namespace t1 {
     constexpr float PI = 3.1415927f;
     constexpr float TAU = PI / 2.f;
 
+    template<class T>
+    constexpr T min(const T a, const T b) {
+        return a < b ? a : b;
+    }
+    template<class T>
+    constexpr T max(const T a, const T b) {
+        return a > b ? a : b;
+    }
+
     constexpr int pow2i(const int value) noexcept {
         return value * value;
     }
@@ -45,5 +54,12 @@ namespace t1 {
     constexpr bool contains(const FloatPoint start, const FloatPoint end, const FloatPoint target) noexcept {
         return target.x >= start.x && target.x <= end.x &&
             target.y >= start.y && target.y <= end.y;
+    }
+
+    constexpr bool containsUnordered(const IntPoint a, const IntPoint b, const IntPoint target) noexcept {
+        return contains(IntPoint(min(a.x, b.x), min(a.y, b.y)), IntPoint(max(a.x, b.x), max(a.y, b.y)), target);
+    }
+    constexpr bool containsUnordered(const FloatPoint a, const FloatPoint b, const FloatPoint target) noexcept {
+        return contains(FloatPoint(min(a.x, b.x), min(a.y, b.y)), FloatPoint(max(a.x, b.x), max(a.y, b.y)), target);
     }
 }
