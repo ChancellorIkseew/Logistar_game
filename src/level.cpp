@@ -21,6 +21,10 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Fl
     uint32_t seed = 1337;
     std::vector<Star> galaxy = GalaxyGenerator::generate(seed, config);
     map.loadStars(galaxy);
+
+    hsGrid.generate(map.allStars());
+    Image img = hsGrid.toImage();
+    hsGridVisual.emplace(img);
 }
 
 void Level::update() {
@@ -34,6 +38,12 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     camera.scale(window.getInput());
     camera.update(FloatPoint(window.getSize().x, window.getSize().y));
     renderer.setView(camera.getMapScale(), camera.getTranslation());
+
+    renderer.drawRect(FloatPoint(0, 0),
+        FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+    renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
+        FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+
     for (const auto& star : map.allStars()) {
         int size = 1;
         if (star.spectral_class == SpectralClass::Class_O) size = 3;
