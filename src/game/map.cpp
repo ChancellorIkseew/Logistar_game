@@ -1,5 +1,6 @@
 #include "map.hpp"
 //
+#include <algorithm>
 #include <ranges>
 #include "engine/math/math.hpp"
 
@@ -77,7 +78,7 @@ const Star* Map::findNearestStar(FloatPoint worldPos) const {
     for (const Chunk& chunk : chunksToCheck) {
         for (const Star& star : chunk) {
             const FloatPoint delta = star.pos - worldPos;
-            float distanceSquared = t1::pow2f(delta.x) + t1::pow2f(delta.y);
+            float distanceSquared = mh::pow2f(delta.x) + mh::pow2f(delta.y);
 
             if (distanceSquared < minDistanceSquared) {
                 minDistanceSquared = distanceSquared;

@@ -14,7 +14,7 @@ void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const HSpaceGrid& grid)
             continue;
         const FloatPoint prev = hsd.position;
         hsd.position += hsd.basicVelocity * getBonus(hsd.position, grid);
-        const bool arrived = t1::containsUnordered(prev, hsd.position, hsd.dest);
+        const bool arrived = mh::containsUnordered(prev, hsd.position, hsd.dest);
         if (arrived) {
             hsd.position = hsd.dest;
             hsd.inHSpace = false;
@@ -27,7 +27,7 @@ void jumpTo(HSpaceData& hsd, const Star& star, uint16_t index) {
 	hsd.dest = star.pos;
 	hsd.destStar = index;
 	hsd.inHSpace = true;
-	const float jumpAngle = t1::atan(hsd.dest - hsd.position);
+	const float jumpAngle = mh::atan(hsd.dest - hsd.position);
 	hsd.basicVelocity.x = std::cos(jumpAngle) * hsd.hdPower;
 	hsd.basicVelocity.y = std::sin(jumpAngle) * hsd.hdPower;
 }
