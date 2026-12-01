@@ -5,7 +5,8 @@
 #include <span>
 #include <cstdint>
 #include <vector>
-#include "galaxy_generator.hpp"
+#include "engine/math/int_point.hpp"
+#include "star.hpp"
 
 // Чанк теперь является стандартным std::span
 using Chunk = std::span<const Star>;

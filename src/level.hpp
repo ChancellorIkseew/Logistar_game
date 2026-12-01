@@ -2,9 +2,9 @@
 #include <memory>
 #include "engine/render/texture_2d.hpp"
 #include "game/hspace_grid.hpp"
+#include "game/map.hpp"
 #include "game/ship.hpp"
 #include "player/camera.hpp"
-#include "map.hpp"
 
 class Assets;
 class Engine;

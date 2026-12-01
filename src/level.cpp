@@ -6,6 +6,7 @@
 #include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
+#include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.

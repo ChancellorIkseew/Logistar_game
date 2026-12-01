@@ -1,6 +1,7 @@
 #include "map.hpp"
 //
 #include <ranges>
+#include "engine/math/math.hpp"
 
 void Map::loadStars(std::vector<Star> generatedStars) {
     m_stars = std::move(generatedStars);

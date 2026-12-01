@@ -1,5 +1,6 @@
 #include "hspace_moving.hpp"
 //
+#include "engine/math/math.hpp"
 #include "ship.hpp"
 #include "hspace_grid.hpp"
 

@@ -6,7 +6,7 @@
 #include <cmath>
 #include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
-#include "galaxy_generator.hpp"
+#include "star.hpp"
 #include "engine/render/image.hpp" // Image, setPixel
 
 class HSpaceGrid {
