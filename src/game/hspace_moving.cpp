@@ -1,16 +1,18 @@
-#include "map.hpp"
+#include "hspace_moving.hpp"
+//
 #include "ship.hpp"
+#include "hspace_grid.hpp"
 
-static float getBonus(FloatPoint position, const Map& map) {
-	return 1.f; // implement later
+static float getBonus(FloatPoint position, const HSpaceGrid& grid) {
+	return float(grid.atWorld(position)) * 0.01; // implement later
 }
 
-void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const Map& map) {
+void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const HSpaceGrid& grid) {
     for (auto& hsd : hSpaceData) {
         if (!hsd.inHSpace)
             continue;
         const FloatPoint prev = hsd.position;
-        hsd.position += hsd.basicVelocity * getBonus(hsd.position, map);
+        hsd.position += hsd.basicVelocity * getBonus(hsd.position, grid);
         const bool arrived = t1::containsUnordered(prev, hsd.position, hsd.dest);
         if (arrived) {
             hsd.position = hsd.dest;

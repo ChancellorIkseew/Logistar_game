@@ -28,7 +28,7 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Fl
 }
 
 void Level::update() {
-    moveShipsInHSpace(hsd, map);
+    moveShipsInHSpace(hsd, hsGrid);
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
@@ -37,9 +37,11 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     camera.update(FloatPoint(window.getSize().x, window.getSize().y));
     renderer.setView(camera.getMapScale(), camera.getTranslation());
     //
-    renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
-    renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
-        FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+    if (showHSpaceGrid) {
+        renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
+        renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
+            FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+    }
 
     renderer.setShaderProgram(*assets.getShaders().base);
 
@@ -82,5 +84,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
             jumpTo(hsd.back(), *star, index);
         }
     }
-    
+
+    if (input.jactive(Show_debug_info))
+        showHSpaceGrid = !showHSpaceGrid;
 }

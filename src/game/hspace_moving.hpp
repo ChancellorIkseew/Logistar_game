@@ -3,8 +3,8 @@
 #include <span>
 
 struct HSpaceData;
-class Map;
-class Star;
+struct Star;
+class HSpaceGrid;
 
-void moveShipsInHSpace(std::span<HSpaceData> hSPaceData, const Map& map);
+void moveShipsInHSpace(std::span<HSpaceData> hSPaceData, const HSpaceGrid& grid);
 void jumpTo(HSpaceData& hsd, const Star& star, uint16_t index);
