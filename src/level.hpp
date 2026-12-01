@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 #include "engine/render/texture_2d.hpp"
-#include "game/hspace_grig.hpp"
+#include "game/hspace_grid.hpp"
 #include "game/ship.hpp"
 #include "player/camera.hpp"
 #include "map.hpp"

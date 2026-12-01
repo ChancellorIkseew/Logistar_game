@@ -113,12 +113,12 @@ public:
 
     // ===== Визуализация =====
     Image toImage() const {
-        Image img(LINE, LINE, 1);
+        std::vector<uint8_t> imageData(LINE * LINE);
         for (int y = 0; y < LINE; ++y) {
             for (int x = 0; x < LINE; ++x) {
-                img.setPixel(x, y, uint32_t(cells[indexOf(x, y)]));
+                imageData[size_t(y) * LINE + size_t(x)] = cells[indexOf(x, y)];
             }
         }
-        return img;
+        return Image(LINE, LINE, 1, std::move(imageData));
     }
 };
