@@ -36,8 +36,9 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     auto path = io::folders::RES / "shaders";
-    shaders.baseShader.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lightingShader.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, true));
-    shaders.starShader.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
-    shaders.uiShader.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
+    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
+    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, true));
+    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
+    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
+    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
 }

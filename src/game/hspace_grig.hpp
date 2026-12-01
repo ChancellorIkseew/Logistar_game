@@ -113,45 +113,12 @@ public:
 
     // ===== Визуализация =====
     Image toImage() const {
-        Image img(LINE, LINE, 4);
+        Image img(LINE, LINE, 1);
         for (int y = 0; y < LINE; ++y) {
             for (int x = 0; x < LINE; ++x) {
-                img.setPixel(x, y, heatmap(cells[indexOf(x, y)]));
+                img.setPixel(x, y, uint32_t(cells[indexOf(x, y)]));
             }
         }
         return img;
-    }
-
-    // Тепловая палитра: чёрный → синий → голубой → зелёный → жёлтый → красный → белый.
-    // Опорные точки выбраны так, чтобы слабые коридоры были различимы,
-    // а «магистрали» (близость к массивным телам) горели ярко.
-    static constexpr uint32_t heatmap(uint8_t v) {
-        const float t = v / 255.f;
-        float r, g, b;
-        if (t < 0.2f) {
-            const float k = t / 0.2f;
-            r = 0.f;            g = 0.f;            b = k * 0.5f;                  // → тёмно-синий
-        }
-        else if (t < 0.4f) {
-            const float k = (t - 0.2f) / 0.2f;
-            r = 0.f;            g = k * 0.5f;       b = 0.5f + k * 0.5f;           // → голубой
-        }
-        else if (t < 0.6f) {
-            const float k = (t - 0.4f) / 0.2f;
-            r = 0.f;            g = 0.5f + k * 0.5f;b = 1.f - k * 0.5f;            // → зелёный
-        }
-        else if (t < 0.8f) {
-            const float k = (t - 0.6f) / 0.2f;
-            r = k;              g = 1.f - k * 0.3f; b = 0.5f - k * 0.5f;           // → жёлтый/оранжевый
-        }
-        else {
-            const float k = (t - 0.8f) / 0.2f;
-            r = 1.f;            g = 0.7f + k * 0.3f;b = k;                         // → белый
-        }
-        const auto u8 = [](float f) {
-            return uint8_t(std::min(1.f, std::max(0.f, f)) * 255.f + 0.5f);
-            };
-        return (uint32_t(u8(r)) << 24) | (uint32_t(u8(g)) << 16)
-            | (uint32_t(u8(b)) << 8) | 0xFFu;
     }
 };

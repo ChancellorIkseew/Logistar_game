@@ -32,17 +32,16 @@ void Level::update() {
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    renderer.setShaderProgram(*assets.getShaders().baseShader);
-    //
     camera.moveByMouse(window.getInput());
     camera.scale(window.getInput());
     camera.update(FloatPoint(window.getSize().x, window.getSize().y));
     renderer.setView(camera.getMapScale(), camera.getTranslation());
-
-    renderer.drawRect(FloatPoint(0, 0),
-        FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+    //
+    renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
     renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
         FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+
+    renderer.setShaderProgram(*assets.getShaders().base);
 
     for (const auto& star : map.allStars()) {
         int size = 1;
@@ -57,7 +56,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     }
 
     /*
-    renderer.setShaderProgram(*assets.getShaders().starShader);
+    renderer.setShaderProgram(*assets.getShaders().star);
 
     float normalizedTime = std::fmod(float(window.getTimeMs()) / 1000.f, 60.0f) / 60.0f;
     uint32_t alphaByte = static_cast<uint32_t>(normalizedTime * 255.0f);
@@ -66,7 +65,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     renderer.draw(TextureRect(0.f, 0.f, 1.f, 1.f), PixelCoord(0.f, 0.f), PixelCoord(200.f, 200.f), PixelCoord(100.f, 100.f),
         0.f, packedColor);
     */
-    renderer.setShaderProgram(*assets.getShaders().uiShader);
+    renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     drawGrid(renderer, camera);
     gui->draw(renderer, assets.getAtlas());
