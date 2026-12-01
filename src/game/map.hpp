@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
-#include <span>
 #include <cstdint>
+#include <span>
 #include <vector>
 #include "engine/math/math.hpp"
 #include "star.hpp"

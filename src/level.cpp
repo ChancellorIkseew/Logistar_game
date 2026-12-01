@@ -24,8 +24,7 @@ Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(Fl
     map.loadStars(galaxy);
 
     hsGrid.generate(map.allStars());
-    Image img = hsGrid.toImage();
-    hsGridVisual.emplace(img);
+    hsGridVisual.emplace(hsGrid.toImage());
 }
 
 void Level::update() {

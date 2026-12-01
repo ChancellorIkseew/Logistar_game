@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <optional>
 #include "engine/render/texture_2d.hpp"
 #include "game/hspace_grid.hpp"
 #include "game/map.hpp"
