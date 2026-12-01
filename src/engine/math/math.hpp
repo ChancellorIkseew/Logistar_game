@@ -31,7 +31,7 @@ namespace t1 {
     }
 
     constexpr float atan(const FloatPoint value) noexcept {
-        return std::atan2(value.x, value.y);
+        return std::atan2(value.y, value.x);
     }
 
     constexpr int squareDistance(const IntPoint first, const IntPoint second) noexcept {

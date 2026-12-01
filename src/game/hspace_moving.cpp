@@ -25,6 +25,6 @@ void jumpTo(HSpaceData& hsd, const Star& star, uint16_t index) {
 	hsd.destStar = index;
 	hsd.inHSpace = true;
 	const float jumpAngle = t1::atan(hsd.dest - hsd.position);
-	hsd.basicVelocity.x = std::sin(jumpAngle) * hsd.hdPower;
-	hsd.basicVelocity.y = std::cos(jumpAngle) * hsd.hdPower;
+	hsd.basicVelocity.x = std::cos(jumpAngle) * hsd.hdPower;
+	hsd.basicVelocity.y = std::sin(jumpAngle) * hsd.hdPower;
 }
