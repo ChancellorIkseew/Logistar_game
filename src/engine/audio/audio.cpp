@@ -99,7 +99,7 @@ static void playMono(MIX_Audio* audio, MIX_Track* track) {
 
 static constexpr FloatPoint applyGuardZone(const FloatPoint position) {
     constexpr FloatPoint GUARD_ZONE = FloatPoint(80.f, 80.f) * (1.f/32.f);
-    return t1::contains(GUARD_ZONE * -1.f, GUARD_ZONE, position) ? FloatPoint(0.f, 0.f) : position;
+    return mh::contains(GUARD_ZONE * -1.f, GUARD_ZONE, position) ? FloatPoint(0.f, 0.f) : position;
 }
 
 static MIX_Point3D calculate3DPosition(const FloatPoint object, const Camera& camera) {

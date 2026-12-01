@@ -9,7 +9,7 @@ inline void drawGrid(Renderer& renderer, const Camera& camera) {
     constexpr uint32_t GRID_COLOR = 0xFF'FF'FF'FF;
     constexpr FloatPoint GLIPH_SIZE(8, 16);
     const float scale = camera.getMapScale();
-    auto toScreen = [&camera](int x, int y) noexcept { return t1::floor(camera.fromMapToScreen(FloatPoint(x, y))); };
+    auto toScreen = [&camera](int x, int y) noexcept { return mh::floor(camera.fromMapToScreen(FloatPoint(x, y))); };
 
     for (int i = 1; i < 20; ++i) {
         renderer.drawRect(toScreen(-1000 + 100 * i, -1000), FP(1.f, 2000.f * scale), FP(0, 0), 0.f, GRID_COLOR);

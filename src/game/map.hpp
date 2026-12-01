@@ -1,14 +1,11 @@
 #pragma once
-#include <algorithm>
 #include <array>
-#include <cmath>
 #include <span>
 #include <cstdint>
 #include <vector>
-#include "engine/math/int_point.hpp"
+#include "engine/math/math.hpp"
 #include "star.hpp"
 
-// Чанк теперь является стандартным std::span
 using Chunk = std::span<const Star>;
 
 class Map {
@@ -76,8 +73,8 @@ private:
 
     // Расчет плоского индекса массива [0...399] с ограничением по границам (std::clamp)
     static uint32_t calculateFlatChunkIndex(IntPoint chunk) {
-        int32_t localChunkX = std::clamp(chunk.x + HALF_GRID_WIDTH_CHUNKS, 0, GRID_WIDTH_CHUNKS - 1);
-        int32_t localChunkY = std::clamp(chunk.y + HALF_GRID_HEIGHT_CHUNKS, 0, GRID_HEIGHT_CHUNKS - 1);
+        int32_t localChunkX = mh::clamp(chunk.x + HALF_GRID_WIDTH_CHUNKS, 0, GRID_WIDTH_CHUNKS - 1);
+        int32_t localChunkY = mh::clamp(chunk.y + HALF_GRID_HEIGHT_CHUNKS, 0, GRID_HEIGHT_CHUNKS - 1);
 
         return static_cast<uint32_t>(localChunkX + localChunkY * GRID_WIDTH_CHUNKS);
     }

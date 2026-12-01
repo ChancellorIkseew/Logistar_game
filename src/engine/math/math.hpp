@@ -3,7 +3,7 @@
 #include "float_point.hpp"
 #include "int_point.hpp"
 
-namespace t1 {
+namespace mh {
     constexpr float PI = 3.1415927f;
     constexpr float TAU = PI / 2.f;
 
@@ -14,6 +14,11 @@ namespace t1 {
     template<class T>
     constexpr T max(const T a, const T b) {
         return a > b ? a : b;
+    }
+
+    template<class T>
+    constexpr T clamp(const T val, const T min, const T max) {
+        return (val < min) ? min : (val > max) ? max : val;
     }
 
     constexpr int pow2i(const int value) noexcept {

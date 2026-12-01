@@ -160,9 +160,9 @@ private:
     }
 
     static void updateAge(std::vector<Star>& galaxy, const GalaxyConfig& config) {
-        const float sqCoreRadius = t1::pow2f(config.core_radius_ly);
+        const float sqCoreRadius = mh::pow2f(config.core_radius_ly);
         for (auto& star : galaxy) {
-            float sqDistance = t1::pow2f(star.pos.x) + t1::pow2f(star.pos.y);
+            float sqDistance = mh::pow2f(star.pos.x) + mh::pow2f(star.pos.y);
 
             if (sqDistance < sqCoreRadius) {
                 if (star.spectral_class == SpectralClass::Class_O) {

@@ -30,7 +30,7 @@ public:
     FloatPoint getTranslation() const noexcept;
 
     t1_finline bool contains(const FloatPoint position) const noexcept {
-        return t1::contains(m_start, m_end, position);
+        return mh::contains(m_start, m_end, position);
     }
 private:
     void avoidEscapeFromMap();

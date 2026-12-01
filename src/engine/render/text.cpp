@@ -27,7 +27,7 @@ void text::drawGlyph(Renderer& renderer, char32_t symbol, const FloatPoint posit
 }
 
 void text::drawString(Renderer& renderer, const std::string_view text, const FloatPoint position, const uint32_t color) {
-    FloatPoint glyphPosition = FloatPoint(t1::ceil(position));
+    FloatPoint glyphPosition = FloatPoint(mh::ceil(position));
     for (const char it : text) {
         if (it != ' ')
             text::drawGlyph(renderer, it, glyphPosition, color);

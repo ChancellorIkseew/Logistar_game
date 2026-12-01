@@ -90,5 +90,5 @@ FloatPoint Camera::getTranslation() const noexcept {
     constexpr float VISUAL_ARTIFACTS_START_SCALE = 0.68f;
     if (m_mapScale > VISUAL_ARTIFACTS_START_SCALE)
         return m_cameraUpperLeftCorner;
-    return t1::floor(m_cameraUpperLeftCorner * m_mapScale) * (1/m_mapScale);
+    return mh::floor(m_cameraUpperLeftCorner * m_mapScale) * (1/m_mapScale);
 }
