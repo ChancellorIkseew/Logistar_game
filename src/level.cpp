@@ -9,6 +9,7 @@
 #include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
 #include "game/transit.hpp"
+#include "frontend/frontend.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -92,4 +93,6 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     if (input.jactive(Show_debug_info))
         showHSpaceGrid = !showHSpaceGrid;
+
+    frontend::drawStarInfo(*this);
 }

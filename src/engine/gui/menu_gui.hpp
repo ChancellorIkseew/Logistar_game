@@ -8,7 +8,7 @@ enum class EngineState : uint8_t;
 class MenuGUI : public GUI {
 public:
     MenuGUI(Engine& engine) : GUI(engine) {
-        mainCanvas.addToMainLayer(frontend::initStarInfo(engine));
+        //mainCanvas.addToMainLayer(frontend::initStarInfo(engine));
     }
 
     void drawDiegeticElements(Renderer& renderer) final {

@@ -1,0 +1,41 @@
+#pragma once
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include "engine/math/int_point.hpp"
+#include "engine/render/texture_rect.hpp"
+
+struct Texture2D;
+
+namespace pw {
+	inline constexpr uint32_t INVALID_COLOR = 0x00'00'00'FF;
+	inline constexpr IntPoint INVALID_POINT = IntPoint(INT_MIN, INT_MIN);
+
+	struct Props {
+		IntPoint size = INVALID_POINT;
+		IntPoint pos =  INVALID_POINT;
+		uint32_t color = INVALID_COLOR;
+		// later different props types for different widgets
+	};
+
+	class Canvas {
+		IntPoint m_size, m_cursor;
+		int m_margin;
+	public:
+		Canvas(IntPoint size, Props props = {}, int padding = 3, int margin = 5);
+		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; }
+		IntPoint getCursor() const noexcept { return m_cursor; }
+		IntPoint getSize()   const noexcept { return m_size; }
+		int      getMargin() const noexcept { return m_margin; }
+	};
+
+	void label(Canvas& c, std::string_view str, Props props = {});
+	bool button(Canvas& c, std::string_view str, Props props = {});
+	void icon(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
+	bool iconButton(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
+
+	// both return and chage in_flag
+	bool checkbox(Canvas& c, bool& flag, Props props = {});
+	void slider(Canvas& c, int& value, Props props = {});
+	void form(Canvas& c, std::string& str, Props props = {});
+}

@@ -1,42 +1,24 @@
 #include "frontend.hpp"
 //
 #include <format>
-#include <MINGUI/widgets/container.hpp>
-#include <MINGUI/widgets/label.hpp>
 #include "engine.hpp"
+#include "gui/common.hpp"
+#include "gui/global.hpp"
 #include "level.hpp"
 
-class FrStarInfo : public Container {
-    Label* x = nullptr;
-    Label* y = nullptr;
-    Label* name = nullptr;
-    Engine& engine;
-public:
-    FrStarInfo(Engine& engine) :
-        Container(Align::center | Align::right, Orientation::horizontal), engine(engine) {
-        auto names = addNode(new Layout(Orientation::vertical));
-        names->addNode(new Label("X"));
-        names->addNode(new Label("Y"));
-        names->addNode(new Label("Name"));
-        auto stats = addNode(new Layout(Orientation::vertical));
-        x = stats->addNode(new Label("0"));
-        y = stats->addNode(new Label("0"));
-        name = stats->addNode(new Label("0"));
-    }
+void frontend::drawStarInfo(Level& level) {
+    const FloatPoint world_pos = level.getCamera().fromScreenToMap(pw::global::input->getMouseCoord());
+    auto star = level.getMap().findNearestStar(world_pos);
+    if (!star)
+        return;
 
-    void callback(UIContext& context) {
-        const FloatPoint world_pos = engine.getLevel().getCamera().fromScreenToMap(engine.getWindow().getInput().getMouseCoord());
-        auto star = engine.getLevel().getMap().findNearestStar(world_pos);
-        if (!star)
-            return;
-        x->setText(std::format("{}", star->pos.x));
-        y->setText(std::format("{}", star->pos.y));
-        name->setText(std::format("{}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
-            int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
-        markDirty();
-    }
-};
+    pw::Canvas l(IntPoint(150, 120));
+    pw::label(l, std::format("X:    {}", star->pos.x));
+    pw::label(l, std::format("Y:    {}", star->pos.y));
+    pw::label(l, std::format("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
+        int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
+}
 
-std::unique_ptr<Container> frontend::initStarInfo(Engine& engine) {
-    return std::make_unique<FrStarInfo>(engine);
+void frontend::update(Engine& engine) {
+    pw::global::update(engine);
 }
