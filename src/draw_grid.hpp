@@ -1,11 +1,12 @@
 #pragma once
-#include <format>
 #include "engine/render/renderer.hpp"
 #include "engine/render/text.hpp"
 #include "player/camera.hpp"
 
 inline void drawGrid(Renderer& renderer, const Camera& camera) {
     using FP = FloatPoint;
+    constexpr std::string_view NUMBERS[20] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" ,
+    "10", "11", "12", "13", "14", "15", "16", "17", "18", "19" };
     constexpr uint32_t GRID_COLOR = 0xFF'FF'FF'FF;
     constexpr FloatPoint GLIPH_SIZE(8, 16);
     const float scale = camera.getMapScale();
@@ -24,6 +25,6 @@ inline void drawGrid(Renderer& renderer, const Camera& camera) {
     }
 
     for (int i = 0; i < 20; ++i) {
-        text::drawString(renderer, std::format("{}", i), toScreen(-1000, -950 + 100 * i) - GLIPH_SIZE * 0.5f, GRID_COLOR);
+        text::drawString(renderer, NUMBERS[i], toScreen(-1000, -950 + 100 * i) - GLIPH_SIZE * 0.5f, GRID_COLOR);
     }
 }

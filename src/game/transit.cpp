@@ -42,7 +42,7 @@ struct GridCoord {
 //   - значение бонуса из сетки (тоже uint8_t) сравнивалось напрямую
 //   - не возникало переполнений: MIN_TRAVERSE_SPEED * mass <= 255*255 < 2^16
 
-struct TraverseConfig {
+struct TransitConfig {
     static constexpr uint32_t MIN_TRANSIT_SPEED = 8;
 
     // Порог бонуса для данного hdPower и mass.
@@ -118,7 +118,7 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     int64_t tMaxY = initialTMaxY();
 
     // --- Порог бонуса для данного hdPower/mass ---
-    const uint8_t threshold = TraverseConfig::bonusThreshold(hdPower);
+    const uint8_t threshold = TransitConfig::bonusThreshold(hdPower);
 
     uint8_t  minBonus = 255;
     uint32_t sumBonus = 0;
