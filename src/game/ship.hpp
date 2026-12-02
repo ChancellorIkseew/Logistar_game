@@ -61,7 +61,7 @@ static_assert(sizeof(Ship) <= 256);
 struct HSpaceData {
 	bool inHSpace = false;
 	uint16_t destStar = 0;
-	float hdPower = 1.f;
+	uint8_t hdPower = 1;
 	FloatPoint dest;
 	FloatPoint position;
 	FloatPoint basicVelocity;

@@ -8,6 +8,7 @@
 #include "engine/window/input/bindnames.hpp"
 #include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
+#include "game/transit.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -75,13 +76,17 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     const Input& input = window.getInput();
     if (input.jactive(RMB))
-        hsd.push_back(HSpaceData{ .position = FloatPoint(0, 0) });
+        hsd.push_back(HSpaceData{ .hdPower = 2, .position = FloatPoint(0, 0) });
 
-    if (input.jactive(LMB)) {
-        const Star* star = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
-        if (star) {
-            const uint16_t index = map.getStarAbsoluteIndex(*star);
-            jumpTo(hsd.back(), *star, index);
+    if (input.jactive(LMB) && !hsd.empty()) {
+        const Star* starA = map.findNearestStar(hsd.back().position);
+        const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
+        if (starA && starB) {
+            const auto result = transit::computePathTransital(hsGrid, *starA, *starB, 1);
+            if (result.transital) {
+                const uint16_t index = map.getStarAbsoluteIndex(*starB);
+                jumpTo(hsd.back(), *starB, index);
+            }
         }
     }
 
