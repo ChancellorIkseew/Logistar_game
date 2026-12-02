@@ -28,14 +28,18 @@ namespace pw::global {
 
     inline Input* input;
 	inline Renderer* renderer;
+    inline FloatPoint atlasSize;
 	inline Palette palette = DEFAULT_PALETTE;
+    inline IntPoint windowSize = INVALID_POINT;
 
-    IntPoint mousePosition = INVALID_POINT;
-    bool mouseClicked = false;
+    inline IntPoint mousePosition = INVALID_POINT;
+    inline bool mouseClicked = false;
 
     inline void update(Engine& engine) {
         pw::global::input = &engine.getWindow().getInput();
         pw::global::renderer = &engine.getRenderer();
+        atlasSize = engine.getAssets().getAtlas().getSize();
+        windowSize = engine.getWindow().getSize();
 
         FloatPoint pos = input->getMouseCoord();
         mousePosition = IntPoint(pos.x, pos.y);

@@ -95,4 +95,5 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         showHSpaceGrid = !showHSpaceGrid;
 
     frontend::drawStarInfo(*this);
+    frontend::drawCheckboxPanel(*this);
 }

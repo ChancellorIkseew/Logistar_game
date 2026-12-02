@@ -22,7 +22,7 @@ namespace pw {
 		IntPoint m_size, m_cursor;
 		int m_margin;
 	public:
-		Canvas(IntPoint size, Props props = {}, int padding = 3, int margin = 5);
+		Canvas(Props props, int padding = 3, int margin = 5);
 		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; }
 		IntPoint getCursor() const noexcept { return m_cursor; }
 		IntPoint getSize()   const noexcept { return m_size; }
@@ -36,6 +36,7 @@ namespace pw {
 
 	// both return and chage in_flag
 	bool checkbox(Canvas& c, bool& flag, Props props = {});
+	bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
 	void slider(Canvas& c, int& value, Props props = {});
 	void form(Canvas& c, std::string& str, Props props = {});
 }

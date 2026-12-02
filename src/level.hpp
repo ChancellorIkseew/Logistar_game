@@ -20,6 +20,7 @@ class Level {
     HSpaceGrid hsGrid;
     std::optional<Texture2D> hsGridVisual;
     std::vector<HSpaceData> hsd;
+public:
     bool showHSpaceGrid = true;
 public:
     Level(Engine& engine);
