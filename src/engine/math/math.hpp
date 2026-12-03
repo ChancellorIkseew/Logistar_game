@@ -67,4 +67,11 @@ namespace mh {
     constexpr bool containsUnordered(const FloatPoint a, const FloatPoint b, const FloatPoint target) noexcept {
         return contains(FloatPoint(min(a.x, b.x), min(a.y, b.y)), FloatPoint(max(a.x, b.x), max(a.y, b.y)), target);
     }
+
+    constexpr IntPoint toInt(const FloatPoint point) {
+        return IntPoint(int(point.x), int(point.y));
+    }
+    constexpr FloatPoint toFloat(const IntPoint point) {
+        return FloatPoint(point.x, point.y);
+    }
 }

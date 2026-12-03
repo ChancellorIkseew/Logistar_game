@@ -16,25 +16,33 @@ void frontend::drawMenu(Engine& engine) {
 	if (!gui.showMenu) return;
 	if (gui.showSettings) return frontend::drawSettings(engine);
 
-	constexpr IntPoint BTN_SIZE(200, 50);
-	constexpr pw::ButtonProps props = { .size = BTN_SIZE };
+	pw::ButtonProps btn;
+	btn.size = IntPoint(200, 50);
 
-	pw::Canvas c({ .size = { 200, 200 }, .pos = { 0, -200 } });
-	if (pw::button(c, "Settings", props)) gui.showSettings = true;
-	if (pw::button(c, "Exit game", props)) engine.getWindow().close();
+	pw::CanvasProps canvas;
+	canvas.size = canvas.sizeFromSameWidgets(btn.size, 2);
+	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
+
+	pw::Canvas c(canvas);
+	if (pw::button(c, "Settings", btn)) gui.showSettings = true;
+	if (pw::button(c, "Exit game", btn)) engine.getWindow().close();
 }
 
 void frontend::drawSettings(Engine& engine) {
-	constexpr IntPoint BTN_SIZE(200, 50);
-	constexpr pw::ButtonProps props = { .size = BTN_SIZE };
+	pw::ButtonProps btn;
+	btn.size = IntPoint(200, 50);
 
-	pw::Canvas c({ .size = { 206, 500 }, .pos = { 0, -500 } });
-	if (pw::button(c, "Gameplay", props)) { /**/ }
-	if (pw::button(c, "Controls", props)) { /**/ }
-	if (pw::button(c, "Graphicks", props)) { /**/ }
-	if (pw::button(c, "Audio", props)) { /**/ }
-	if (pw::button(c, "GUI", props)) { /**/ }
-	if (pw::button(c, "Language", props)) { /**/ }
+	pw::CanvasProps canvas;
+	canvas.size = canvas.sizeFromSameWidgets(btn.size, 6);
+	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
+
+	pw::Canvas c(canvas);
+	if (pw::button(c, "Gameplay", btn)) { /**/ }
+	if (pw::button(c, "Controls", btn)) { /**/ }
+	if (pw::button(c, "Graphicks", btn)) { /**/ }
+	if (pw::button(c, "Audio", btn)) { /**/ }
+	if (pw::button(c, "GUI", btn)) { /**/ }
+	if (pw::button(c, "Language", btn)) { /**/ }
 }
 
 #include "engine/settings/settings.hpp"

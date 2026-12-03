@@ -2,6 +2,7 @@
 //
 #include <format>
 #include "engine.hpp"
+#include "engine/math/math.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "level.hpp"
@@ -11,19 +12,17 @@ static TextureRect x1_btn = {};
 void frontend::drawCheckboxPanel(Level& level) {
     bool someFlag = false;
 
-    pw::Canvas c({ .size = { 200, 200 }, .pos = { 0, -200 } });
+    pw::CanvasProps canvas;
+    canvas.size = IntPoint(200, 200);
+    canvas.pos = IntPoint(0, pw::global::windowSize.y - canvas.size.y);
+
+    pw::Canvas c(canvas);
     pw::iconCheckbox(c, level.showHSpaceGrid, x1_btn);
     pw::checkbox(c, someFlag);
     pw::icon(c, x1_btn);
     pw::iconButton(c, x1_btn);
     pw::button(c, "str", { .colorIdle = 0xFF'00'00'FF });
     pw::label(c, "str", { .color = 0xFF'00'00'FF });
-}
-
-namespace mh {
-    constexpr IntPoint toInt(const FloatPoint p) {
-        return IntPoint(int(p.x), int(p.y));
-    }
 }
 
 void frontend::drawStarInfo(Level& level) {

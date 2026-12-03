@@ -23,6 +23,13 @@ namespace pw {
 		IntPoint size = INVALID_POINT;
 		IntPoint pos = INVALID_POINT;
 		uint32_t color = cl::NON_INTERACTIVE;
+		int padding = 3;
+		int margin = 5;
+		constexpr IntPoint sizeFromSameWidgets(IntPoint widgetSize, int count) const noexcept {
+			int x = widgetSize.x + padding * 2;
+			int y = widgetSize.y * count + margin * (count - 1) + padding * 2;
+			return IntPoint(x, y);
+		}
 	};
 
 	struct LabelProps {
@@ -73,7 +80,7 @@ namespace pw {
 		IntPoint m_size, m_cursor;
 		int m_margin;
 	public:
-		Canvas(CanvasProps props, int padding = 3, int margin = 5);
+		Canvas(CanvasProps props);
 		//
 		IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept;
 		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; };
@@ -91,6 +98,7 @@ namespace pw {
 	// both return and change in_flag
 	bool checkbox(Canvas& c, bool& flag, CheckboxProps props = {});
 	bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
-	//void slider(Canvas& c, int& value, Props props = {});
-	//void form(Canvas& c, std::string& str, Props props = {});
+	//void form(Canvas& c, std::string& str, FormProps props = {});
+	//void slider(Canvas& c, int& value, int min, int max, SliderProps props = {});
+	//void sliderWithform(Canvas& c, int& value, int min, int max, SliderWithFormProps props = {});
 }

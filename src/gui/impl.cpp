@@ -1,5 +1,6 @@
 #include "common.hpp"
 #include "global.hpp"
+#include "engine/math/math.hpp"
 #include <MINGUI/utfcpp/utf8.h>
 
 namespace pwb = pw::backend;
@@ -8,11 +9,9 @@ static constexpr IntPoint countSize(IntPoint sizeProp, IntPoint alt) {
 	return (sizeProp == pw::INVALID_POINT) ? alt : sizeProp;
 }
 
-pw::Canvas::Canvas(CanvasProps props, int padding, int margin) :
-	m_size(props.size), m_margin(margin) {
-	if (props.pos.x < 0) props.pos.x += global::windowSize.x;
-	if (props.pos.y < 0) props.pos.y += global::windowSize.y;
-	m_cursor = IntPoint(padding, padding) + props.pos;
+pw::Canvas::Canvas(CanvasProps props) :
+	m_size(props.size), m_margin(props.margin) {
+	m_cursor = IntPoint(props.padding, props.padding) + props.pos;
 	pwb::drawRect(props.pos, m_size, props.color);
 }
 
