@@ -8,7 +8,7 @@
 struct Texture2D;
 
 namespace pw {
-	inline constexpr uint32_t INVALID_COLOR = 0x00'00'00'FF;
+	inline constexpr uint32_t INVALID_COLOR = 0xFF'FF'FF'00;
 	inline constexpr IntPoint INVALID_POINT = IntPoint(INT_MIN, INT_MIN);
 
 	struct Props {

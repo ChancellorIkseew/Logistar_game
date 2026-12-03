@@ -4,7 +4,6 @@
 #include "engine/window/window.hpp"
 #include "engine/render/renderer.hpp"
 
-class GUI;
 class Level;
 
 class Engine {
@@ -23,7 +22,6 @@ public:
     Renderer& getRenderer() { return renderer; }
     Assets& getAssets() { return assets; }
     Level& getLevel() { return *level; }
-    GUI& getGUI();
 private:
     t1_disable_copy_and_move(Engine)
 };

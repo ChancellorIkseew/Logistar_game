@@ -2,7 +2,6 @@
 //
 #include "engine.hpp"
 #include "engine/debug/logger.hpp"
-#include "engine/gui/gui.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/render/load_png.hpp"
 #include "engine/util/platform/platform.hpp"

@@ -20,13 +20,20 @@ void frontend::drawCheckboxPanel(Level& level) {
     pw::label(c, "str", { .color = 0xFF'00'00'FF });
 }
 
+namespace mh {
+    constexpr IntPoint toInt(const FloatPoint p) {
+        return IntPoint(int(p.x), int(p.y));
+    }
+}
+
 void frontend::drawStarInfo(Level& level) {
-    const FloatPoint world_pos = level.getCamera().fromScreenToMap(pw::global::input->getMouseCoord());
-    auto star = level.getMap().findNearestStar(world_pos);
+    const FloatPoint mousePos = pw::global::input->getMouseCoord();
+    const FloatPoint worldPos = level.getCamera().fromScreenToMap(mousePos);
+    auto star = level.getMap().findNearestStar(worldPos);
     if (!star)
         return;
 
-    pw::Canvas c({ .size = { 150, 120 }, .pos = { 0, 0 } });
+    pw::Canvas c({ .size = { 150, 120 }, .pos = mh::toInt(mousePos) });
     pw::label(c, std::format("X:    {}", star->pos.x));
     pw::label(c, std::format("Y:    {}", star->pos.y));
     pw::label(c, std::format("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),

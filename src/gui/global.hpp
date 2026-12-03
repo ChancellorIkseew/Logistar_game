@@ -1,5 +1,7 @@
 #pragma once
 #include <cstdint>
+#include <string_view>
+#include "common.hpp"
 #include "engine.hpp"
 #include "engine/math/int_point.hpp"
 #include "engine/window/input/bindnames.hpp"
@@ -47,4 +49,12 @@ namespace pw::global {
         mousePosition = IntPoint(pos.x, pos.y);
         mouseClicked = input->jactive(LMB);
     }
+}
+
+namespace pw::backend {
+    void drawRect(IntPoint pos, IntPoint size, uint32_t color);
+    void drawTexture(TextureRect rect, Texture2D* texture, IntPoint pos, IntPoint size, uint32_t color);
+    void drawString(std::string_view str, IntPoint pos, uint32_t color);
+    bool hovered(IntPoint pos, IntPoint size);
+    bool clicked(IntPoint pos, IntPoint size);
 }

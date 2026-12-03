@@ -2,7 +2,6 @@
 //
 #include "draw_grid.hpp"
 #include "engine/assets/assets.hpp"
-#include "engine/gui/menu_gui.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
@@ -13,7 +12,7 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : gui(std::make_unique<MenuGUI>(engine)), camera(FloatPoint(2000.f, 2000.f)) {
+Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
     
     GalaxyConfig config;
     config.star_count = 12000;
@@ -72,8 +71,6 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     drawGrid(renderer, camera);
-    gui->draw(renderer, assets.getAtlas());
-    gui->callback();
 
     const Input& input = window.getInput();
     if (input.jactive(RMB))

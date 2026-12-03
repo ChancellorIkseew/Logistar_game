@@ -12,8 +12,6 @@ Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
     window(windowTitle, *context, windowSize), renderer(windowSize) { }
 Engine::~Engine() = default;
 
-GUI& Engine::getGUI() { return level->getGUI(); }
-
 void Engine::run() {
     assets.load(renderer);
     level = std::make_unique<Level>(*this);
@@ -27,6 +25,8 @@ void Engine::run() {
             level->update();
             frontend::update(*this);
             level->draw(window, renderer, assets);
+            frontend::drawMenu(*this);
+            frontend::drawDebugPanel(*this);
         }
         renderer.present();
         window.swapContext(*context);
