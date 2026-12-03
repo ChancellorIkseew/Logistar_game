@@ -9,7 +9,7 @@
 namespace plt = util::platform;
 static constexpr uint64_t NS_PER_SECOND = 1'000'000'000;
 static constexpr uint32_t BLACK = 0x00'00'00'FF;
-static constexpr pw::Props CANVAS_PROPS{ .size = { 220, 100 }, .pos = { -220, 0 }, .color = BLACK };
+static constexpr pw::CanvasProps CANVAS_PROPS{ .size = { 220, 100 }, .pos = { -220, 0 }, .color = BLACK };
 
 void frontend::drawDebugPanel(Engine& engine) {
     static uint64_t updateTimer = 1001;

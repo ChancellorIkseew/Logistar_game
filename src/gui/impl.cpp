@@ -2,17 +2,21 @@
 #include "global.hpp"
 #include <MINGUI/utfcpp/utf8.h>
 
-static constexpr IntPoint getSize(const pw::Props& props, IntPoint alt) {
-	return (props.size == pw::INVALID_POINT) ? alt : props.size;
+namespace pwb = pw::backend;
+
+static constexpr IntPoint countSize(IntPoint sizeProp, IntPoint alt) {
+	return (sizeProp == pw::INVALID_POINT) ? alt : sizeProp;
+}
+static constexpr uint32_t countColor(uint32_t colorProp, uint32_t alt) {
+	return (colorProp == pw::INVALID_COLOR) ? alt : colorProp;
 }
 
-pw::Canvas::Canvas(Props props, int padding, int margin) :
+pw::Canvas::Canvas(CanvasProps props, int padding, int margin) :
 	m_size(props.size), m_margin(margin) {
-	const uint32_t color = (props.color == INVALID_COLOR) ? global::palette.nonInteractive : props.color;
 	if (props.pos.x < 0) props.pos.x += global::windowSize.x;
 	if (props.pos.y < 0) props.pos.y += global::windowSize.y;
 	m_cursor = IntPoint(padding, padding) + props.pos;
-	backend::drawRect(props.pos, m_size, color);
+	pwb::drawRect(props.pos, m_size, props.color);
 }
 
 void pw::Canvas::moveCursor(IntPoint widgetSize) noexcept {
@@ -20,9 +24,8 @@ void pw::Canvas::moveCursor(IntPoint widgetSize) noexcept {
 	//m_cursor.x += widgetSize.x + m_margin; //hor
 }
 
-void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, Props props) {
-	const uint32_t color = (props.color == pw::INVALID_COLOR) ? 0xFF'FF'FF'FF : props.color;
-	const IntPoint size = getSize(props, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
+void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, IconProps props) {
+	const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
@@ -30,12 +33,11 @@ void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, Props props) {
 		c.moveCursor(size);
 	}
 
-	pw::backend::drawTexture(rect, texture, pos, size, color);
+	pwb::drawTexture(rect, texture, pos, size, props.color);
 }
 
-bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, Props props) {
-	const uint32_t color = (props.color == pw::INVALID_COLOR) ? 0xFF'FF'FF'FF : props.color;
-	const IntPoint size = getSize(props, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
+bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonProps props) {
+	const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
@@ -43,14 +45,14 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, Props props
 		c.moveCursor(size);
 	}
 
-	pw::backend::drawTexture(rect, texture, pos, size, color);
-	return pw::backend::clicked(pos, size);
+	const uint32_t color = pwb::hovered(pos, size) ? props.colorHover : props.colorIdle;
+	pwb::drawTexture(rect, texture, pos, size, color);
+	return pwb::clicked(pos, size);
 }
 
-void pw::label(Canvas& c, std::string_view str, Props props) {
-	uint32_t color = (props.color == pw::INVALID_COLOR) ? global::palette.text : props.color;
+void pw::label(Canvas& c, std::string_view str, LabelProps props) {
 	const int distance = utf8::distance(str.cbegin(), str.cend());
-	const IntPoint size = getSize(props, IntPoint(distance * 8, 16));
+	const IntPoint size(distance * 8, 16);
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
@@ -58,16 +60,15 @@ void pw::label(Canvas& c, std::string_view str, Props props) {
 		c.moveCursor(size);
 	}
 
-	pw::backend::drawString(str, pos, color);
+	pwb::drawString(str, pos, props.glyphSize, props.color);
 }
 
-bool pw::button(Canvas& c, std::string_view str, Props props) {
-	const uint32_t color = (props.color == pw::INVALID_COLOR) ? global::DEFAULT_PALETTE.idle : props.color;
+bool pw::button(Canvas& c, std::string_view str, ButtonProps props) {
 	const int distance = utf8::distance(str.cbegin(), str.cend());
 	const IntPoint textSize(distance * 8, 16);
 	const IntPoint MIN_MARGIN(4, 4);
 
-	const IntPoint size = getSize(props, textSize + MIN_MARGIN);
+	const IntPoint size = countSize(props.size, textSize + MIN_MARGIN);
 	const IntPoint margin = (size - textSize) / 2;
 
 	IntPoint pos = props.pos;
@@ -76,29 +77,31 @@ bool pw::button(Canvas& c, std::string_view str, Props props) {
 		c.moveCursor(size);
 	}
 
-	pw::backend::drawRect(pos, size, color);
-	pw::backend::drawString(str, pos + margin, 0xFF'FF'FF'FF);
-	return pw::backend::clicked(pos, size);
+	pwb::drawRect(pos, size, pwb::hovered(pos, size) ? props.colorHover : props.colorIdle);
+	pwb::drawString(str, pos + margin, props.glyphSize, props.colorText);
+	return pwb::clicked(pos, size);
 }
 
-bool pw::checkbox(Canvas& c, bool& flag, Props props) {
-	const uint32_t color = (props.color == pw::INVALID_COLOR) ? global::DEFAULT_PALETTE.idle : props.color;
-	const IntPoint size = getSize(props, global::defautlCheckboxSize);
-
+bool pw::checkbox(Canvas& c, bool& flag, CheckboxProps props) {
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.moveCursor(size);
+		c.moveCursor(props.size);
 	}
 
-	pw::backend::drawRect(pos, size, color);
-	if (pw::backend::clicked(pos, size)) flag = !flag;
+	uint32_t color = props.colorIdle;
+	if (pwb::hovered(pos, props.size))
+		color = props.colorHover;
+	if (flag)
+		color = props.colorChecked;
+
+	pwb::drawRect(pos, props.size, color);
+	if (pwb::clicked(pos, props.size)) flag = !flag;
 	return flag;
 }
 
-bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture, Props props) {
-	const uint32_t color = (props.color == pw::INVALID_COLOR) ? 0xFF'FF'FF'FF : props.color;
-	const IntPoint size = getSize(props, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
+bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture, IconCheckboxProps props) {
+	const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
@@ -106,7 +109,15 @@ bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* textur
 		c.moveCursor(size);
 	}
 
-	pw::backend::drawTexture(rect, texture, pos, size, color);
-	if (pw::backend::clicked(pos, size)) flag = !flag;
+	//mb change color logic later
+	uint32_t color = props.colorIdle;
+	if (pwb::hovered(pos, props.size))
+		color = props.colorHover;
+	if (flag)
+		color = props.colorChecked;
+
+	pwb::drawRect(pos, size, color);
+	pwb::drawTexture(rect, texture, pos, size, color);
+	if (pwb::clicked(pos, size)) flag = !flag;
 	return flag;
 }

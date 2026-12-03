@@ -11,18 +11,69 @@ namespace pw {
 	inline constexpr uint32_t INVALID_COLOR = 0xFF'FF'FF'00;
 	inline constexpr IntPoint INVALID_POINT = IntPoint(INT_MIN, INT_MIN);
 
-	struct Props {
+	namespace cl{
+		inline constexpr uint32_t NON_INTERACTIVE = 0x5A'6D'75'80;
+		inline constexpr uint32_t IDLE            = 0x00'09'0D'A0;
+		inline constexpr uint32_t HOVER           = 0x02'2B'3D'A0;
+		inline constexpr uint32_t CHECKED         = 0xA3'BC'C6'A0;
+		inline constexpr uint32_t TEXT            = 0xFF'FF'FF'FF;
+	}
+
+	struct CanvasProps {
 		IntPoint size = INVALID_POINT;
-		IntPoint pos =  INVALID_POINT;
-		uint32_t color = INVALID_COLOR;
-		// later different props types for different widgets
+		IntPoint pos = INVALID_POINT;
+		uint32_t color = cl::NON_INTERACTIVE;
+	};
+
+	struct LabelProps {
+		IntPoint glyphSize = IntPoint(8, 16); //default
+		IntPoint pos = INVALID_POINT;
+		uint32_t color = cl::TEXT;
+	};
+
+	struct ButtonProps {
+		IntPoint size = INVALID_POINT;
+		IntPoint glyphSize = IntPoint(8, 16); //default
+		IntPoint pos = INVALID_POINT;
+		uint32_t colorIdle = cl::IDLE;
+		uint32_t colorHover = cl::HOVER;
+		uint32_t colorText = cl::TEXT;
+	};
+
+	struct IconProps {
+		IntPoint size = INVALID_POINT;
+		IntPoint pos = INVALID_POINT;
+		uint32_t color = cl::IDLE;
+	};
+
+	struct IconButtonProps {
+		IntPoint size = INVALID_POINT;
+		IntPoint pos = INVALID_POINT;
+		uint32_t colorIdle = cl::IDLE;
+		uint32_t colorHover = cl::HOVER;
+	};
+
+	struct CheckboxProps {
+		IntPoint size = IntPoint(16, 16);
+		IntPoint pos = INVALID_POINT;
+		uint32_t colorIdle = cl::IDLE;
+		uint32_t colorHover = cl::HOVER;
+		uint32_t colorChecked = cl::CHECKED;
+	};
+
+	struct IconCheckboxProps {
+		IntPoint size = INVALID_POINT;
+		IntPoint pos = INVALID_POINT;
+		uint32_t colorIdle = cl::IDLE;
+		uint32_t colorHover = cl::HOVER;
+		uint32_t colorChecked = cl::CHECKED;
 	};
 
 	class Canvas {
 		IntPoint m_size, m_cursor;
 		int m_margin;
 	public:
-		Canvas(Props props, int padding = 3, int margin = 5);
+		Canvas(CanvasProps props, int padding = 3, int margin = 5);
 		//
 		void moveCursor(IntPoint widgetSize) noexcept;
 		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; };
@@ -32,14 +83,14 @@ namespace pw {
 		int      getMargin() const noexcept { return m_margin; }
 	};
 
-	void label(Canvas& c, std::string_view str, Props props = {});
-	bool button(Canvas& c, std::string_view str, Props props = {});
-	void icon(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
-	bool iconButton(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
+	void label(Canvas& c, std::string_view str, LabelProps props = {});
+	bool button(Canvas& c, std::string_view str, ButtonProps props = {});
+	void icon(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, IconProps props = {});
+	bool iconButton(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {});
 
 	// both return and change in_flag
-	bool checkbox(Canvas& c, bool& flag, Props props = {});
-	bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
-	void slider(Canvas& c, int& value, Props props = {});
-	void form(Canvas& c, std::string& str, Props props = {});
+	bool checkbox(Canvas& c, bool& flag, CheckboxProps props = {});
+	bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
+	//void slider(Canvas& c, int& value, Props props = {});
+	//void form(Canvas& c, std::string& str, Props props = {});
 }

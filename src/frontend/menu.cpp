@@ -17,7 +17,7 @@ void frontend::drawMenu(Engine& engine) {
 	if (gui.showSettings) return frontend::drawSettings(engine);
 
 	constexpr IntPoint BTN_SIZE(200, 50);
-	constexpr pw::Props props = { .size = BTN_SIZE };
+	constexpr pw::ButtonProps props = { .size = BTN_SIZE };
 
 	pw::Canvas c({ .size = { 200, 200 }, .pos = { 0, -200 } });
 	if (pw::button(c, "Settings", props)) gui.showSettings = true;
@@ -26,7 +26,7 @@ void frontend::drawMenu(Engine& engine) {
 
 void frontend::drawSettings(Engine& engine) {
 	constexpr IntPoint BTN_SIZE(200, 50);
-	constexpr pw::Props props = { .size = BTN_SIZE };
+	constexpr pw::ButtonProps props = { .size = BTN_SIZE };
 
 	pw::Canvas c({ .size = { 206, 500 }, .pos = { 0, -500 } });
 	if (pw::button(c, "Gameplay", props)) { /**/ }
@@ -56,7 +56,7 @@ static bool draftValid = true;
 
 void drawGraphics(Engine& engine) {
 	constexpr IntPoint BTN_SIZE(200, 50);
-	constexpr pw::Props props = { .size = BTN_SIZE };
+	constexpr pw::ButtonProps props = { .size = BTN_SIZE };
 
 	pw::Canvas c({ .size = { 200, 200 }, .pos = { 0, -200 } });
 

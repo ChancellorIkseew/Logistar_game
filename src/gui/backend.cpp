@@ -17,7 +17,7 @@ void pwb::drawTexture(TextureRect rect, Texture2D* texture, IntPoint pos, IntPoi
 	if (!texture)  pwg::renderer->draw(rect, floatPos, floatSize, ORIGIN, 0.f, color);
 	else pwg::renderer->draw(*texture, rect, floatPos, floatSize, ORIGIN, 0.f, color);
 }
-void pwb::drawString(std::string_view str, IntPoint pos, uint32_t color) {
+void pwb::drawString(std::string_view str, IntPoint pos, IntPoint glyphSize, uint32_t color) {
 	text::drawString(*pwg::renderer, str, FloatPoint(pos.x, pos.y), color);
 }
 
