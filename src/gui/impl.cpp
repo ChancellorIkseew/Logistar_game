@@ -41,6 +41,11 @@ pw::Canvas::Canvas(Props props, int padding, int margin) :
 	drawRect(props.pos, m_size, color);
 }
 
+void pw::Canvas::moveCursor(IntPoint widgetSize) noexcept {
+	m_cursor.y += widgetSize.y + m_margin;   //vret
+	//m_cursor.x += widgetSize.x + m_margin; //hor
+}
+
 void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, Props props) {
 	const uint32_t color = (props.color == pw::INVALID_COLOR) ? 0xFF'FF'FF'FF : props.color;
 	const IntPoint size = getSize(props, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
@@ -48,7 +53,7 @@ void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, Props props) {
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + size.y + c.getMargin()));
+		c.moveCursor(size);
 	}
 
 	drawTexture(rect, texture, pos, size, color);
@@ -61,7 +66,7 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, Props props
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + size.y + c.getMargin()));
+		c.moveCursor(size);
 	}
 
 	drawTexture(rect, texture, pos, size, color);
@@ -76,7 +81,7 @@ void pw::label(Canvas& c, std::string_view str, Props props) {
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + textSize.y + c.getMargin()));
+		c.moveCursor(textSize);
 	}
 
 	drawString(str, pos, color);
@@ -93,7 +98,7 @@ bool pw::button(Canvas& c, std::string_view str, Props props) {
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + size.y + c.getMargin()));
+		c.moveCursor(size);
 	}
 
 	drawRect(pos, size, color);
@@ -108,7 +113,7 @@ bool pw::checkbox(Canvas& c, bool& flag, Props props) {
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + size.y + c.getMargin()));
+		c.moveCursor(size);
 	}
 
 	drawRect(pos, size, color);
@@ -123,7 +128,7 @@ bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* textur
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.setCursor(IntPoint(pos.x, pos.y + size.y + c.getMargin()));
+		c.moveCursor(size);
 	}
 
 	drawTexture(rect, texture, pos, size, color);

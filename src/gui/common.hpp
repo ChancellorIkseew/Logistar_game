@@ -23,7 +23,10 @@ namespace pw {
 		int m_margin;
 	public:
 		Canvas(Props props, int padding = 3, int margin = 5);
-		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; }
+		//
+		void moveCursor(IntPoint widgetSize) noexcept;
+		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; };
+		//
 		IntPoint getCursor() const noexcept { return m_cursor; }
 		IntPoint getSize()   const noexcept { return m_size; }
 		int      getMargin() const noexcept { return m_margin; }
