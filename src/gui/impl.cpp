@@ -65,9 +65,10 @@ bool pw::button(Canvas& c, std::string_view str, Props props) {
 	const uint32_t color = (props.color == pw::INVALID_COLOR) ? global::DEFAULT_PALETTE.idle : props.color;
 	const int distance = utf8::distance(str.cbegin(), str.cend());
 	const IntPoint textSize(distance * 8, 16);
-	const IntPoint margin(4, 4);
+	const IntPoint MIN_MARGIN(4, 4);
 
-	const IntPoint size = getSize(props, textSize + margin);
+	const IntPoint size = getSize(props, textSize + MIN_MARGIN);
+	const IntPoint margin = (size - textSize) / 2;
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
@@ -76,7 +77,7 @@ bool pw::button(Canvas& c, std::string_view str, Props props) {
 	}
 
 	pw::backend::drawRect(pos, size, color);
-	pw::backend::drawString(str, pos + margin / 2, 0xFF'FF'FF'FF);
+	pw::backend::drawString(str, pos + margin, 0xFF'FF'FF'FF);
 	return pw::backend::clicked(pos, size);
 }
 
