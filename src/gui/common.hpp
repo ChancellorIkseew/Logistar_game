@@ -75,7 +75,7 @@ namespace pw {
 	public:
 		Canvas(CanvasProps props, int padding = 3, int margin = 5);
 		//
-		void moveCursor(IntPoint widgetSize) noexcept;
+		IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept;
 		void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; };
 		//
 		IntPoint getCursor() const noexcept { return m_cursor; }
