@@ -9,8 +9,15 @@
 static TextureRect x1_btn = {};
 
 void frontend::drawCheckboxPanel(Level& level) {
-    pw::Canvas c({ .size = { 200, 50 }, .pos = { 0, -50 } });
+    bool someFlag;
+
+    pw::Canvas c({ .size = { 200, 200 }, .pos = { 0, -200 } });
     pw::iconCheckbox(c, level.showHSpaceGrid, x1_btn);
+    pw::checkbox(c, someFlag);
+    pw::icon(c, x1_btn);
+    pw::iconButton(c, x1_btn);
+    pw::button(c, "str", { .color = 0xFF'00'00'FF });
+    pw::label(c, "str", { .color = 0xFF'00'00'FF });
 }
 
 void frontend::drawStarInfo(Level& level) {

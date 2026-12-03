@@ -26,6 +26,8 @@ namespace pw::global {
         .text = 0xFF'FF'FF'FF
     };
 
+    inline IntPoint defautlCheckboxSize = IntPoint(16, 16);
+
     inline Input* input;
 	inline Renderer* renderer;
     inline FloatPoint atlasSize;
