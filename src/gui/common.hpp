@@ -37,7 +37,7 @@ namespace pw {
 	void icon(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
 	bool iconButton(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
 
-	// both return and chage in_flag
+	// both return and change in_flag
 	bool checkbox(Canvas& c, bool& flag, Props props = {});
 	bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, Props props = {});
 	void slider(Canvas& c, int& value, Props props = {});

@@ -76,12 +76,12 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, Props props
 void pw::label(Canvas& c, std::string_view str, Props props) {
 	uint32_t color = (props.color == pw::INVALID_COLOR) ? global::palette.text : props.color;
 	const int distance = utf8::distance(str.cbegin(), str.cend());
-	const IntPoint textSize(distance * 8, 16);
+	const IntPoint size = getSize(props, IntPoint(distance * 8, 16));
 
 	IntPoint pos = props.pos;
 	if (props.pos == INVALID_POINT) {
 		pos = c.getCursor();
-		c.moveCursor(textSize);
+		c.moveCursor(size);
 	}
 
 	drawString(str, pos, color);
