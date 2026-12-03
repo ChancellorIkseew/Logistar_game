@@ -4,13 +4,14 @@
 #include "utfcpp/utf8.h"
 
 namespace pwb = pw::backend;
+static constexpr uint32_t WHITE = 0xFF'FF'FF'FF;
 
 static constexpr IntPoint countSize(IntPoint sizeProp, IntPoint alt) {
 	return (sizeProp == pw::INVALID_POINT) ? alt : sizeProp;
 }
 
 pw::Canvas::Canvas(CanvasProps props) :
-	m_size(props.size), m_margin(props.margin) {
+	m_size(props.size), m_margin(props.margin), m_layout(props.layout) {
 	m_cursor = IntPoint(props.padding, props.padding) + props.pos;
 	pwb::drawRect(props.pos, m_size, props.color);
 }
@@ -19,8 +20,10 @@ pw::Canvas::Canvas(CanvasProps props) :
 IntPoint pw::Canvas::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept {
 	if (posProp == pw::INVALID_POINT) {
 		posProp = m_cursor;
-		m_cursor.y += widgetSize.y + m_margin;   //vret
-		//m_cursor.x += widgetSize.x + m_margin; //hor
+		if (m_layout == pw::Layout::vertical)
+			m_cursor.y += widgetSize.y + m_margin;
+		else
+		    m_cursor.x += widgetSize.x + m_margin;
 	}
 	return posProp;
 }
@@ -28,14 +31,15 @@ IntPoint pw::Canvas::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept 
 void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, IconProps props) {
 	const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
 	const IntPoint pos = c.moveCursor(props.pos, size);
-	pwb::drawTexture(rect, texture, pos, size, props.color);
+	pwb::drawTexture(rect, texture, pos, size, WHITE);
 }
 
 bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonProps props) {
 	const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
 	const IntPoint pos = c.moveCursor(props.pos, size);
 	const uint32_t color = pwb::hovered(pos, size) ? props.colorHover : props.colorIdle;
-	pwb::drawTexture(rect, texture, pos, size, color);
+	pwb::drawTexture(rect, texture, pos, size, WHITE);
+	pwb::drawRect(pos, size, color);
 	return pwb::clicked(pos, size);
 }
 
@@ -80,13 +84,13 @@ bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* textur
 
 	//mb change color logic later
 	uint32_t color = props.colorIdle;
-	if (pwb::hovered(pos, props.size))
+	if (pwb::hovered(pos, size))
 		color = props.colorHover;
 	if (flag)
 		color = props.colorChecked;
 
+	pwb::drawTexture(rect, texture, pos, size, WHITE);
 	pwb::drawRect(pos, size, color);
-	pwb::drawTexture(rect, texture, pos, size, color);
 	if (pwb::clicked(pos, size)) flag = !flag;
 	return flag;
 }

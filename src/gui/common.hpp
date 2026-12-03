@@ -19,15 +19,25 @@ namespace pw {
 		inline constexpr uint32_t TEXT            = 0xFF'FF'FF'FF;
 	}
 
+	enum class Layout : uint8_t { vertical, hotizontal };
+
 	struct CanvasProps {
 		IntPoint size = INVALID_POINT;
 		IntPoint pos = INVALID_POINT;
+		Layout layout = Layout::vertical;
 		uint32_t color = cl::NON_INTERACTIVE;
 		int padding = 3;
 		int margin = 5;
 		constexpr IntPoint sizeFromSameWidgets(IntPoint widgetSize, int count) const noexcept {
-			int x = widgetSize.x + padding * 2;
-			int y = widgetSize.y * count + margin * (count - 1) + padding * 2;
+			int x, y;
+			if (layout == Layout::vertical) {
+				x = widgetSize.x + padding * 2;
+				y = widgetSize.y * count + margin * (count - 1) + padding * 2;
+			}
+			else {
+				y = widgetSize.y + padding * 2;
+				x = widgetSize.x * count + margin * (count - 1) + padding * 2;
+			}
 			return IntPoint(x, y);
 		}
 	};
@@ -50,7 +60,6 @@ namespace pw {
 	struct IconProps {
 		IntPoint size = INVALID_POINT;
 		IntPoint pos = INVALID_POINT;
-		uint32_t color = cl::IDLE;
 	};
 
 	struct IconButtonProps {
@@ -79,6 +88,7 @@ namespace pw {
 	class Canvas {
 		IntPoint m_size, m_cursor;
 		int m_margin;
+		Layout m_layout;
 	public:
 		Canvas(CanvasProps props);
 		//

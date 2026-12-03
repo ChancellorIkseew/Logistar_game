@@ -13,32 +13,33 @@ void frontend::drawCheckboxPanel(Level& level) {
     bool someFlag = false;
 
     pw::CanvasProps canvas;
-    canvas.size = IntPoint(200, 200);
+    canvas.layout = pw::Layout::hotizontal;
+    canvas.size = canvas.sizeFromSameWidgets(IntPoint(16, 16), 5);
     canvas.pos = IntPoint(0, pw::global::windowSize.y - canvas.size.y);
 
     pw::Canvas c(canvas);
     pw::iconCheckbox(c, level.showHSpaceGrid, x1_btn);
     pw::checkbox(c, someFlag);
-    pw::icon(c, x1_btn);
-    pw::iconButton(c, x1_btn);
-    pw::button(c, "str", { .colorIdle = 0xFF'00'00'FF });
-    pw::label(c, "str", { .color = 0xFF'00'00'FF });
+    pw::checkbox(c, someFlag);
+    pw::checkbox(c, someFlag);
 }
 
 void frontend::drawStarInfo(Level& level) {
     const FloatPoint mousePos = pw::global::input->getMouseCoord();
     const FloatPoint worldPos = level.getCamera().fromScreenToMap(mousePos);
     auto star = level.getMap().findNearestStar(worldPos);
-    if (!star)
+    if (!star/* || !mh::areCloserCircle(star->pos, worldPos, 5.f)*/)
         return;
 
-    pw::Canvas c({ .size = { 150, 120 }, .pos = mh::toInt(mousePos) });
+    pw::CanvasProps canvas;
+    canvas.size = canvas.sizeFromSameWidgets(IntPoint(120, 16), 3);
+    canvas.pos = mh::toInt(mousePos);
+
+    pw::Canvas c(canvas);
     pw::label(c, std::format("X:    {}", star->pos.x));
     pw::label(c, std::format("Y:    {}", star->pos.y));
     pw::label(c, std::format("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
         int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
-
-    pw::icon(c, x1_btn);
 }
 
 void frontend::update(Engine& engine) {
