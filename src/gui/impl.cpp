@@ -19,9 +19,9 @@ pw::Canvas::Canvas(CanvasProps props, int padding, int margin) :
 //returns widget position
 IntPoint pw::Canvas::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept {
 	if (posProp == pw::INVALID_POINT) {
+		posProp = m_cursor;
 		m_cursor.y += widgetSize.y + m_margin;   //vret
 		//m_cursor.x += widgetSize.x + m_margin; //hor
-		posProp = m_cursor;
 	}
 	return posProp;
 }
@@ -42,14 +42,14 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonP
 
 void pw::label(Canvas& c, std::string_view str, LabelProps props) {
 	const int distance = utf8::distance(str.cbegin(), str.cend());
-	const IntPoint size(distance * 8, 16);
+	const IntPoint size(distance * props.glyphSize.x, props.glyphSize.y);
 	const IntPoint pos = c.moveCursor(props.pos, size);
 	pwb::drawString(str, pos, props.glyphSize, props.color);
 }
 
 bool pw::button(Canvas& c, std::string_view str, ButtonProps props) {
 	const int distance = utf8::distance(str.cbegin(), str.cend());
-	const IntPoint textSize(distance * 8, 16);
+	const IntPoint textSize(distance * props.glyphSize.x, props.glyphSize.y);
 	const IntPoint MIN_MARGIN(4, 4);
 
 	const IntPoint size = countSize(props.size, textSize + MIN_MARGIN);
