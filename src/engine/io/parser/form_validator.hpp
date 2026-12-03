@@ -1,4 +1,5 @@
 #pragma once
+/*
 #include <MINGUI/core/form_validator.hpp>
 
 struct Uint64Validator : mingui::Validator {
@@ -78,3 +79,4 @@ struct FilenameValidator : mingui::Validator {
     void validateText(std::string& text) const final;
     void validateValue(std::string& text) const final;
 };
+*/

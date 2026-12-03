@@ -1,3 +1,4 @@
+/*
 #include "form_validator.hpp"
 //
 #include <algorithm>
@@ -106,3 +107,4 @@ void FilenameValidator::validateText(std::string& text) const {
 void FilenameValidator::validateValue(std::string& text) const {
     std::erase_if(text, isNotEnglishLetter);
 }
+*/
