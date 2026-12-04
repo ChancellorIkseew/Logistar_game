@@ -86,6 +86,19 @@ namespace pw {
         uint32_t colorChecked = cl::CHECKED;
     };
 
+    struct SliderProps {
+        IntPoint size = INVALID_POINT;
+        IntPoint pos = INVALID_POINT;
+        float  min = 0.f;
+        float  max = 1.f;
+        int    trackHeight = 12;
+        float  wheelStep = 0.f;
+        uint32_t colorTrack = cl::IDLE;
+        uint32_t colorFill = cl::HOVER;
+        uint32_t colorHandle = cl::HOVER;
+        uint32_t colorHandleHover = cl::CHECKED;
+    };
+
     class Canvas {
         IntPoint m_size, m_cursor;
         int m_margin;
@@ -110,6 +123,8 @@ namespace pw {
     bool checkbox(Canvas& c, bool& flag, CheckboxProps props = {});
     bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
     //void form(Canvas& c, std::string& str, FormProps props = {});
-    //void slider(Canvas& c, int& value, int min, int max, SliderProps props = {});
+
+    // returns true if value is changed
+    bool slider(Canvas& c, float& value, SliderProps props = {});
     //void sliderWithform(Canvas& c, int& value, int min, int max, SliderWithFormProps props = {});
 }
