@@ -25,7 +25,7 @@ void Engine::run() {
             level->update();
             frontend::update(*this);
             level->draw(window, renderer, assets);
-            frontend::drawMenu(*this);
+            frontend::drawTopmost(*this);
             frontend::drawDebugPanel(*this);
         }
         renderer.present();

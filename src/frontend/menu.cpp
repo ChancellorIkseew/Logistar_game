@@ -5,18 +5,7 @@
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
 
-struct GUI_ {
-	bool showMenu = false;
-	bool showSettings = false;
-};
-
-GUI_ gui;
-
 void frontend::drawMenu(Engine& engine) {
-	if (pw::global::input->jactive(Escape)) gui.showMenu = !gui.showMenu;
-	if (!gui.showMenu) return;
-	if (gui.showSettings) return frontend::drawSettings(engine);
-
 	pw::ButtonProps btn;
 	btn.size = IntPoint(200, 50);
 
@@ -25,7 +14,7 @@ void frontend::drawMenu(Engine& engine) {
 	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
 	pw::Canvas c(canvas);
-	if (pw::button(c, tr("Settings"), btn)) gui.showSettings = true;
+	if (pw::button(c, tr("Settings"), btn)) open(Screen::settings);
 	if (pw::button(c, tr("Exit game"), btn)) engine.getWindow().close();
 }
 
@@ -38,12 +27,12 @@ void frontend::drawSettings(Engine& engine) {
 	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
 	pw::Canvas c(canvas);
-	if (pw::button(c, tr("Gameplay"), btn)) { /**/ }
-	if (pw::button(c, tr("Controls"), btn)) { /**/ }
-	if (pw::button(c, tr("Graphics"), btn)) { /**/ }
-	if (pw::button(c, tr("Audio"), btn)) { /**/ }
-	if (pw::button(c, tr("GUI"), btn)) { /**/ }
-	if (pw::button(c, tr("Language"), btn)) { /**/ }
+	if (pw::button(c, tr("Gameplay"), btn)) open(Screen::gameplay);
+	if (pw::button(c, tr("Controls"), btn)) open(Screen::controls);
+	if (pw::button(c, tr("Graphics"), btn)) open(Screen::graphics);
+	if (pw::button(c, tr("Audio"), btn)) open(Screen::audio);
+	if (pw::button(c, tr("GUI"), btn)) open(Screen::gui);
+	if (pw::button(c, tr("Language"), btn)) open(Screen::lang);
 }
 
 #include "engine/settings/settings.hpp"

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 class Engine;
 class Level;
@@ -10,4 +11,22 @@ namespace frontend {
     void drawSettings(Engine& engine);
     void drawDebugPanel(Engine& engine);
     void update(Engine& engine);
+
+    enum class Screen : uint8_t {
+        none,
+        menu,
+        settings,
+        gameplay,
+        controls,
+        graphics,
+        audio,
+        gui,
+        lang,
+    };
+
+    void drawTopmost(Engine& engine);
+    void open(Screen screen);
+    void closeTopmost();
+    void closeAll();
+    Screen getTopmost();
 }
