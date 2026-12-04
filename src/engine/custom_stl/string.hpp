@@ -18,6 +18,12 @@ public:
 		m_size = static_cast<uint8_t>(len);
 		std::memcpy(m_data, str, len + 1);
 	}
+	explicit constexpr String(const char* str, const size_t len) noexcept {
+		if (!str || len >= CAPACITY)
+			return;
+		m_size = static_cast<uint8_t>(len);
+		std::memcpy(m_data, str, len);
+	}
 
 	static constexpr uint8_t capacity() noexcept { return CAPACITY - 1; }
 

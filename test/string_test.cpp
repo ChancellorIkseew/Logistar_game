@@ -54,6 +54,15 @@ TEST_CASE("String construction", "[string][ctor]") {
         REQUIRE(s.empty());
         REQUIRE_FALSE(s.full());
     }
+    SECTION("construction fron C-string and size") {
+        String s("str_some_garbage", 3);
+        REQUIRE(s == "str");
+        REQUIRE(s.size() == 3);
+        REQUIRE_FALSE(s.empty());
+        REQUIRE_FALSE(s.full());
+        REQUIRE(s.c_str()[3] == '\0');
+        REQUIRE(s.data()[3] == '\0');
+    }
 }
 
 TEST_CASE("String accessors", "[string][accessors]") {
