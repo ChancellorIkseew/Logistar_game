@@ -5,6 +5,7 @@
 #include "engine/util/platform/platform.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
+#include "localization/localization.hpp"
 
 namespace plt = util::platform;
 static constexpr uint64_t NS_PER_SECOND = 1'000'000'000;
@@ -26,8 +27,8 @@ void frontend::drawDebugPanel(Engine& engine) {
     canvas.color = BLACK;
 
     pw::Canvas c(canvas);
-    pw::label(c, std::format("FPS|TPS: {}", NS_PER_SECOND / std::max<uint64_t>(window.getRealFrameDelayNs(), 1)));
-    pw::label(c, std::format("Frame|tick time MS: {}", window.getRealFrameDelayMs()));
-    pw::label(c, std::format("Mem reserved MB: {}", memUsage.reservedMB));
-    pw::label(c, std::format("Mem used MB    : {}", memUsage.usedMB));
+    pw::label(c, fmt("FPS|TPS: {}", NS_PER_SECOND / std::max<uint64_t>(window.getRealFrameDelayNs(), 1)));
+    pw::label(c, fmt("Frame|tick time MS: {}", window.getRealFrameDelayMs()));
+    pw::label(c, fmt("Mem reserved MB: {}", memUsage.reservedMB));
+    pw::label(c, fmt("Mem used MB    : {}", memUsage.usedMB));
 }

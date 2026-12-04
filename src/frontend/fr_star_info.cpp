@@ -6,6 +6,7 @@
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "level.hpp"
+#include "localization/localization.hpp"
 
 static TextureRect x1_btn = {};
 
@@ -32,13 +33,13 @@ void frontend::drawStarInfo(Level& level) {
         return;
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(IntPoint(120, 16), 3);
+    canvas.size = canvas.sizeFromSameWidgets(IntPoint(130, 16), 3);
     canvas.pos = mh::toInt(mousePos);
 
     pw::Canvas c(canvas);
-    pw::label(c, std::format("X:    {}", star->pos.x));
-    pw::label(c, std::format("Y:    {}", star->pos.y));
-    pw::label(c, std::format("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
+    pw::label(c, tr("X:    {}", star->pos.x));
+    pw::label(c, tr("Y:    {}", star->pos.y));
+    pw::label(c, tr("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
         int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
 }
 

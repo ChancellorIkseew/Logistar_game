@@ -3,6 +3,7 @@
 #include "engine.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
+#include "localization/localization.hpp"
 
 struct GUI_ {
 	bool showMenu = false;
@@ -24,8 +25,8 @@ void frontend::drawMenu(Engine& engine) {
 	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
 	pw::Canvas c(canvas);
-	if (pw::button(c, "Settings", btn)) gui.showSettings = true;
-	if (pw::button(c, "Exit game", btn)) engine.getWindow().close();
+	if (pw::button(c, tr("Settings"), btn)) gui.showSettings = true;
+	if (pw::button(c, tr("Exit game"), btn)) engine.getWindow().close();
 }
 
 void frontend::drawSettings(Engine& engine) {
@@ -37,12 +38,12 @@ void frontend::drawSettings(Engine& engine) {
 	canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
 	pw::Canvas c(canvas);
-	if (pw::button(c, "Gameplay", btn)) { /**/ }
-	if (pw::button(c, "Controls", btn)) { /**/ }
-	if (pw::button(c, "Graphicks", btn)) { /**/ }
-	if (pw::button(c, "Audio", btn)) { /**/ }
-	if (pw::button(c, "GUI", btn)) { /**/ }
-	if (pw::button(c, "Language", btn)) { /**/ }
+	if (pw::button(c, tr("Gameplay"), btn)) { /**/ }
+	if (pw::button(c, tr("Controls"), btn)) { /**/ }
+	if (pw::button(c, tr("Graphics"), btn)) { /**/ }
+	if (pw::button(c, tr("Audio"), btn)) { /**/ }
+	if (pw::button(c, tr("GUI"), btn)) { /**/ }
+	if (pw::button(c, tr("Language"), btn)) { /**/ }
 }
 
 #include "engine/settings/settings.hpp"
@@ -70,6 +71,6 @@ void drawGraphics(Engine& engine) {
 
 	pw::checkbox(c, draft.fullscreen);
 
-	if (pw::button(c, "Back", props)) loadDraft(draft);
-	if (pw::button(c, "Apply", props)) applyDraft(draft);
+	if (pw::button(c, tr("Back"), props)) loadDraft(draft);
+	if (pw::button(c, tr("Apply"), props)) applyDraft(draft);
 }
