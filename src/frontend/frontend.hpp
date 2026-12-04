@@ -12,6 +12,7 @@ namespace frontend {
     void drawSettings(Engine& engine);
     void drawControls(Engine& engine);
     void drawGraphics(Engine& engine);
+    void drawLang(Engine& engine);
     //
     void drawDebugPanel(Engine& engine);
     void update(Engine& engine);
