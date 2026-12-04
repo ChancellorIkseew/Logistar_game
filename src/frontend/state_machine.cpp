@@ -19,6 +19,9 @@ void fr::closeTopmost() {
 void fr::closeAll() {
     s_stack.clear();
 }
+bool fr::ownsMouse() {
+    return !s_stack.empty();
+}
 
 void fr::drawTopmost(Engine& engine) {
     if (engine.getWindow().getInput().jactive(Escape)) {
@@ -31,8 +34,8 @@ void fr::drawTopmost(Engine& engine) {
     case Screen::menu:     drawMenu(engine);     break;
     case Screen::settings: drawSettings(engine); break;
     //case Screen::gameplay: drawGameplay(engine); break;
-    //case Screen::controls: drawControls(engine); break;
-    //case Screen::graphics: drawGraphics(engine); break;
+    case Screen::controls: drawControls(engine); break;
+    case Screen::graphics: drawGraphics(engine); break;
     //case Screen::audio:    drawAudio(engine);    break;
     //case Screen::gui:      drawGui(engine);      break;
     //case Screen::lang:     drawLang(engine); break;

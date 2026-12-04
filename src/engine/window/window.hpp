@@ -47,8 +47,8 @@ public:
     SDL_Window*  getSDLWindow() const noexcept { return sdlWindow; }
     NativeHandle getNativeHandle() const;
     //
-    Cursor& getCursor() { return cursor; }
-    Input&  getInput() { return input; }
+    Cursor& getCursor() noexcept { return cursor; }
+    const Input& getInput() const noexcept { return input; }
     //
     void pollEvents();
     void swapContext(RenderContext& context);

@@ -26,6 +26,9 @@ void frontend::drawCheckboxPanel(Level& level) {
 }
 
 void frontend::drawStarInfo(Level& level) {
+    if (frontend::ownsMouse())
+        return;
+
     const FloatPoint mousePos = pw::global::input->getMouseCoord();
     const FloatPoint worldPos = level.getCamera().fromScreenToMap(mousePos);
     auto star = level.getMap().findNearestStar(worldPos);

@@ -44,13 +44,14 @@ namespace pw {
 
 	struct LabelProps {
 		IntPoint glyphSize = IntPoint(8, 16); //default
+		IntPoint size = INVALID_POINT;
 		IntPoint pos = INVALID_POINT;
 		uint32_t color = cl::TEXT;
 	};
 
 	struct ButtonProps {
-		IntPoint size = INVALID_POINT;
 		IntPoint glyphSize = IntPoint(8, 16); //default
+		IntPoint size = INVALID_POINT;
 		IntPoint pos = INVALID_POINT;
 		uint32_t colorIdle = cl::IDLE;
 		uint32_t colorHover = cl::HOVER;

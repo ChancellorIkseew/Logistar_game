@@ -45,7 +45,7 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonP
 
 void pw::label(Canvas& c, std::string_view str, LabelProps props) {
 	const int distance = utf8::distance(str.cbegin(), str.cend());
-	const IntPoint size(distance * props.glyphSize.x, props.glyphSize.y);
+	const IntPoint size = countSize(props.size, IntPoint(distance * props.glyphSize.x, props.glyphSize.y));
 	const IntPoint pos = c.moveCursor(props.pos, size);
 	pwb::drawString(str, pos, props.glyphSize, props.color);
 }

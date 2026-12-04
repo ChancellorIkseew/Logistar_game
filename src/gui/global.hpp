@@ -12,7 +12,7 @@ class Input;
 namespace pw::global {
     inline IntPoint defautlCheckboxSize = IntPoint(16, 16);
 
-    inline Input* input;
+    inline const Input* input;
 	inline Renderer* renderer;
     inline FloatPoint atlasSize;
     inline IntPoint windowSize = INVALID_POINT;
