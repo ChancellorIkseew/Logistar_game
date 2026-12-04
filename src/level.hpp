@@ -20,6 +20,7 @@ class Level {
     std::vector<HSpaceData> hsd;
 public:
     bool showHSpaceGrid = true;
+    bool showCoordGrid = true;
 public:
     Level(Engine& engine);
     ~Level();

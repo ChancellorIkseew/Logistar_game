@@ -1,6 +1,6 @@
 #include "level.hpp"
 //
-#include "draw_grid.hpp"
+#include "coord_grid.hpp"
 #include "engine/assets/assets.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
@@ -70,7 +70,8 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     */
     renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
-    drawGrid(renderer, camera);
+    if (showCoordGrid)
+        drawCoordGrid(renderer, camera);
 
     const Input& input = window.getInput();
     if (input.jactive(RMB))
