@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 // origin: GameChanger-afk/flat-hash-map
 // Origin has no license. File will be removed if autor would ask abuot it.

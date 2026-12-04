@@ -5,7 +5,7 @@
 #include "hspace_grid.hpp"
 
 static float getBonus(FloatPoint position, const HSpaceGrid& grid) {
-	return float(grid.atWorld(position)) * 0.01; // implement later
+    return float(grid.atWorld(position)) * 0.01; // implement later
 }
 
 void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const HSpaceGrid& grid) {
@@ -24,10 +24,10 @@ void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const HSpaceGrid& grid)
 
 // prototype
 void jumpTo(HSpaceData& hsd, const Star& star, uint16_t index) {
-	hsd.dest = star.pos;
-	hsd.destStar = index;
-	hsd.inHSpace = true;
-	const float jumpAngle = mh::atan(hsd.dest - hsd.position);
-	hsd.basicVelocity.x = std::cos(jumpAngle) * float(hsd.hdPower);
-	hsd.basicVelocity.y = std::sin(jumpAngle) * float(hsd.hdPower);
+    hsd.dest = star.pos;
+    hsd.destStar = index;
+    hsd.inHSpace = true;
+    const float jumpAngle = mh::atan(hsd.dest - hsd.position);
+    hsd.basicVelocity.x = std::cos(jumpAngle) * float(hsd.hdPower);
+    hsd.basicVelocity.y = std::sin(jumpAngle) * float(hsd.hdPower);
 }

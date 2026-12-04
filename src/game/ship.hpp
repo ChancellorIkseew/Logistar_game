@@ -5,77 +5,77 @@
 #include "engine/custom_stl/string.hpp" //inplace_string allign and size 32 byte (30 sym, '\0', count)
 
 enum WeaponType : uint8_t {
-	laser   = 0b00,
-	reingun = 0b01,
+    laser   = 0b00,
+    reingun = 0b01,
 };
 
 
 struct alignas(2) Weapon {
-	uint8_t typeAndLevel;
-	uint8_t calibr;
+    uint8_t typeAndLevel;
+    uint8_t calibr;
 };
 
 struct ShipEngine {
-	uint8_t levelAndSize;
-	uint8_t level() const { return (levelAndSize >> 5) & 0b11'10'00'00; }
-	uint8_t size()  const { return levelAndSize & 0b00'01'11'11; }
+    uint8_t levelAndSize;
+    uint8_t level() const { return (levelAndSize >> 5) & 0b11'10'00'00; }
+    uint8_t size()  const { return levelAndSize & 0b00'01'11'11; }
 };
 
 struct alignas(2) ItemStack {
-	uint8_t item;
-	uint8_t count;
+    uint8_t item;
+    uint8_t count;
 };
 
 struct AircraftGroup {
-	uint16_t pad; // type, level, speed, damage, other
+    uint16_t pad; // type, level, speed, damage, other
 };
 
 // must be POD
 struct alignas(256) Ship {
-	Weapon weapons[32]; //64 
-	ItemStack cargo[32]; //64 //128total
-	uint8_t pad[16]; //16
-	ShipEngine engines[16]; //16
-	AircraftGroup hangar[16]; // 32
-	uint64_t id; // 8
-	uint8_t pad2[8]; //8 //metadata or sth other
-	uint32_t health; //4
-	uint32_t shield; //4
-	uint8_t armor; // 1
-	uint8_t sheildRegen; // 1
+    Weapon weapons[32]; //64 
+    ItemStack cargo[32]; //64 //128total
+    uint8_t pad[16]; //16
+    ShipEngine engines[16]; //16
+    AircraftGroup hangar[16]; // 32
+    uint64_t id; // 8
+    uint8_t pad2[8]; //8 //metadata or sth other
+    uint32_t health; //4
+    uint32_t shield; //4
+    uint8_t armor; // 1
+    uint8_t sheildRegen; // 1
 
-	// some other data (limit 256)
+    // some other data (limit 256)
 
-	// 
+    // 
 
-	void addEngine(ShipEngine m);
-	void removeEngine(uint8_t i);
-	void addWeapon(Weapon w);
-	void removeWeapon(uint8_t i);
-	void addCargo(ItemStack stack);
-	void removeCargo(uint8_t i);
+    void addEngine(ShipEngine m);
+    void removeEngine(uint8_t i);
+    void addWeapon(Weapon w);
+    void removeWeapon(uint8_t i);
+    void addCargo(ItemStack stack);
+    void removeCargo(uint8_t i);
 };
 
 static_assert(sizeof(Ship) <= 256);
 
 struct HSpaceData {
-	bool inHSpace = false;
-	uint16_t destStar = 0;
-	uint8_t hdPower = 1;
-	FloatPoint dest;
-	FloatPoint position;
-	FloatPoint basicVelocity;
+    bool inHSpace = false;
+    uint16_t destStar = 0;
+    uint8_t hdPower = 1;
+    FloatPoint dest;
+    FloatPoint position;
+    FloatPoint basicVelocity;
 };
 
 #include <vector>
 
 struct ShipSoA {
-	size_t count;
-	std::vector<String> name;
-	std::vector<String> project; //shipProject
-	std::vector<Ship> ship; //combat and cargo (cargo is olso ammo, that is why it is united with combat)
-	std::vector<HSpaceData> hsData;
+    size_t count;
+    std::vector<String> name;
+    std::vector<String> project; //shipProject
+    std::vector<Ship> ship; //combat and cargo (cargo is olso ammo, that is why it is united with combat)
+    std::vector<HSpaceData> hsData;
 
-	void add(const String& name, const String& project, const Ship& ship, const HSpaceData hsData);
-	void remove(size_t i);
+    void add(const String& name, const String& project, const Ship& ship, const HSpaceData hsData);
+    void remove(size_t i);
 };

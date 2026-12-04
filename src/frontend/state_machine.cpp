@@ -8,13 +8,13 @@ namespace fr = frontend;
 static InplaceVector<fr::Screen, 8> s_stack;
 
 void fr::open(Screen screen) {
-	if (!s_stack.full()) s_stack.push_back(screen);
+    if (!s_stack.full()) s_stack.push_back(screen);
 }
 fr::Screen fr::getTopmost() {
-	return s_stack.empty() ? fr::Screen::none : s_stack.back();
+    return s_stack.empty() ? fr::Screen::none : s_stack.back();
 }
 void fr::closeTopmost() {
-	if (!s_stack.empty()) s_stack.pop_back();
+    if (!s_stack.empty()) s_stack.pop_back();
 }
 void fr::closeAll() {
     s_stack.clear();
