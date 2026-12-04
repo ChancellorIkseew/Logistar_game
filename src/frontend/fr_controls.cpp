@@ -6,7 +6,7 @@
 #include "localization/localization.hpp"
 #include "engine/window/input/controls.hpp"
 
-static constexpr int64_t INPUT_RELOAD_MS = 160U;
+static constexpr int64_t INPUT_RELOAD_MS = 160;
 static uint64_t s_inputReloadMs = INPUT_RELOAD_MS;
 static std::string_view s_target;
 
@@ -26,46 +26,37 @@ static void rebind(const Input& input, uint64_t deltaTime) {
 }
 
 void frontend::drawControls(Engine& engine) {
-    const auto& bindings = Controls::getBindings();
-    int bindCount = 0;
-    for (const auto& [_, binding] : bindings) {
-        if (binding.changable) ++bindCount;
-    }
-
     pw::LabelProps lbl;
     lbl.size = IntPoint(120, 20);
-
-    pw::ButtonProps btn;
-    btn.size = IntPoint(100, 20);
+    constexpr IntPoint BTN_SIZE(100, 20);
+    const int bindCount = Controls::countChangableBindings();
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(lbl.size, bindCount);
-    canvas.size.x += canvas.margin + btn.size.x;
+    canvas.size = canvas.sizeFromSameWidgets(lbl.size, bindCount + 1);
+    canvas.size.x += canvas.margin + BTN_SIZE.x;
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
-    for (const auto& [bindname, binding] : bindings) {
+    for (const auto& [bindname, binding] : Controls::getBindings()) {
         if (!binding.changable) continue;
+        
+        pw::ButtonProps btn;
+        btn.size = BTN_SIZE;
         btn.pos = c.getCursor() + IntPoint(lbl.size.x + canvas.margin, 0);
-        pw::label(c, bindname);
-
         if (bindname == s_target) {
             btn.colorIdle = pw::cl::CHECKED;
             btn.colorHover = pw::cl::CHECKED;
         }
-        else {
-            btn.colorIdle = pw::cl::IDLE;
-            btn.colorHover = pw::cl::HOVER;
-        }
 
-        if (pw::button(c, Controls::getKeyName(bindname), btn)) {
+        pw::label(c, bindname, lbl);
+        if (pw::button(c, fmt("[{}]", Controls::getKeyName(binding)), btn)) {
             s_target = bindname;
             s_inputReloadMs = INPUT_RELOAD_MS;
         }
     }
 
     pw::ButtonProps back;
-    back.size = lbl.size;;
+    back.size = IntPoint(canvas.size.x - canvas.padding * 2, lbl.size.y);
 
     if (pw::button(c, tr("Back"), back)) {
         s_target = "";

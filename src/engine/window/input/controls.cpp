@@ -10,12 +10,6 @@ constexpr std::array<cString, 6> MOUSE_CODES{ "_", LMB, MidMB, RMB, "Mouse_4", "
 static std::filesystem::path controls = "controls.tin";
 static debug::Logger logger("controls");
 
-static cString getKeyNameCStr(const Binding binding) {
-    if (binding.inputType == InputType::mouse)
-        return MOUSE_CODES[binding.code];
-    return SDL_GetScancodeName(static_cast<SDL_Scancode>(binding.code));
-}
-
 static Binding getBinding(const std::string& keyName) {
     for (int code = 0; code < MOUSE_CODES.size(); ++code) {
         if (keyName == MOUSE_CODES[code])
@@ -24,8 +18,19 @@ static Binding getBinding(const std::string& keyName) {
     return Binding(SDL_GetScancodeFromName(keyName.c_str()), InputType::keyboard);
 }
 
-std::string Controls::getKeyName(const std::string& bindName) {
-    return getKeyNameCStr(bindings.at(bindName));
+size_t Controls::countChangableBindings() {
+    size_t count = 0;
+    for (const auto& [bindName, binding] : bindings) {
+        if (binding.changable)
+            ++count;
+    }
+    return count;
+}
+
+std::string_view Controls::getKeyName(const Binding binding) {
+    if (binding.inputType == InputType::mouse)
+        return MOUSE_CODES[binding.code];
+    return SDL_GetScancodeName(static_cast<SDL_Scancode>(binding.code));
 }
 
 void Controls::rebind(const std::string& bindName, const Binding binding) {
@@ -36,7 +41,7 @@ void Controls::writeBindings() {
     tin::Data data;
     for (const auto& [bindName, binding] : bindings) {
         if (binding.changable)
-            data.emplace(bindName, getKeyNameCStr(binding));
+            data.emplace(bindName, std::string(getKeyName(binding)));
     }
     tin::write(controls, data);
 }
