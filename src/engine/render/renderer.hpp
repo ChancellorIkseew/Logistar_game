@@ -23,10 +23,13 @@ class Renderer {
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
+    bool scissorEnabled = false;
 public:
     Renderer(const IntPoint size);
     ~Renderer();
     //
+    void setScisor(const IntPoint pos, const IntPoint size);
+    void resetScisor();
     void setView(const float scale, const FloatPoint translation);
     void setShaderProgram(const ShaderProgram& shaderProgram);
     void resize(const IntPoint size);

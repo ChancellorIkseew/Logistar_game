@@ -29,6 +29,22 @@ Renderer::~Renderer() {
         glDeleteBuffers(1, &uboView);
 }
 
+void Renderer::setScisor(const IntPoint pos, const IntPoint size) {
+    batchGeometry->flush();
+    if (!scissorEnabled) {
+        glEnable(GL_SCISSOR_TEST);
+        scissorEnabled = true;
+    }
+    const int glPosY = static_cast<int>(viewportSize.y) - (pos.y + size.y);
+    glScissor(pos.x, glPosY, size.x, size.y);
+}
+
+void Renderer::resetScisor() {
+    batchGeometry->flush();
+    glDisable(GL_SCISSOR_TEST);
+    scissorEnabled = false;
+}
+
 void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     const Pipeline pipeline = shaderProgram.getPipeline();
 
