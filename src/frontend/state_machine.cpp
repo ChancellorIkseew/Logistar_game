@@ -33,11 +33,11 @@ void fr::drawTopmost(Engine& engine) {
     switch (s_stack.back()) {
     case Screen::menu:     drawMenu(engine);     break;
     case Screen::settings: drawSettings(engine); break;
-    //case Screen::gameplay: drawGameplay(engine); break;
+    case Screen::gameplay: drawGameplay(engine); break;
     case Screen::controls: drawControls(engine); break;
     case Screen::graphics: drawGraphics(engine); break;
     //case Screen::audio:    drawAudio(engine);    break;
-    //case Screen::gui:      drawGui(engine);      break;
+    case Screen::gui:      drawGui(engine);      break;
     case Screen::lang:     drawLang(engine);     break;
     default: break;
     }

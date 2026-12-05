@@ -47,13 +47,10 @@ void frontend::drawGraphics(Engine& engine) {
     pw::CanvasProps canvas;
     canvas.size = canvas.sizeFromSameWidgets(btn.size, 8);
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
-    const IntPoint OFFSET(canvas.margin + 16, 0);
 
     pw::Canvas c(canvas);
-    pw::label(c, tr("fullscreen"), { .pos = c.getCursor() + OFFSET });
-    pw::checkbox(c, draft.fullscreen);
-    pw::label(c, tr("camera inertia"), { .pos = c.getCursor() + OFFSET });
-    pw::checkbox(c, draft.cameraInertia);
+    pw::namedCheckbox(c, draft.fullscreen, tr("fullscreen"));
+    pw::namedCheckbox(c, draft.cameraInertia, tr("camera inertia"));
     pw::slider(c, draft.fps, slider);
     pw::label(c, fmt("fps: {}", int(draft.fps)));
 

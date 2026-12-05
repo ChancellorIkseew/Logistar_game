@@ -78,6 +78,22 @@ bool pw::checkbox(Canvas& c, bool& flag, CheckboxProps props) {
     return flag;
 }
 
+bool pw::namedCheckbox(Canvas& c, bool& flag, std::string_view str, NamedCheckboxProps props) {
+    const IntPoint pos = c.moveCursor(props.pos, props.size);
+    const IntPoint textPos(pos.x + props.size.x + c.getMargin(), pos.y);
+
+    uint32_t color = props.colorIdle;
+    if (pwb::hovered(pos, props.size))
+        color = props.colorHover;
+    if (flag)
+        color = props.colorChecked;
+
+    pwb::drawRect(pos, props.size, color);
+    pwb::drawString(str, textPos, props.glyphSize, props.colorText);
+    if (pwb::clicked(pos, props.size)) flag = !flag;
+    return flag;
+}
+
 bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture, IconCheckboxProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);

@@ -78,6 +78,16 @@ namespace pw {
         uint32_t colorChecked = cl::CHECKED;
     };
 
+    struct NamedCheckboxProps {
+        IntPoint glyphSize = IntPoint(8, 16); //default
+        IntPoint size = IntPoint(16, 16);
+        IntPoint pos = INVALID_POINT;
+        uint32_t colorIdle = cl::IDLE;
+        uint32_t colorHover = cl::HOVER;
+        uint32_t colorChecked = cl::CHECKED;
+        uint32_t colorText = cl::TEXT;
+    };
+
     struct IconCheckboxProps {
         IntPoint size = INVALID_POINT;
         IntPoint pos = INVALID_POINT;
@@ -121,6 +131,7 @@ namespace pw {
 
     // both return and change in_flag
     bool checkbox(Canvas& c, bool& flag, CheckboxProps props = {});
+    bool namedCheckbox(Canvas& c, bool& flag, std::string_view str, NamedCheckboxProps props = {});
     bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
     //void form(Canvas& c, std::string& str, FormProps props = {});
 
