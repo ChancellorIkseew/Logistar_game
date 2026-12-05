@@ -29,7 +29,16 @@ elseif(UNIX AND NOT APPLE)
         "${LIBS_DIR}/libSDL3.so.0"
         "${LIBS_DIR}/libSDL3_mixer.so.0")
 endif()
-#------tests----------------------------
+#------game_entry_point----------------
+target_compile_definitions(${PROJECT_NAME} PRIVATE SDL_MAIN_HANDLED)
+if(WIN32)
+    if(MSVC) #MSVC, Clang-cl
+        target_link_options(${PROJECT_NAME} PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
+    elseif(MINGW) #MinGW (GCC/Clang)
+        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows>")
+    endif()
+endif()
+#------tests---------------------------
 if(BUILD_TESTS)
     enable_testing()
     add_subdirectory(test)

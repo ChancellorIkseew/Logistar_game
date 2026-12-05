@@ -89,10 +89,11 @@ void Settings::applySettings(Engine& engine) {
     // "cameraInertia" inertia is param of camera.upadete 
     // "pauseOnWorldOpen"
     // "showDebugInfo"
-    // "lang" mb move here
+    // "lang" Localization.load() in main.cpp and in fr_lang.cpp
     // "guiScale"
     Cursor& cursor = engine.getWindow().getCursor();
     if (gui.customCursor) cursor.setImage(png::load("res/cursors/arrow.png"));
     else                  cursor.setOSDefault();
+    debug::Logger::LockGuard guard;
     util::platform::Console::setVisible(Settings::gui.showConsole);
 }

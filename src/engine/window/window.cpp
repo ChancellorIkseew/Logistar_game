@@ -1,6 +1,7 @@
 #include "window.hpp"
 //
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 #include "engine/debug/logger.hpp"
 #include "engine/render/image.hpp"
 #include "render_context.hpp"
@@ -8,6 +9,7 @@
 static debug::Logger logger("main_window");
 
 Window::Window(const std::string_view title, RenderContext& context, const IntPoint size) : size(size) {
+    SDL_SetMainReady();
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         logger.error("Could not init SDL.");
         return;

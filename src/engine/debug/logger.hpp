@@ -21,7 +21,7 @@ namespace debug {
         public:
             LogMessage(const Logger* logger, LogLevel level) : logger(logger), level(level) {}
             //
-            template <class... Args> requires (sizeof...(Args) > 0)
+            template<class... Args> requires (sizeof...(Args) > 0)
             void operator()(std::format_string<Args...> fmt, Args&&... args) const {
                 logger->logFormated(level, fmt.get(), std::make_format_args(args...));
             }
@@ -35,5 +35,11 @@ namespace debug {
         const LogMessage info      = LogMessage(this, LogLevel::info);
         const LogMessage warning   = LogMessage(this, LogLevel::warning);
         const LogMessage error     = LogMessage(this, LogLevel::error);
+
+        struct LockGuard {
+            LockGuard();
+            ~LockGuard();
+            t1_disable_copy_and_move(LockGuard)
+        };
     };
 }

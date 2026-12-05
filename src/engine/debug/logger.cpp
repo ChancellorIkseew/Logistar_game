@@ -4,9 +4,6 @@
 #include <fstream>
 #include <mutex>
 #include <print>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 using namespace debug;
 constexpr std::string_view CYAN    = "\033[36m"; // [cite: 75]
@@ -16,6 +13,13 @@ constexpr std::string_view DEFAULT = "\033[0m";
 static std::ofstream fout;
 static std::mutex mutex;
 static std::string utcOffset = "";
+
+Logger::LockGuard::LockGuard() {
+    mutex.lock();
+}
+Logger::LockGuard::~LockGuard() {
+    mutex.unlock();
+}
 
 void Logger::logFormated(LogLevel level, std::string_view fmt, std::format_args args) const {
     log(level, std::vformat(fmt, args));
@@ -49,12 +53,6 @@ void Logger::log(LogLevel level, std::string_view message) const {
 }
 
 void Logger::init(const std::string& filename) {
-#ifdef _WIN32
-    HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD consoleMode = 0;
-    if (GetConsoleMode(consoleHandle, &consoleMode))
-        SetConsoleMode(consoleHandle, consoleMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-#endif
     fout.open(filename);
     auto now = std::chrono::system_clock::now();
     try {

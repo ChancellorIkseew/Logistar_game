@@ -14,6 +14,7 @@ namespace util::platform {
     class Console {
         static inline bool visible = false;
     public:
+        ///@brief Not thread safe. Block loggers before call.
         static void setVisible(const bool flag);
         static bool isVisible() { return visible; }
     };
