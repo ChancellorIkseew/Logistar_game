@@ -59,6 +59,7 @@ void frontend::drawControls(Engine& engine) {
     back.size = IntPoint(canvas.size.x - canvas.padding * 2, lbl.size.y);
 
     if (pw::button(c, tr("Back"), back)) {
+        Controls::writeBindings();
         s_target = "";
         s_inputReloadMs = INPUT_RELOAD_MS;
         frontend::closeTopmost();
