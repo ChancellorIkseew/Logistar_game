@@ -84,7 +84,7 @@ void Window::makeDelay() {
     frameStartNs += realDelayNs;
 }
 
-void Window::swapContext(RenderContext& context) {
+void Window::swapFrames(RenderContext& context) {
     context.swapBuffers();
     makeDelay();
 }

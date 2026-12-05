@@ -29,6 +29,6 @@ void Engine::run() {
             frontend::drawDebugPanel(*this);
         }
         renderer.present();
-        window.swapContext(*context);
+        window.swapFrames(*context);
     }
 }

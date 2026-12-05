@@ -51,7 +51,7 @@ public:
     const Input& getInput() const noexcept { return input; }
     //
     void pollEvents();
-    void swapContext(RenderContext& context);
+    void swapFrames(RenderContext& context);
 private:
     void makeDelay();
     t1_disable_copy_and_move(Window)
