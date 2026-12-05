@@ -4,6 +4,7 @@
 #include "engine/settings/settings.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
+#include "level.hpp"
 #include "localization/localization.hpp"
 
 struct Draft {
@@ -27,6 +28,7 @@ static void applyDraft(Draft& draft, Engine& engine) {
     Settings::gameplay.cameraInertia = draft.cameraInertia;
     Settings::display.fps = uint64_t(draft.fps);
     Settings::display.vSync = draft.vSync;
+    engine.getLevel().getCamera().toggleInertia(draft.cameraInertia);
     Settings::applySettings(engine);
     Settings::writeSettings();
 }

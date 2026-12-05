@@ -1,30 +1,49 @@
 #include "camera.hpp"
 //
-#include <algorithm>
+#include "engine/math/math.hpp"
 #include "engine/window/input/bindnames.hpp"
 
 constexpr float MIN_MAP_SCALE = 0.25f, MAX_MAP_SCALE = 5.0f;
 constexpr float SCALE_FACTOR = 1.2f;
 constexpr float MOTION_SPEED = 20.0f;
 
-Camera::Camera(const FloatPoint mapSize) : m_mapScale(MIN_MAP_SCALE), m_mapSize(mapSize) { }
+Camera::Camera(const FloatPoint mapSize, const bool inertia) :
+    m_mapScale(MIN_MAP_SCALE), m_mapSize(mapSize), m_inertia(inertia) { }
 
-void Camera::update(const FloatPoint windowSize) {
-    //avoidEscapeFromMap();
+void Camera::update(const FloatPoint windowSize, const uint64_t frameDelayNs) {
+    m_targetCenter.x = mh::clamp(m_targetCenter.x, 0.0f, m_mapSize.x);
+    m_targetCenter.y = mh::clamp(m_targetCenter.y, 0.0f, m_mapSize.y);
+
+    if (m_inertia) {
+        constexpr float SMOOTH_FACTOR = 6.0f;
+        const float deltaTime = static_cast<float>(frameDelayNs) / 1'000'000'000;
+        const float interpolationFactor = 1.0f - std::exp(-SMOOTH_FACTOR * deltaTime);
+        m_realCenter += (m_targetCenter - m_realCenter) * interpolationFactor;
+    }
+    else
+        m_realCenter = m_targetCenter;
+
     resize(windowSize);
     updateMapRegion(windowSize);
 }
 
+void Camera::move(const Input& input) {
+    scale(input);
+    moveByMouse(input);
+    moveByWASD(input);
+}
+
 void Camera::moveByMouse(const Input& input) {
     if (input.jactive(Drag_camera))
-        m_movingStartMouseCoord = fromScreenToMap(input.getMouseCoord());
+        m_movingStartMouseCoord = input.getMouseCoord();
     else if (input.active(Drag_camera)) {
-        const FloatPoint delta = m_movingStartMouseCoord - fromScreenToMap(input.getMouseCoord());
-        m_cameraCenter += delta;
+        const FloatPoint mouseScreenCoord = input.getMouseCoord();
+        m_targetCenter += (m_movingStartMouseCoord - mouseScreenCoord) * (1 / m_mapScale);
+        m_movingStartMouseCoord = mouseScreenCoord;
     }
 }
 
-void Camera::move(const Input& input) {
+void Camera::moveByWASD(const Input& input) {
     FloatPoint delta;
 
     if (input.active(Move_up))
@@ -37,35 +56,25 @@ void Camera::move(const Input& input) {
         delta.x += 1.0f;
 
     if (delta != FloatPoint(0.0f, 0.0f))
-        m_cameraCenter += (delta * (MOTION_SPEED / m_mapScale));
-}
-
-void Camera::avoidEscapeFromMap() {
-    //TODO: update for new coords system
-    m_cameraCenter.x = std::clamp(m_cameraCenter.x, 0.0f, m_mapSize.x);
-    m_cameraCenter.y = std::clamp(m_cameraCenter.y, 0.0f, m_mapSize.y);
+        m_targetCenter += (delta * (MOTION_SPEED / m_mapScale));
 }
 
 void Camera::scale(const Input& input) {
-    float newScale = m_mapScale;
     switch (input.getMouseWheelScroll()) {
     case MouseWheelScroll::none:
         return;
     case MouseWheelScroll::up:
-        newScale /= SCALE_FACTOR;
+        m_mapScale /= SCALE_FACTOR;
         break;
     case MouseWheelScroll::down:
-        newScale *= SCALE_FACTOR;
+        m_mapScale *= SCALE_FACTOR;
         break;
     }
-    newScale = std::clamp(newScale, MIN_MAP_SCALE, MAX_MAP_SCALE);
-    const FloatPoint mouseMapBefore = fromScreenToMap(input.getMouseCoord());
-    m_cameraCenter = mouseMapBefore - (mouseMapBefore - m_cameraCenter) * (m_mapScale / newScale);
-    m_mapScale = newScale;
+    m_mapScale = mh::clamp(m_mapScale, MIN_MAP_SCALE, MAX_MAP_SCALE);
 }
 
 void Camera::resize(const FloatPoint windowSize) {
-    m_cameraUpperLeftCorner = m_cameraCenter - windowSize * (0.5f / m_mapScale);
+    m_cameraUpperLeftCorner = m_realCenter - windowSize * (0.5f / m_mapScale);
 }
 
 void Camera::updateMapRegion(const FloatPoint windowSize) {

@@ -3,6 +3,7 @@
 #include "coord_grid.hpp"
 #include "engine/assets/assets.hpp"
 #include "engine/render/renderer.hpp"
+#include "engine/settings/settings.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
 #include "game/galaxy_generator.hpp"
@@ -12,7 +13,7 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
+Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f), Settings::gameplay.cameraInertia) {
     
     GalaxyConfig config;
     config.star_count = 12000;
@@ -33,9 +34,8 @@ void Level::update() {
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    camera.moveByMouse(window.getInput());
-    camera.scale(window.getInput());
-    camera.update(FloatPoint(window.getSize().x, window.getSize().y));
+    camera.move(window.getInput());
+    camera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs());
     renderer.setView(camera.getMapScale(), camera.getTranslation());
     //
     if (showHSpaceGrid) {
