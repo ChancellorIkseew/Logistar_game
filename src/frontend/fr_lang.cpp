@@ -2,7 +2,6 @@
 //
 #include "engine/settings/settings.hpp"
 #include "engine/io/folders.hpp"
-#include "engine/io/parser/tin_parser.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
@@ -39,13 +38,7 @@ void frontend::drawLang(Engine& engine) {
             Settings::gui.lang = lang;
             Settings::applySettings(engine);
             Settings::writeSettings();
-
-            const tin::Data data = tin::read(io::folders::LANG / fmt("{}.tin", lang));
-            FlatHashMap<String, std::string> dict(data.size());
-            for (auto& [key, value] : data) {
-                dict.emplace(String(key.data(), key.size()), std::move(value));
-            }
-            Localization::load(std::move(dict));
+            Localization::load(lang);
         }
     }
 

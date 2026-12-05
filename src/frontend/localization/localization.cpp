@@ -3,9 +3,12 @@
 #include <array>
 #include <cassert>
 #include <iterator>
+#include "engine/custom_stl/flat_hash_map.hpp"
+#include "engine/custom_stl/string_hash.hpp"
+#include "engine/io/parser/tin_parser.hpp"
 
 static std::array<char, 1024> s_buffer;
-static Localization::MapType s_dictionary;
+static FlatHashMap<String, std::string> s_dictionary;
 
 struct BoundedIterator {
     char* ptr;
@@ -21,13 +24,17 @@ struct BoundedIterator {
     BoundedIterator operator++(int) { return *this; }
 };
 
-
-void Localization::load(MapType&& dictionary) {
-    s_dictionary = std::move(dictionary);
+void Localization::load(std::string_view langName) {
+    const tin::Data data = tin::read(fmt("res/lang/{}.tin", langName));
+    s_dictionary.clear();
+    s_dictionary.reserve(data.size());
+    for (auto& [key, value] : data) {
+        s_dictionary.emplace(String(key.data(), key.size()), std::move(value));
+    }
 }
 
 std::string_view Localization::get(std::string_view key) {
-    assert(key.size() > String::capacity);
+    assert(key.size() <= String::capacity);
     const auto it = s_dictionary.find(String(key.data(), key.size()));
     if (it != s_dictionary.end())
         return it->second;

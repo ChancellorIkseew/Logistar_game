@@ -1,15 +1,10 @@
 #pragma once
 #include <format>
-#include <string>
 #include <string_view>
-#include "engine/custom_stl/flat_hash_map.hpp"
-#include "engine/custom_stl/string_hash.hpp"
 
 struct Localization {
-    using MapType = FlatHashMap<String, std::string>;
-    static void load(MapType&& dictionary);
+    static void load(std::string_view langName);
     static std::string_view get(std::string_view key);
-    //static std::string_view formatKey(std::string_view key, std::format_args args);
     static std::string_view formatNoAlloc(std::string_view fmt, std::format_args args);
 };
 
