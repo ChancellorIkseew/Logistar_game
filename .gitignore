@@ -15,7 +15,7 @@ libs/
 latest_log.txt
 
 # IDE:
-/code_analyzer
+code_analyzer/
 .vscode/
 .vs/
 
