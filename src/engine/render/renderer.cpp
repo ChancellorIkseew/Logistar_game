@@ -1,5 +1,6 @@
 #include "renderer.hpp"
 //
+#include <stdexcept>
 #include "engine/debug/logger.hpp"
 #include "glad/glad.h"
 #include "framebuffer.hpp"
@@ -10,10 +11,8 @@
 static debug::Logger logger("renderer");
 
 Renderer::Renderer(const IntPoint size) : viewportSize(FloatPoint(size.x, size.y)) {
-    if (!gladLoadGL()) {
-        logger.error("GLAD initialization failed");
-        return;
-    }
+    if (!gladLoadGL())
+        throw std::runtime_error("GLAD initialization failed");
 
     batchGeometry = std::make_unique<RenderGeometry>();
     lightmapFBO = std::make_unique<LightmapFramebuffer>(size);
@@ -22,6 +21,7 @@ Renderer::Renderer(const IntPoint size) : viewportSize(FloatPoint(size.x, size.y
     glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
     constexpr unsigned int SLOT = 0;
     glBindBufferBase(GL_UNIFORM_BUFFER, SLOT, uboView);
+    logger.info("GLAD initialized, renderer created");
 }
 
 Renderer::~Renderer() {

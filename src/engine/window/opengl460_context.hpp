@@ -3,12 +3,13 @@
 #include <SDL3/SDL.h>
 
 struct OpenGL460Context : RenderContext {
-    void init(SDL_Window* sdlWindow) final {
+    bool init(SDL_Window* sdlWindow) final {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         m_glContext = SDL_GL_CreateContext(sdlWindow);
         m_sdlWindow = sdlWindow;
+        return m_glContext != nullptr;
     }
     void setVSyncMode(const VSyncMode mode) final {
         SDL_GL_SetSwapInterval(mode);

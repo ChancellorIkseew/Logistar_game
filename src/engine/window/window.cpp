@@ -2,6 +2,7 @@
 //
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <stdexcept>
 #include "engine/debug/logger.hpp"
 #include "engine/render/image.hpp"
 #include "render_context.hpp"
@@ -10,18 +11,20 @@ static debug::Logger logger("main_window");
 
 Window::Window(const std::string_view title, RenderContext& context, const IntPoint size) : size(size) {
     SDL_SetMainReady();
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        logger.error("Could not init SDL.");
-        return;
-    }
+    if (!SDL_Init(SDL_INIT_VIDEO))
+        throw std::runtime_error("Failed to init SDL.");
     sdlWindow = SDL_CreateWindow(title.data(), size.x, size.y, SDL_WINDOW_RESIZABLE | context.getSDLFlag());
     if (!sdlWindow) {
         const std::string error = SDL_GetError();
         SDL_Quit();
-        logger.error("SDL_CreateWindow Error: " + error);
-        return;
+        throw std::runtime_error("SDL_CreateWindow Error: " + error);
     }
-    context.init(sdlWindow);
+    if (!context.init(sdlWindow)) {
+        const std::string error = SDL_GetError();
+        SDL_DestroyWindow(sdlWindow);
+        SDL_Quit();
+        throw std::runtime_error("SDL_CreateWindow Error: " + error);
+    }
     logger.info("Window created {}x{}, OpenGL 4.6 Core context ready.", int(size.x), int(size.y));
 }
 
