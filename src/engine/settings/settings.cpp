@@ -6,12 +6,12 @@
 #include "engine/render/load_png.hpp"
 #include "engine/util/platform/platform.hpp"
 #include "engine/window/window.hpp"
-//#include "engine/window/render_context.hpp"
+#include "engine/window/render_context.hpp"
 
-Settings::_Audio Settings::audio;
-Settings::_Display Settings::display;
-Settings::_Gameplay Settings::gameplay;
-Settings::_GUI Settings::gui;
+Settings::Audio_ Settings::audio;
+Settings::Display_ Settings::display;
+Settings::Gameplay_ Settings::gameplay;
+Settings::GUI_ Settings::gui;
 static debug::Logger logger("settings");
 
 #define key_val(value) #value, value
@@ -26,7 +26,7 @@ void Settings::writeSettings() {
     data.emplace(key_val(audio.muteInBackground));
     //
     data.emplace(key_val(display.fps));
-    data.emplace(key_val(display.vSyncMode));
+    data.emplace(key_val(display.vSync));
     data.emplace(key_val(display.fullscreen));
     //
     data.emplace(key_val(gameplay.vingette));
@@ -53,7 +53,7 @@ void Settings::readSettings() {
     data.get(key_val(audio.muteInBackground), true);
     //
     data.get(key_val(display.fps), 60U);
-    //data.get(key_val(display.vSyncMode), VSyncMode::synchronized);
+    data.get(key_val(display.vSync), true);
     data.get(key_val(display.fullscreen), false);
     //
     data.get(key_val(gameplay.vingette), true);
@@ -84,8 +84,8 @@ void Settings::applySettings(Engine& engine) {
     // "muteInBackground" implemented in game_session.cpp
     //
     engine.getWindow().setFPS(display.fps);
-    //engine.getWindow().setVSyncMode(VSyncMode(display.vSyncMode));
     engine.getWindow().setFullscreen(display.fullscreen);
+    engine.getRenderContext().setVSyncMode(VSyncMode(int(display.vSync)));
     // "cameraInertia" imlemented in game_session.cpp and fr_graphics.cpp
     // "pauseOnWorldOpen" implemented in engine.cpp
     // "showDebugInfo" implemented local in .cpp files

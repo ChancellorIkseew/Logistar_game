@@ -20,6 +20,7 @@ public:
     void closeGame() { window.close(); }
     Window& getWindow() { return window; }
     Renderer& getRenderer() { return renderer; }
+    RenderContext& getRenderContext() { return *context; }
     Assets& getAssets() { return assets; }
     Level& getLevel() { return *level; }
 private:
