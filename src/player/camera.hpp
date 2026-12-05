@@ -8,19 +8,17 @@ class Input;
 class Camera {
     FloatPoint m_cameraUpperLeftCorner, m_realCenter, m_targetCenter;
     FloatPoint m_movingStartMouseCoord;
-    const FloatPoint m_mapSize;
+    const FloatPoint m_halfMapSize;
     float m_mapScale;
-    bool m_inertia;
     FloatPoint m_start, m_end;
 public:
-    Camera(const FloatPoint mapSize, const bool inertia);
+    Camera(const FloatPoint mapSize);
 
-    void update(const FloatPoint windowSize, const uint64_t frameDelayNs);
+    void update(const FloatPoint windowSize, const uint64_t frameDelayNs, const bool inertia);
     void move(const Input& input);
     
     void moveTo(const FloatPoint pos) { m_targetCenter = pos; }
     void teleport(const FloatPoint pos) { m_realCenter = m_targetCenter = pos; }
-    void toggleInertia(const bool flag) { m_inertia = flag; }
 
     FloatPoint getStart() const noexcept { return m_start; }
     FloatPoint getEnd() const noexcept { return m_end; }

@@ -81,16 +81,16 @@ void Settings::applySettings(Engine& engine) {
     engine.getAssets().getAudio().setUIVolume(static_cast<float>(audio.ui) / 100.f);
     engine.getAssets().getAudio().setMusicVolume(static_cast<float>(audio.music) / 100.f);
     engine.getAssets().getAudio().updateVolume();
-    // "muteInBackground" implemented in game_session.cpp
+    // "muteInBackground"
     //
     engine.getWindow().setFPS(display.fps);
     engine.getWindow().setFullscreen(display.fullscreen);
     engine.getRenderContext().setVSyncMode(VSyncMode(int(display.vSync)));
-    // "cameraInertia" imlemented in game_session.cpp and fr_graphics.cpp
-    // "pauseOnWorldOpen" implemented in engine.cpp
-    // "showDebugInfo" implemented local in .cpp files
-    // "lang" implemented in gui and main_canvas
-    // "guiScale" implemented in gui.cpp and fr_gui.cpp
+    // "cameraInertia" inertia is param of camera.upadete 
+    // "pauseOnWorldOpen"
+    // "showDebugInfo"
+    // "lang" mb move here
+    // "guiScale"
     Cursor& cursor = engine.getWindow().getCursor();
     if (gui.customCursor) cursor.setImage(png::load("res/cursors/arrow.png"));
     else                  cursor.setOSDefault();

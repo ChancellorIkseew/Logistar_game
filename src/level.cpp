@@ -13,7 +13,7 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f), Settings::gameplay.cameraInertia) {
+Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
     
     GalaxyConfig config;
     config.star_count = 12000;
@@ -34,8 +34,9 @@ void Level::update() {
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    camera.move(window.getInput());
-    camera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs());
+    if (!frontend::ownsMouse())
+        camera.move(window.getInput());
+    camera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     renderer.setView(camera.getMapScale(), camera.getTranslation());
     //
     if (showHSpaceGrid) {

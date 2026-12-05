@@ -5,16 +5,16 @@
 
 constexpr float MIN_MAP_SCALE = 0.25f, MAX_MAP_SCALE = 5.0f;
 constexpr float SCALE_FACTOR = 1.2f;
-constexpr float MOTION_SPEED = 20.0f;
+constexpr float MOTION_SPEED = 25.0f;
 
-Camera::Camera(const FloatPoint mapSize, const bool inertia) :
-    m_mapScale(MIN_MAP_SCALE), m_mapSize(mapSize), m_inertia(inertia) { }
+Camera::Camera(const FloatPoint mapSize) :
+    m_mapScale(MIN_MAP_SCALE), m_halfMapSize(mapSize * 0.5f) { }
 
-void Camera::update(const FloatPoint windowSize, const uint64_t frameDelayNs) {
-    m_targetCenter.x = mh::clamp(m_targetCenter.x, 0.0f, m_mapSize.x);
-    m_targetCenter.y = mh::clamp(m_targetCenter.y, 0.0f, m_mapSize.y);
+void Camera::update(const FloatPoint windowSize, const uint64_t frameDelayNs, const bool inertia) {
+    m_targetCenter.x = mh::clamp(m_targetCenter.x, -m_halfMapSize.x, m_halfMapSize.x);
+    m_targetCenter.y = mh::clamp(m_targetCenter.y, -m_halfMapSize.y, m_halfMapSize.y);
 
-    if (m_inertia) {
+    if (inertia) {
         constexpr float SMOOTH_FACTOR = 6.0f;
         const float deltaTime = static_cast<float>(frameDelayNs) / 1'000'000'000;
         const float interpolationFactor = 1.0f - std::exp(-SMOOTH_FACTOR * deltaTime);
@@ -82,10 +82,10 @@ void Camera::updateMapRegion(const FloatPoint windowSize) {
     m_end = fromScreenToMap(windowSize);
     m_start = fromScreenToMap(FloatPoint(0.0f, 0.0f));
 
-    m_start.x = std::max(m_start.x, 0.f);
-    m_start.y = std::max(m_start.y, 0.f);
-    m_end.x = std::min(m_end.x, m_mapSize.x);
-    m_end.y = std::min(m_end.y, m_mapSize.y);
+    m_start.x = mh::max(m_start.x, -m_halfMapSize.x);
+    m_start.y = mh::max(m_start.y, -m_halfMapSize.y);
+    m_end.x = mh::min(m_end.x, m_halfMapSize.x);
+    m_end.y = mh::min(m_end.y, m_halfMapSize.y);
 }
 
 FloatPoint Camera::fromMapToScreen(const FloatPoint mapCoord) const noexcept {
@@ -96,8 +96,8 @@ FloatPoint Camera::fromScreenToMap(const FloatPoint screenCoord) const noexcept 
 }
 
 FloatPoint Camera::getTranslation() const noexcept {
-    constexpr float VISUAL_ARTIFACTS_START_SCALE = 0.68f;
-    if (m_mapScale > VISUAL_ARTIFACTS_START_SCALE)
-        return m_cameraUpperLeftCorner;
+    //constexpr float VISUAL_ARTIFACTS_START_SCALE = 0.68f;
+    //if (m_mapScale > VISUAL_ARTIFACTS_START_SCALE)
+        //return m_cameraUpperLeftCorner;
     return mh::floor(m_cameraUpperLeftCorner * m_mapScale) * (1/m_mapScale);
 }
