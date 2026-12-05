@@ -13,6 +13,7 @@ namespace frontend {
     void drawGameplay(Engine& engine);
     void drawControls(Engine& engine);
     void drawGraphics(Engine& engine);
+    void drawAudio(Engine& engine);
     void drawGui(Engine& engine);
     void drawLang(Engine& engine);
     //

@@ -112,26 +112,16 @@ bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* textur
 }
 
 bool pw::slider(Canvas& c, float& value, SliderProps props) {
-    const IntPoint size = countSize(props.size, IntPoint(120, 20));
+    const IntPoint size = props.size;
     const IntPoint pos = c.moveCursor(props.pos, size);
 
-    const float span = props.max - props.min;
-    const float range = (span > 0.f) ? span : 1.f;   // защита от min >= max
+    const float range = props.max - props.min;
+    value = mh::clamp(value, props.min, props.max);
 
-    if (value < props.min) value = props.min;
-    if (value > props.max) value = props.max;
-
-    // Геометрия: квадратный handle размером с высоту слайдера,
-    // ходит по X на величину (size.x - handleW).
-    const int   handleW = size.y;
-    const int   handleH = size.y;
-    const int   travel = (size.x > handleW) ? (size.x - handleW) : 1;
-    const float t = (value - props.min) / range;          // 0..1
+    const IntPoint handleSize(size.y, size.y);
+    const int travel = size.x - handleSize.x;
+    const float t = (value - props.min) / range; // default 0..1
     const IntPoint handlePos(pos.x + int(t * travel), pos.y);
-    const IntPoint handleSize(handleW, handleH);
-    const int   trackY = pos.y + (size.y - props.trackHeight) / 2;
-    const IntPoint trackPos(pos.x, trackY);
-    const IntPoint trackSize(size.x, props.trackHeight);
 
     // Состояние drag — один слот на все слайдеры, ключём служит адрес value,
     // чтобы несколько слайдеров на одном экране не конфликтовали.
@@ -145,7 +135,7 @@ bool pw::slider(Canvas& c, float& value, SliderProps props) {
     const bool hoveredHandle = pwb::hovered(handlePos, handleSize);
 
     const auto mouseToValue = [&]() -> float {
-        const int relX = pw::global::mousePosition.x - pos.x - handleW / 2;  // центрируем handle на курсоре
+        const int relX = pw::global::mousePosition.x - pos.x - handleSize.x / 2;  // центрируем handle на курсоре
         float nt = float(relX) / float(travel);
         if (nt < 0.f) nt = 0.f;
         if (nt > 1.f) nt = 1.f;
@@ -178,10 +168,9 @@ bool pw::slider(Canvas& c, float& value, SliderProps props) {
         }
     }
 
-    pwb::drawRect(trackPos, trackSize, props.colorTrack);
-    const int fillW = int(t * travel) + handleW / 2;
-    pwb::drawRect(trackPos, IntPoint(fillW, props.trackHeight), props.colorFill);
-    const bool isActive = hoveredHandle || (s_dragging == &value);
-    pwb::drawRect(handlePos, handleSize, isActive ? props.colorHandleHover : props.colorHandle);
+    const int fillW = int(t * travel);
+    pwb::drawRect(pos, size, props.colorTrack);
+    pwb::drawRect(pos, IntPoint(fillW, size.y), props.colorTrackFill);
+    pwb::drawRect(handlePos, handleSize, props.colorHandle);
     return changed;
 }

@@ -18,6 +18,7 @@ static Draft loadDraft() {
     draft.fullscreen = Settings::display.fullscreen;
     draft.cameraInertia = Settings::gameplay.cameraInertia;
     draft.fps = float(Settings::display.fps);
+    draft.vSyncMode = 0;
     return draft;
 }
 
@@ -45,14 +46,14 @@ void frontend::drawGraphics(Engine& engine) {
     slider.max = 240.f;
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(btn.size, 8);
+    canvas.size = canvas.sizeFromSameWidgets(slider.size, 18);
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
     pw::namedCheckbox(c, draft.fullscreen, tr("fullscreen"));
     pw::namedCheckbox(c, draft.cameraInertia, tr("camera inertia"));
-    pw::slider(c, draft.fps, slider);
     pw::label(c, fmt("fps: {}", int(draft.fps)));
+    pw::slider(c, draft.fps, slider);
 
     bool off = false, synchronized = false, adaptive = false;
     switch (draft.vSyncMode) {

@@ -26,7 +26,7 @@ namespace pw {
         IntPoint pos = INVALID_POINT;
         Layout layout = Layout::vertical;
         uint32_t color = cl::NON_INTERACTIVE;
-        int padding = 3;
+        int padding = 8;
         int margin = 5;
         constexpr IntPoint sizeFromSameWidgets(IntPoint widgetSize, int count) const noexcept {
             int x, y;
@@ -97,16 +97,14 @@ namespace pw {
     };
 
     struct SliderProps {
-        IntPoint size = INVALID_POINT;
+        IntPoint size = IntPoint(200, 16);
         IntPoint pos = INVALID_POINT;
         float  min = 0.f;
         float  max = 1.f;
-        int    trackHeight = 12;
         float  wheelStep = 0.f;
         uint32_t colorTrack = cl::IDLE;
-        uint32_t colorFill = cl::HOVER;
-        uint32_t colorHandle = cl::HOVER;
-        uint32_t colorHandleHover = cl::CHECKED;
+        uint32_t colorTrackFill = cl::CHECKED;
+        uint32_t colorHandle = cl::CHECKED | 0x00'00'00'FF;
     };
 
     class Canvas {

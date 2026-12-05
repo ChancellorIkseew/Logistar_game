@@ -36,7 +36,7 @@ void fr::drawTopmost(Engine& engine) {
     case Screen::gameplay: drawGameplay(engine); break;
     case Screen::controls: drawControls(engine); break;
     case Screen::graphics: drawGraphics(engine); break;
-    //case Screen::audio:    drawAudio(engine);    break;
+    case Screen::audio:    drawAudio(engine);    break;
     case Screen::gui:      drawGui(engine);      break;
     case Screen::lang:     drawLang(engine);     break;
     default: break;
