@@ -34,7 +34,7 @@ void Localization::load(std::string_view langName) {
 }
 
 std::string_view Localization::get(std::string_view key) {
-    assert(key.size() <= String::capacity);
+    assert(key.size() <= String::capacity());
     const auto it = s_dictionary.find(String(key.data(), key.size()));
     if (it != s_dictionary.end())
         return it->second;
