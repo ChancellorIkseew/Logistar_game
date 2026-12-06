@@ -1,16 +1,7 @@
-// path_traversal.hpp — расчёт проходимости прямого гиперпути между звёздами.
-//
-// Архитектура:
-//   - Звёзды хранятся во float, но для расчёта ребра конвертируются в GridCoord
-//     один раз. Дальше весь обход — в целых.
-//   - Amanatides-Woo (voxel traversal): посещает ячейки HSpaceGrid вдоль отрезка.
-//   - Параметр t в fixed-point 20.12, без float-округлений.
-//   - Симметрия: A→B и B→A дают побитово одинаковый результат, потому что
-//     и числитель, и знаменатель в tMax меняют знак одновременно, а
-//     целочисленное деление в C++ сохраняет это: (a/b) == (-a/-b).
-
 #include "transit.hpp"
 //
+#include <array>
+#include <cstdint>
 #include <cstdlib>
 #include <limits>
 #include "engine/math/float_point.hpp"
@@ -18,96 +9,111 @@
 #include "star.hpp"
 #include "hspace_grid.hpp"
 
+// Целочисленные координаты только для маршрутизации. Звёзды хранятся во float,
+// конвертируются в GridCoord один раз на входе в computePathTransital.
 struct GridCoord {
-    static constexpr int32_t SCALE = 256;  // 1 единица = 256 fixed-тиков (~0.004 ly)
-    int32_t x;
-    int32_t y;
-
+    static constexpr int32_t SCALE = 256;  // 1 единица = 256 fixed-тиков (~0.004 ly при масштабе галактики)
+    int32_t x, y;
     static constexpr GridCoord fromFloat(FloatPoint p) noexcept {
         return { int32_t(p.x * float(SCALE)), int32_t(p.y * float(SCALE)) };
     }
 };
 
-// ============================================================
-// 2. Параметры проходимости
-// ============================================================
-//
-// Модель из DD:
-//   speed_in_cell = bonus * hdPower / mass
-//   ячейка блокирует путь, если speed < MIN_TRAVERSE_SPEED
-//   эквивалентно: bonus < (MIN_TRAVERSE_SPEED * mass) / hdPower
-//
-// hdPower и mass — uint8_t, чтобы:
-//   - сравнение было точным (целые числа)
-//   - значение бонуса из сетки (тоже uint8_t) сравнивалось напрямую
-//   - не возникало переполнений: MIN_TRAVERSE_SPEED * mass <= 255*255 < 2^16
-
 struct TransitConfig {
+    // Минимальная скорость, при которой ячейка ещё проходима.
+    // В единицах BASE_HYPERSPEED * hdPower * bonus.
     static constexpr uint32_t MIN_TRANSIT_SPEED = 8;
 
-    // Порог бонуса для данного hdPower и mass.
-    // Ячейка проходима, если bonus >= threshold.
-    // Возвращает 255, если порог выше диапазона uint8_t — путь непроходим вообще.
+    // Базовая скорость гипера, одинакова для всех кораблей.
+    // Без бонуса (bonus=1) корабль с hdPower=1 движется со скоростью
+    // BASE_HYPERSPEED плиток/тик.
+    static constexpr uint32_t BASE_HYPERSPEED = 1;
+
+    // Порог bonus для данного hdPower. Ячейка проходима, если bonus >= threshold.
+    // Корабль с достаточно большим hdPower может проходить через нулевые ячейки.
+    // Ceiling-деление: (MIN + denom - 1) / denom.
     static constexpr uint8_t bonusThreshold(uint8_t hdPower) noexcept {
-        if (hdPower == 0) return 255;       // нет двигателя — ничего не проходим
-        const uint32_t threshold = (MIN_TRANSIT_SPEED) / uint32_t(hdPower);
+        if (hdPower == 0) return 255; // нет двигателя — ничего не проходим
+        const uint32_t denom = BASE_HYPERSPEED * uint32_t(hdPower);
+        uint32_t threshold = (MIN_TRANSIT_SPEED + denom - 1) / denom;
         return (threshold >= 255) ? 255 : uint8_t(threshold);
     }
 };
 
+// invBonus[i] = 65536 / i в fixed-point 16.16. Используется для точного
+// расчёта времени через Σ(1/bonus) — гармоническое среднее.
+// avgBonus (арифметическое среднее) здесь не подходит: одна ячейка с
+// bonus=1 доминирует во времени, и арифметическое среднее этого не видит.
+// invBonus[0] = 0 — непроходимая ячейка не contribутит в сумму (но путь
+// уже помечен как blocked через threshold).
+static constexpr std::array<uint32_t, 256> makeInvBonusTable() noexcept {
+    std::array<uint32_t, 256> t{};
+    t[0] = 0;
+    for (int i = 1; i < 256; ++i) {
+        t[i] = 65536u / uint32_t(i);
+    }
+    return t;
+}
+
+static constexpr std::array<uint32_t, 256> INV_BONUS_TABLE = makeInvBonusTable();
+
+// Amanatides-Woo voxel traversal поверх HSpaceGrid.
+//
+// Симметрия: A->B и B->A дают побитово одинаковый результат, потому что
+// целочисленное деление в C++ сохраняет (a/b) == (-a/-b). На tie
+// (tMaxX == tMaxY) шагаем по диагонали после посещения боковых ячеек —
+// фиксированное правило, одинаковое для обоих направлений.
+//
+// Параметр t в fixed-point 20.12 (1.0 = 2^20). tMax — значение t, при
+// котором луч пересекает следующую границу по оси. tDelta — приращение t
+// на одну ячейку.
 transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     const Star& a, const Star& b, uint8_t hdPower) noexcept {
-    PathResult result{ .transital = false, .minBonus = 255, .avgBonus = 0, .cellCount = 0 };
+    PathResult result{};
+    result.transital = false;
+    result.travelTimeMilliticks = 0;
 
-    // --- Концы отрезка в целочисленных координатах ---
+    // TILE в целых: GALAXY_HALF=1000 представимо точно, поэтому TILE=2 тоже.
+    constexpr int64_t TILE_INT = int64_t(HSpaceGrid::TILE);
+    constexpr int64_t TILE_FIXED = TILE_INT * GridCoord::SCALE;
+    static_assert(TILE_FIXED > 0, "TILE_FIXED must be positive");
+
     const GridCoord ga = GridCoord::fromFloat(a.pos);
     const GridCoord gb = GridCoord::fromFloat(b.pos);
 
-    // --- Индексы ячеек в системе HSpaceGrid ---
     const IntPoint c0 = HSpaceGrid::worldToCell(a.pos);
     const IntPoint c1 = HSpaceGrid::worldToCell(b.pos);
 
     int x = c0.x;
     int y = c0.y;
 
-    // --- Направления обхода ---
     const int stepX = (c1.x > c0.x) ? 1 : (c1.x < c0.x ? -1 : 0);
     const int stepY = (c1.y > c0.y) ? 1 : (c1.y < c0.y ? -1 : 0);
 
-    // --- Разница в fixed-координатах (int64, чтобы избежать переполнения) ---
+    // int64, чтобы избежать переполнения при умножении координат дальше.
     const int64_t ddx = int64_t(gb.x) - int64_t(ga.x);
     const int64_t ddy = int64_t(gb.y) - int64_t(ga.y);
 
-    // --- Размер плитки в fixed-координатах: TILE * SCALE = 2 * 256 = 512 ---
-    constexpr int64_t TILE_FIXED = int64_t(HSpaceGrid::TILE * float(GridCoord::SCALE));
-
-    // --- Параметр t в fixed-point 20.12 (1.0 = 2^20) ---
-    // tMax  — значение t, при котором луч пересекает следующую границу по оси.
-    // tDelta — приращение t на одну ячейку по оси.
     constexpr int64_t T_ONE = int64_t(1) << 20;
     constexpr int64_t T_INF = std::numeric_limits<int64_t>::max();
 
-    // tDelta = TILE_FIXED * T_ONE / |ddx|
     const int64_t tDeltaX = (stepX != 0) ? (TILE_FIXED * T_ONE) / std::llabs(ddx) : T_INF;
     const int64_t tDeltaY = (stepY != 0) ? (TILE_FIXED * T_ONE) / std::llabs(ddy) : T_INF;
 
-    // --- Начальные tMax: t при пересечении следующей границы ---
-    // Для stepX > 0: следующая граница — правый край текущей ячейки.
-    // Для stepX < 0: левый край.
-    // boundaryX_fixed = (x * TILE - GALAXY_HALF) * SCALE [+ TILE_FIXED если stepX > 0]
-    auto initialTMaxX = [&]() -> int64_t {
+    // Начальные tMax: t при пересечении следующей границы по соответствующей оси.
+    // Для stepX > 0 — правый край текущей ячейки; для stepX < 0 — левый.
+    // dist и ddx одного знака -> результат положительный.
+    auto initialTMaxX = [&] -> int64_t {
         if (stepX == 0) return T_INF;
-        const int64_t cellLeftFixed = (int64_t(x) * HSpaceGrid::TILE - HSpaceGrid::GALAXY_HALF)
+        const int64_t cellLeftFixed = (int64_t(x) * TILE_INT - int64_t(HSpaceGrid::GALAXY_HALF))
             * GridCoord::SCALE;
         const int64_t boundary = (stepX > 0) ? (cellLeftFixed + TILE_FIXED) : cellLeftFixed;
         const int64_t dist = boundary - int64_t(ga.x);
-        // dist и ddx одного знака → результат положительный.
-        // Симметрия A↔B: оба меняют знак → (a/b) == (-a/-b) в C++ integer division.
         return (dist * T_ONE) / ddx;
         };
-    auto initialTMaxY = [&]() -> int64_t {
+    auto initialTMaxY = [&] -> int64_t {
         if (stepY == 0) return T_INF;
-        const int64_t cellBottomFixed = (int64_t(y) * HSpaceGrid::TILE - HSpaceGrid::GALAXY_HALF)
+        const int64_t cellBottomFixed = (int64_t(y) * TILE_INT - int64_t(HSpaceGrid::GALAXY_HALF))
             * GridCoord::SCALE;
         const int64_t boundary = (stepY > 0) ? (cellBottomFixed + TILE_FIXED) : cellBottomFixed;
         const int64_t dist = boundary - int64_t(ga.y);
@@ -117,52 +123,81 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     int64_t tMaxX = initialTMaxX();
     int64_t tMaxY = initialTMaxY();
 
-    // --- Порог бонуса для данного hdPower/mass ---
     const uint8_t threshold = TransitConfig::bonusThreshold(hdPower);
 
+    bool     blocked = false;
+    uint64_t sumInvBonus = 0;  // Σ(1/bonus) в 16.16 fixed-point, только traversed-ячейки
+#ifdef TRANSIT_DEBUG
     uint8_t  minBonus = 255;
     uint32_t sumBonus = 0;
     uint32_t cellCount = 0;
-    bool     blocked = false;
+#endif
 
-    // --- Страховка от бесконечного цикла ---
-    // Максимальный путь — по диагонали галактики: sqrt(2000²+2000²)/TILE ≈ 1415 ячеек.
+    // isTraversed = true  -> ячейка пройдена по длине (влияет на время).
+    // isTraversed = false -> side-ячейка supercover (нулевая длина, не влияет на время,
+    //                       но влияет на blocked и minBonus).
+    auto processCell = [&](int cx, int cy, bool isTraversed) {
+        // Дополнительная безопасность grid.at не требуется.
+        // Корабль всегда находится в переделах сетки.
+        const uint8_t bonus = grid.at(cx, cy);
+        if (bonus < threshold) blocked = true;
+        if (isTraversed) sumInvBonus += INV_BONUS_TABLE[bonus];
+#ifdef TRANSIT_DEBUG
+        if (bonus < minBonus) minBonus = bonus;
+        if (isTraversed) {
+            sumBonus += bonus;
+            ++cellCount;
+        }
+#endif
+        };
+
+    // Страховка от бесконечного цикла. Максимальный путь — диагональ галактики:
+    // sqrt(2000^2+2000^2)/TILE ≈ 1415 ячеек. 8192 — с запасом на supercover.
     constexpr int MAX_STEPS = 8192;
     int steps = 0;
 
     while (steps++ < MAX_STEPS) {
-        // Текущая ячейка.
-        const uint8_t bonus = grid.at(x, y);
-        if (bonus < minBonus) minBonus = bonus;
-        sumBonus += bonus;
-        ++cellCount;
+        processCell(x, y, true);
 
-        if (bonus < threshold) {
-            blocked = true;
-            // Не break: собираем полную статистику пути — пригодится для UI
-            // и для оценки «насколько непроходим» (одна ячейка нулевого бонуса
-            // или половина пути).
-        }
-
-        // Достигли конечной ячейки?
         if (x == c1.x && y == c1.y) break;
 
-        // Шаг к следующей ячейке.
-        // На равенстве (tMaxX == tMaxY) — шагаем по X (фиксированное правило).
-        // Это симметрично: A→B и B→A видят одинаковое равенство.
-        if (tMaxX <= tMaxY) {
+        if (tMaxX < tMaxY) {
             x += stepX;
             tMaxX += tDeltaX;
         }
-        else {
+        else if (tMaxY < tMaxX) {
             y += stepY;
+            tMaxY += tDeltaY;
+        }
+        else {
+            // Supercover: луч проходит точно через угол ячейки (tMaxX == tMaxY).
+            // Посетить боковые ячейки (нулевая длина прохождения), затем шагнуть
+            // по диагонали — диагональная ячейка будет обработана в начале
+            // следующей итерации как traversed.
+            processCell(x + stepX, y, false);
+            processCell(x, y + stepY, false);
+            x += stepX;
+            y += stepY;
+            tMaxX += tDeltaX;
             tMaxY += tDeltaY;
         }
     }
 
+    result.transital = !blocked && steps > 0;
+
+    // time_ticks = (TILE * Σ(1/bonus)) / (BASE * hd)
+    //           = (TILE * sumInvBonus) / (65536 * BASE * hd)   — sumInvBonus в 16.16
+    // time_milli = time_ticks * 1000
+    if (result.transital && hdPower > 0) {
+        const uint64_t num = uint64_t(TILE_INT) * 1000ull * sumInvBonus;
+        const uint64_t den = 65536ull * TransitConfig::BASE_HYPERSPEED * uint64_t(hdPower);
+        result.travelTimeMilliticks = uint32_t(num / den);
+    }
+
+#ifdef TRANSIT_DEBUG
     result.minBonus = minBonus;
-    result.cellCount = cellCount;
     result.avgBonus = (cellCount > 0) ? uint8_t(sumBonus / cellCount) : 0;
-    result.transital = !blocked && cellCount > 0;
+    result.cellCount = cellCount;
+#endif
     return result;
 }
