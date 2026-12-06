@@ -33,4 +33,7 @@ struct alignas(sizeof(float) * 2) FloatPoint {
     constexpr FloatPoint& operator*=(const float value) noexcept {
         x *= value; y *= value; return *this;
     }
+    constexpr FloatPoint& operator/=(const float value) noexcept {
+        x /= value; y /= value; return *this;
+    }
 };
