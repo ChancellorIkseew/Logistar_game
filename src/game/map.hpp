@@ -20,7 +20,7 @@ public:
     static constexpr IntPoint HALF_GRID_SIZE = GRID_SIZE / 2;
 
     // Передача сгенерированных звезд, их сортировка, присвоение индексов и построение сетки
-    void loadStars(std::vector<Star> generatedStars);
+    void loadStars(std::vector<Star>&& generatedStars);
 
     // Получение чанка по целочисленным координатам чанка (chunk_x, chunk_y)
     Chunk getChunk(IntPoint chunk) const noexcept {
@@ -49,7 +49,7 @@ public:
     }
 
     static constexpr IntPoint fromWorldToChunkCoords(FloatPoint worldPos) noexcept {
-        return mh::toInt(worldPos) / CHUNK_SIZE_LIGHT_YEARS;
+        return mh::toInt(mh::floor(worldPos / CHUNK_SIZE_LIGHT_YEARS));
     }
 
     // nullptr on no star in 4 nerest chunks

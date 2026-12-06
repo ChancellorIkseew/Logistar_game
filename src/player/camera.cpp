@@ -38,7 +38,7 @@ void Camera::moveByMouse(const Input& input) {
         m_movingStartMouseCoord = input.getMouseCoord();
     else if (input.active(Drag_camera)) {
         const FloatPoint mouseScreenCoord = input.getMouseCoord();
-        m_targetCenter += (m_movingStartMouseCoord - mouseScreenCoord) * (1 / m_mapScale);
+        m_targetCenter += (m_movingStartMouseCoord - mouseScreenCoord) / m_mapScale;
         m_movingStartMouseCoord = mouseScreenCoord;
     }
 }
@@ -56,7 +56,7 @@ void Camera::moveByWASD(const Input& input) {
         delta.x += 1.0f;
 
     if (delta != FloatPoint(0.0f, 0.0f))
-        m_targetCenter += (delta * (MOTION_SPEED / m_mapScale));
+        m_targetCenter += delta * (MOTION_SPEED / m_mapScale);
 }
 
 void Camera::scale(const Input& input) {
@@ -74,7 +74,7 @@ void Camera::scale(const Input& input) {
 }
 
 void Camera::resize(const FloatPoint windowSize) {
-    m_cameraUpperLeftCorner = m_realCenter - windowSize * (0.5f / m_mapScale);
+    m_cameraUpperLeftCorner = m_realCenter - windowSize / 2.f / m_mapScale;
 }
 
 void Camera::updateMapRegion(const FloatPoint windowSize) {
@@ -92,12 +92,12 @@ FloatPoint Camera::fromMapToScreen(const FloatPoint mapCoord) const noexcept {
     return (mapCoord - m_cameraUpperLeftCorner) * m_mapScale;
 }
 FloatPoint Camera::fromScreenToMap(const FloatPoint screenCoord) const noexcept {
-    return m_cameraUpperLeftCorner + screenCoord * (1/m_mapScale);
+    return m_cameraUpperLeftCorner + screenCoord / m_mapScale;
 }
 
 FloatPoint Camera::getTranslation() const noexcept {
     //constexpr float VISUAL_ARTIFACTS_START_SCALE = 0.68f;
     //if (m_mapScale > VISUAL_ARTIFACTS_START_SCALE)
         //return m_cameraUpperLeftCorner;
-    return mh::floor(m_cameraUpperLeftCorner * m_mapScale) * (1/m_mapScale);
+    return mh::floor(m_cameraUpperLeftCorner * m_mapScale) / m_mapScale;
 }

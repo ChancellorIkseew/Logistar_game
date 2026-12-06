@@ -23,8 +23,7 @@ Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
     config.arm_width = 35;
 
     uint32_t seed = 1337;
-    std::vector<Star> galaxy = GalaxyGenerator::generate(seed, config);
-    map.loadStars(galaxy);
+    map.loadStars(GalaxyGenerator::generate(seed, config));
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());

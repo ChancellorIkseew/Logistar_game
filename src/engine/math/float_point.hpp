@@ -20,6 +20,9 @@ struct alignas(sizeof(float) * 2) FloatPoint {
     constexpr FloatPoint operator*(const float value) const noexcept {
         return { x * value, y * value };
     }
+    constexpr FloatPoint operator/(const float value) const noexcept {
+        return { x / value, y / value };
+    }
 
     constexpr FloatPoint& operator+=(const FloatPoint rhs) noexcept {
         x += rhs.x; y += rhs.y; return *this;
