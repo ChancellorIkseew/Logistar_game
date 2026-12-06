@@ -17,7 +17,7 @@ class Level {
     Map map;
     HSpaceGrid hsGrid;
     std::optional<Texture2D> hsGridVisual;
-    std::vector<HSpaceData> hsd;
+    ShipSoA shipSoa;
 public:
     bool showHSpaceGrid = true;
     bool showCoordGrid = true;
@@ -30,4 +30,5 @@ public:
     //
     Camera& getCamera() { return camera; }
     Map& getMap() { return map; }
+    ShipSoA& getShipSoa() { return shipSoa; }
 };

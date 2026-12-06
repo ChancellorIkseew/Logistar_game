@@ -10,6 +10,7 @@
 #include "game/hspace_moving.hpp"
 #include "game/transit.hpp"
 #include "frontend/frontend.hpp"
+#include "frontend/localization/localization.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -30,7 +31,7 @@ Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
 }
 
 void Level::update() {
-    moveShipsInHSpace(hsd, hsGrid);
+    moveShipsInHSpace(shipSoa.hsd, hsGrid);
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
@@ -55,7 +56,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
     }
 
-    for (const auto& it : hsd) {
+    for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
@@ -75,17 +76,21 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         drawCoordGrid(renderer, camera);
 
     const Input& input = window.getInput();
-    if (input.jactive(RMB))
-        hsd.push_back(HSpaceData{ .hdPower = 2, .position = FloatPoint(0, 0) });
+    if (input.jactive(RMB)) {
+        HSpaceData hsd{ .hdPower = 2, .position = FloatPoint(0, 0) };
+        std::string_view str = fmt("ship_{}", shipSoa.count);
+        String name(str.data(), str.size());
+        shipSoa.add(name, hsd);
+    }
 
-    if (input.jactive(LMB) && !hsd.empty()) {
-        const Star* starA = map.findNearestStar(hsd.back().position);
+    if (input.jactive(LMB) && !shipSoa.hsd.empty()) {
+        const Star* starA = map.findNearestStar(shipSoa.hsd.back().position);
         const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
             const auto result = transit::computePathTransital(hsGrid, *starA, *starB, 1);
             if (result.transital) {
                 const uint16_t index = map.getStarAbsoluteIndex(*starB);
-                jumpTo(hsd.back(), *starB, index);
+                jumpTo(shipSoa.hsd.back(), *starB, index);
             }
         }
     }
@@ -95,4 +100,5 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     frontend::drawStarInfo(*this);
     frontend::drawCheckboxPanel(*this);
+    frontend::drawShipsPanel(*this);
 }

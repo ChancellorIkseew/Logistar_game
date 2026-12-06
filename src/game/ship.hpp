@@ -70,12 +70,34 @@ struct HSpaceData {
 #include <vector>
 
 struct ShipSoA {
-    size_t count;
+    size_t count = 0;
+    uint64_t nextID = 0;
+    std::vector<uint64_t> id;
     std::vector<String> name;
-    std::vector<String> project; //shipProject
-    std::vector<Ship> ship; //combat and cargo (cargo is olso ammo, that is why it is united with combat)
-    std::vector<HSpaceData> hsData;
+    //std::vector<String> project; //shipProject
+    //std::vector<Ship> ship; //combat and cargo (cargo is olso ammo, that is why it is united with combat)
+    std::vector<HSpaceData> hsd;
 
-    void add(const String& name, const String& project, const Ship& ship, const HSpaceData hsData);
-    void remove(size_t i);
+    //void add(const String& name, const String& project, const Ship& ship, const HSpaceData& hsd);
+
+    void add(String& name, HSpaceData& hsd) {
+        using SoA = ShipSoA;
+        SoA::id.push_back(nextID);
+        SoA::name.push_back(name);
+        SoA::hsd.push_back(hsd);
+        ++count;
+        ++nextID;
+    }
+
+    void remove(size_t i) {
+        const size_t last = --count;
+        if (i != last) {
+            id[i] = std::move(id[last]);
+            name[i] = std::move(name[last]);
+            hsd[i] = std::move(hsd[last]);
+        }
+        id.pop_back();
+        name.pop_back();
+        hsd.pop_back();
+    }
 };
