@@ -48,10 +48,8 @@ public:
         return m_stars;
     }
 
-    static IntPoint fromWorldToChunkCoords(FloatPoint worldPos) noexcept {
-        int x = static_cast<int32_t>(std::floor(worldPos.x / CHUNK_SIZE_LIGHT_YEARS));
-        int y = static_cast<int32_t>(std::floor(worldPos.y / CHUNK_SIZE_LIGHT_YEARS));
-        return IntPoint(x, y);
+    static constexpr IntPoint fromWorldToChunkCoords(FloatPoint worldPos) noexcept {
+        return mh::toInt(worldPos) / CHUNK_SIZE_LIGHT_YEARS;
     }
 
     // nullptr on no star in 4 nerest chunks
@@ -65,13 +63,13 @@ private:
     std::vector<Star> m_stars;
     std::array<uint32_t, CHUNKS_COUNT + 1> m_chunkOffsets{};
 
-    static uint32_t calculateFlatChunkIndex(IntPoint chunk) noexcept {
+    static constexpr uint32_t calculateFlatChunkIndex(IntPoint chunk) noexcept {
         int32_t localChunkX = mh::clamp(chunk.x + HALF_GRID_SIZE.x, 0, GRID_SIZE.x - 1);
         int32_t localChunkY = mh::clamp(chunk.y + HALF_GRID_SIZE.y, 0, GRID_SIZE.y - 1);
         return static_cast<uint32_t>(localChunkX + localChunkY * GRID_SIZE.x);
     }
 
-    static uint32_t calculateChunkIndexByWorldPos(FloatPoint worldPos) noexcept {
+    static constexpr uint32_t calculateChunkIndexByWorldPos(FloatPoint worldPos) noexcept {
         return calculateFlatChunkIndex(fromWorldToChunkCoords(worldPos));
     }
 };
