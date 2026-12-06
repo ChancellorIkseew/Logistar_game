@@ -8,16 +8,16 @@ namespace mh {
     constexpr float TAU = PI / 2.f;
 
     template<class T>
-    constexpr T min(const T a, const T b) {
+    constexpr T min(const T a, const T b) noexcept {
         return a < b ? a : b;
     }
     template<class T>
-    constexpr T max(const T a, const T b) {
+    constexpr T max(const T a, const T b) noexcept {
         return a > b ? a : b;
     }
 
     template<class T>
-    constexpr T clamp(const T val, const T min, const T max) {
+    constexpr T clamp(const T val, const T min, const T max) noexcept {
         return (val < min) ? min : (val > max) ? max : val;
     }
 
@@ -68,10 +68,10 @@ namespace mh {
         return contains(FloatPoint(min(a.x, b.x), min(a.y, b.y)), FloatPoint(max(a.x, b.x), max(a.y, b.y)), target);
     }
 
-    constexpr IntPoint toInt(const FloatPoint point) {
+    constexpr IntPoint toInt(const FloatPoint point) noexcept {
         return IntPoint(int(point.x), int(point.y));
     }
-    constexpr FloatPoint toFloat(const IntPoint point) {
+    constexpr FloatPoint toFloat(const IntPoint point) noexcept {
         return FloatPoint(point.x, point.y);
     }
 }
