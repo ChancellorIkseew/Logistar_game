@@ -11,7 +11,8 @@ enum class SpectralClass : uint8_t {
     Class_M,     // Красный карлик
     Class_white_dwarf,   // Белый карлик
     Class_newtron_star,
-    Class_black_hole
+    Class_black_hole,
+    Class_galaxy_center
 };
 
 struct Star {

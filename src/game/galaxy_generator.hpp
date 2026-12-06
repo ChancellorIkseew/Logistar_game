@@ -31,7 +31,8 @@ public:
     static std::vector<Star> generate(uint32_t seed, const GalaxyConfig& config) {
         std::vector<Star> stars;
         stars.reserve(config.star_count);
-
+        stars.push_back(createGalaxyCeneter(config));
+        
         std::mt19937 rng(seed);
         std::uniform_real_distribution<float> dist01(0.0f, 1.0f);
         std::uniform_real_distribution<float> dist_sym(-1.0f, 1.0f);
@@ -175,5 +176,14 @@ private:
                 }
             }
         }
+    }
+
+    static Star createGalaxyCeneter(const GalaxyConfig& config) {
+        Star star;
+        star.spectral_class = SpectralClass::Class_galaxy_center;
+        star.mass = 800.f;
+        star.pos = FloatPoint(0, 0);
+        star.color = 0x59'59'6D'FF;
+        return star;
     }
 };
