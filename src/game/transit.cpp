@@ -40,6 +40,14 @@ struct TransitConfig {
     }
 };
 
+// Fixed-point масштаб для 1/bonus. Используется в INV_BONUS_TABLE,
+// И в формуле времени. Менять — только здесь.
+static constexpr uint32_t INV_BONUS_ONE = 1u << 16;
+// Перевод тиков в милли-тики. Используется в формуле времени и
+// документируется в PathResult::travelTimeMilliticks.
+static constexpr uint32_t MILLI_PER_TICK = 1000;
+
+
 // invBonus[i] = 65536 / i в fixed-point 16.16. Используется для точного
 // расчёта времени через Σ(1/bonus) — гармоническое среднее.
 // avgBonus (арифметическое среднее) здесь не подходит: одна ячейка с
@@ -50,7 +58,7 @@ static constexpr std::array<uint32_t, 256> makeInvBonusTable() noexcept {
     std::array<uint32_t, 256> t{};
     t[0] = 0;
     for (int i = 1; i < 256; ++i) {
-        t[i] = 65536u / uint32_t(i);
+        t[i] = INV_BONUS_ONE / uint32_t(i);
     }
     return t;
 }
@@ -73,7 +81,8 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     result.transital = false;
     result.travelTimeMilliticks = 0;
 
-    // TILE в целых: GALAXY_HALF=1000 представимо точно, поэтому TILE=2 тоже.
+    //TODO std::trunc after compiler update (MSVC std::trunc is not constexpr)
+    static_assert(int64_t(HSpaceGrid::TILE) == HSpaceGrid::TILE);
     constexpr int64_t TILE_INT = int64_t(HSpaceGrid::TILE);
     constexpr int64_t TILE_FIXED = TILE_INT * GridCoord::SCALE;
     static_assert(TILE_FIXED > 0, "TILE_FIXED must be positive");
@@ -153,6 +162,7 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
 
     // Страховка от бесконечного цикла. Максимальный путь — диагональ галактики:
     // sqrt(2000^2+2000^2)/TILE ≈ 1415 ячеек. 8192 — с запасом на supercover.
+    // sqrt не constexpr, поэтому нет прямого вычисления здесь
     constexpr int MAX_STEPS = 8192;
     int steps = 0;
 
@@ -183,14 +193,15 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
         }
     }
 
-    result.transital = !blocked && steps > 0;
+    result.transital = !blocked;
 
-    // time_ticks = (TILE * Σ(1/bonus)) / (BASE * hd)
-    //           = (TILE * sumInvBonus) / (65536 * BASE * hd)   — sumInvBonus в 16.16
-    // time_milli = time_ticks * 1000
+    // time_milli = TILE * MILLI_PER_TICK * Σ(1/bonus) / (BASE * hd)
+    //            = TILE * MILLI_PER_TICK * sumInvBonus / (INV_BONUS_ONE * BASE * hd)
+    // sumInvBonus в fixed-point с масштабом INV_BONUS_ONE, поэтому INV_BONUS_ONE
+    // в знаменателе приводит его обратно к обычному числу.
     if (result.transital && hdPower > 0) {
-        const uint64_t num = uint64_t(TILE_INT) * 1000ull * sumInvBonus;
-        const uint64_t den = 65536ull * TransitConfig::BASE_HYPERSPEED * uint64_t(hdPower);
+        const uint64_t den = uint64_t(INV_BONUS_ONE) * uint64_t(TransitConfig::BASE_HYPERSPEED) * uint64_t(hdPower);
+        const uint64_t num = uint64_t(TILE_INT) * MILLI_PER_TICK * sumInvBonus;
         result.travelTimeMilliticks = uint32_t(num / den);
     }
 
