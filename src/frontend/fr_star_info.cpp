@@ -36,12 +36,13 @@ void frontend::drawStarInfo(Level& level) {
         return;
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(IntPoint(130, 16), 3);
+    canvas.size = canvas.sizeFromSameWidgets(IntPoint(130, 16), 4);
     canvas.pos = mh::toInt(mousePos);
 
     pw::Canvas c(canvas);
     pw::label(c, tr("X:    {}", star->pos.x));
     pw::label(c, tr("Y:    {}", star->pos.y));
+    pw::label(c, tr("Mass: {}", star->mass));
     pw::label(c, tr("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
         int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
 }
