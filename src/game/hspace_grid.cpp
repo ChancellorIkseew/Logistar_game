@@ -19,7 +19,6 @@ void HSpaceGrid::generate(std::span<const Star> stars) {
         const float mass = float(star.mass);
 
         // Радиус влияния: где contribution = MIN_CONTRIBUTION.
-        // r_max = (mass * MASS_COEF / MIN_CONTRIBUTION)^(1/POW)
         const float maxR_world = std::sqrt(mass * MASS_COEF / MIN_CONTRIBUTION);
         int influenceR = int(maxR_world / TILE) + 1;
 
