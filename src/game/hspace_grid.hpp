@@ -9,25 +9,20 @@ struct Image;
 
 class HSpaceGrid {
 public:
-    static constexpr int   LINE = 1000;  // плиток по каждой оси
-    static constexpr float GALAXY_HALF = 1000.f; // галактика [-1000, +1000]
-    static constexpr float TILE = 2.f * GALAXY_HALF / float(LINE); // = 2.0
-
+    static constexpr int   LINE = 1000; // плиток по каждой оси
+    static constexpr float TILE = 2.f;
+    
     HSpaceGrid() = default;
 
     static constexpr IntPoint worldToCell(FloatPoint worldPos) noexcept {
-        int x = int((worldPos.x + GALAXY_HALF) / TILE);
-        int y = int((worldPos.y + GALAXY_HALF) / TILE);
-        x = mh::clamp(x, 0, LINE - 1);
-        y = mh::clamp(y, 0, LINE - 1);
-        return IntPoint(x, y);
+        IntPoint cell = mh::toInt(worldPos / TILE);
+        cell.x = mh::clamp(cell.x, 0, LINE - 1);
+        cell.y = mh::clamp(cell.y, 0, LINE - 1);
+        return cell;
     }
 
     static constexpr FloatPoint cellCenterToWorld(int x, int y) noexcept {
-        return FloatPoint{
-            (float(x) + 0.5f) * TILE - GALAXY_HALF,
-            (float(y) + 0.5f) * TILE - GALAXY_HALF
-        };
+        return FloatPoint((float(x) + 0.5f) * TILE, (float(y) + 0.5f) * TILE);
     }
 
     static constexpr size_t indexOf(int x, int y) noexcept {

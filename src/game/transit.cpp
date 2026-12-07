@@ -100,16 +100,14 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     // dist и ddx одного знака -> результат положительный.
     auto initialTMaxX = [&] -> int64_t {
         if (stepX == 0) return T_INF;
-        const int64_t cellLeftFixed = (int64_t(x) * TILE_INT - int64_t(HSpaceGrid::GALAXY_HALF))
-            * GridCoord::SCALE;
+        const int64_t cellLeftFixed = int64_t(x) * TILE_INT * GridCoord::SCALE;
         const int64_t boundary = (stepX > 0) ? (cellLeftFixed + TILE_FIXED) : cellLeftFixed;
         const int64_t dist = boundary - int64_t(ga.x);
         return (dist * T_ONE) / ddx;
         };
     auto initialTMaxY = [&] -> int64_t {
         if (stepY == 0) return T_INF;
-        const int64_t cellBottomFixed = (int64_t(y) * TILE_INT - int64_t(HSpaceGrid::GALAXY_HALF))
-            * GridCoord::SCALE;
+        const int64_t cellBottomFixed = int64_t(y) * TILE_INT * GridCoord::SCALE;
         const int64_t boundary = (stepY > 0) ? (cellBottomFixed + TILE_FIXED) : cellBottomFixed;
         const int64_t dist = boundary - int64_t(ga.y);
         return (dist * T_ONE) / ddy;
