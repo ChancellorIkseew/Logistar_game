@@ -28,5 +28,5 @@ struct GalaxyConfig {
 };
 
 namespace galaxy_generator {
-    std::vector<Star> generate(uint32_t seed, const GalaxyConfig& config);
+    std::vector<Star> generate(uint32_t seed, const GalaxyConfig& config, FloatPoint mapCenter);
 }
