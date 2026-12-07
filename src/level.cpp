@@ -23,7 +23,7 @@ Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
     config.arm_width = 35;
 
     uint32_t seed = 1337;
-    map.loadStars(GalaxyGenerator::generate(seed, config));
+    map.loadStars(galaxy_generator::generate(seed, config));
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
@@ -49,8 +49,9 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     for (const auto& star : map.allStars()) {
         int size = 1;
-        if (star.spectral_class == SpectralClass::Class_O) size = 3;
-        else if (star.spectral_class == SpectralClass::Class_B) size = 2;
+        if (star.spectral_class == SpectralClass::galaxy_center) size = 4;
+        if (star.spectral_class == SpectralClass::class_O) size = 3;
+        else if (star.spectral_class == SpectralClass::class_B) size = 2;
         FloatPoint pSize(size, size);
         renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
     }
