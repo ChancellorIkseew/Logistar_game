@@ -136,9 +136,9 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
         if (!isPassable(hdPower, cellBonus)) blocked = true;
         if (isTraversed) sumInvBonus += INV_BONUS_TABLE[cellBonus];
 #ifdef TRANSIT_DEBUG
-        if (bonus < minBonus) minBonus = bonus;
+        if (cellBonus < minBonus) minBonus = cellBonus;
         if (isTraversed) {
-            sumBonus += bonus;
+            sumBonus += cellBonus;
             ++cellCount;
         }
 #endif
