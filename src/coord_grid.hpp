@@ -13,18 +13,18 @@ inline void drawCoordGrid(Renderer& renderer, const Camera& camera) {
     auto toScreen = [&camera](int x, int y) noexcept { return mh::floor(camera.fromMapToScreen(FloatPoint(x, y))); };
 
     for (int i = 1; i < 20; ++i) {
-        renderer.drawRect(toScreen(-1000 + 100 * i, -1000), FP(1.f, 2000.f * scale), FP(0, 0), 0.f, GRID_COLOR);
+        renderer.drawRect(toScreen(0 + 100 * i, 0), FP(1.f, 2000.f * scale), FP(0, 0), 0.f, GRID_COLOR);
     }
 
     for (int i = 1; i < 20; ++i) {
-        renderer.drawRect(toScreen(-1000, -1000 + 100 * i), FP(2000.f * scale, 1.f), FP(0, 0), 0.f, GRID_COLOR);
+        renderer.drawRect(toScreen(0, 0 + 100 * i), FP(2000.f * scale, 1.f), FP(0, 0), 0.f, GRID_COLOR);
     }
 
     for (int i = 0; i < 20; ++i) {
-        text::drawGlyph(renderer, U'A' + i, toScreen(-950 + 100 * i, -1000) - GLIPH_SIZE * 0.5f, GRID_COLOR);
+        text::drawGlyph(renderer, U'A' + i, toScreen(50 + 100 * i, 0) - GLIPH_SIZE * 0.5f, GRID_COLOR);
     }
 
     for (int i = 0; i < 20; ++i) {
-        text::drawString(renderer, NUMBERS[i], toScreen(-1000, -950 + 100 * i) - GLIPH_SIZE * 0.5f, GRID_COLOR);
+        text::drawString(renderer, NUMBERS[i], toScreen(0, 50 + 100 * i) - GLIPH_SIZE * 0.5f, GRID_COLOR);
     }
 }

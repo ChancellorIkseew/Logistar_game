@@ -27,6 +27,7 @@ Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
+    camera.teleport(FloatPoint(1000.f, 1000.f));
 }
 
 void Level::update() {
@@ -42,7 +43,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     if (showHSpaceGrid) {
         renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
         renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
-            FloatPoint(2000, 2000), FloatPoint(1000, 1000), 0.f, 0xFF'FF'FF'FF);
+            FloatPoint(2000, 2000), FloatPoint(0, 0), 0.f, 0xFF'FF'FF'FF);
     }
 
     renderer.setShaderProgram(*assets.getShaders().base);
