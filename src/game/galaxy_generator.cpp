@@ -9,7 +9,7 @@ namespace priv {
     static Star createGalaxyCenter();
 }
 
-std::vector<Star> galaxy_generator::generate(uint32_t seed, const GalaxyConfig& config) {
+std::vector<Star> galaxy_generator::generate(uint32_t seed, const GalaxyConfig& config, FloatPoint mapCenter) {
     std::vector<Star> stars;
     stars.reserve(config.star_count);
     stars.push_back(priv::createGalaxyCenter());
@@ -105,7 +105,7 @@ std::vector<Star> galaxy_generator::generate(uint32_t seed, const GalaxyConfig& 
     // Расчёты требующие систему координат с [0; 0] в центре завершены.
     // Сдвигаем систему координат, чтобы оставить только положительные.
     for (Star& star : stars) {
-        star.pos += FloatPoint(config.galaxy_radius_ly, config.galaxy_radius_ly);
+        star.pos += mapCenter;
     }
 
     return stars;
