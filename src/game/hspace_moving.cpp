@@ -3,9 +3,10 @@
 #include "engine/math/math.hpp"
 #include "ship.hpp"
 #include "hspace_grid.hpp"
+#include "transit.hpp"
 
 static float getBonus(FloatPoint position, const HSpaceGrid& grid) {
-    return float(grid.atWorld(position)) * 0.01; // implement later
+    return float(grid.atWorld(position)) * transit::BASE_HYPERSPEED;
 }
 
 void moveShipsInHSpace(std::span<HSpaceData> hSpaceData, const HSpaceGrid& grid) {

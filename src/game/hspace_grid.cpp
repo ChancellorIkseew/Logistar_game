@@ -12,7 +12,7 @@ static constexpr float MIN_CONTRIBUTION = 0.5f; // шумовой порог; н
 static constexpr float MIN_RADIUS_TILES = 0.5f; // защита от сингулярности в центре звезды (в плитках)
 
 void HSpaceGrid::generate(std::span<const Star> stars) {
-    m_cells.fill(0);
+    m_cells.fill(1); // все ячейки должны быть проходимыми
 
     for (const Star& star : stars) {
         const IntPoint center = worldToCell(star.pos);
@@ -33,14 +33,14 @@ void HSpaceGrid::generate(std::span<const Star> stars) {
             for (int x = x0; x <= x1; ++x) {
                 const FloatPoint delta = cellCenterToWorld(x, y) - star.pos;
                 float r2 = mh::pow2f(delta.x) + mh::pow2f(delta.y);
-                if (r2 < minR2) r2 = minR2;
+                r2 = mh::max(r2, minR2);
 
                 const float contribution = mass * MASS_COEF / r2;
                 if (contribution < MIN_CONTRIBUTION) continue;
 
                 const size_t idx = indexOf(x, y);
                 const int sum = int(m_cells[idx]) + int(contribution + 0.5f);
-                m_cells[idx] = (sum >= 255) ? 255 : uint8_t(sum);
+                m_cells[idx] = uint8_t(mh::min(sum, 255));
             }
         }
     }

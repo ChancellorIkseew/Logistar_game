@@ -19,34 +19,9 @@ struct GridCoord {
     }
 };
 
-struct TransitConfig {
-    // Минимальная скорость, при которой ячейка ещё проходима.
-    // В единицах BASE_HYPERSPEED * hdPower * bonus.
-    static constexpr uint32_t MIN_TRANSIT_SPEED = 8;
-
-    // Базовая скорость гипера, одинакова для всех кораблей.
-    // Без бонуса (bonus=1) корабль с hdPower=1 движется со скоростью
-    // BASE_HYPERSPEED плиток/тик.
-    static constexpr uint32_t BASE_HYPERSPEED = 1;
-
-    // Порог bonus для данного hdPower. Ячейка проходима, если bonus >= threshold.
-    // Корабль с достаточно большим hdPower может проходить через нулевые ячейки.
-    // Ceiling-деление: (MIN + denom - 1) / denom.
-    static constexpr uint8_t bonusThreshold(uint8_t hdPower) noexcept {
-        if (hdPower == 0) return 255; // нет двигателя — ничего не проходим
-        const uint32_t denom = BASE_HYPERSPEED * uint32_t(hdPower);
-        uint32_t threshold = (MIN_TRANSIT_SPEED + denom - 1) / denom;
-        return (threshold >= 255) ? 255 : uint8_t(threshold);
-    }
-};
-
 // Fixed-point масштаб для 1/bonus. Используется в INV_BONUS_TABLE,
-// И в формуле времени. Менять — только здесь.
+// формуле времени и формуле проходимости клетки. Менять — только здесь.
 static constexpr uint32_t INV_BONUS_ONE = 1u << 16;
-// Перевод тиков в милли-тики. Используется в формуле времени и
-// документируется в PathResult::travelTimeMilliticks.
-static constexpr uint32_t MILLI_PER_TICK = 1000;
-
 
 // invBonus[i] = 65536 / i в fixed-point 16.16. Используется для точного
 // расчёта времени через Σ(1/bonus) — гармоническое среднее.
@@ -56,7 +31,7 @@ static constexpr uint32_t MILLI_PER_TICK = 1000;
 // уже помечен как blocked через threshold).
 static constexpr std::array<uint32_t, 256> makeInvBonusTable() noexcept {
     std::array<uint32_t, 256> t{};
-    t[0] = 0;
+    t[0] = INV_BONUS_ONE * 2; // Значение не используется. 
     for (int i = 1; i < 256; ++i) {
         t[i] = INV_BONUS_ONE / uint32_t(i);
     }
@@ -64,6 +39,17 @@ static constexpr std::array<uint32_t, 256> makeInvBonusTable() noexcept {
 }
 
 static constexpr std::array<uint32_t, 256> INV_BONUS_TABLE = makeInvBonusTable();
+
+bool transit::isPassable(uint8_t hdPower, uint8_t cellBonus) noexcept {
+    // HD_POWER_COEF можно менять для изменения баланса игры.
+    // При HD_POWER_COEF 1024 и INV_BONUS_ONE 65536 (MIN_PRODUCT = 64):
+    // hdPower 1 проходит ячейки с cellBonus >= 64.
+    // hdPower 128 проходит ячейки с cellBonus >= 1 (всю запечённую сетку).
+    constexpr uint32_t HD_POWER_COEF = 1024;
+    constexpr uint16_t MIN_PRODUCT = uint16_t(INV_BONUS_ONE / HD_POWER_COEF);
+    static_assert(MIN_PRODUCT == 64); // проверка желаемого значения MIN_PRODUCT
+    return uint16_t(hdPower) * uint16_t(cellBonus) >= MIN_PRODUCT;
+}
 
 // Amanatides-Woo voxel traversal поверх HSpaceGrid.
 //
@@ -79,7 +65,7 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     const Star& a, const Star& b, uint8_t hdPower) noexcept {
     PathResult result{};
     result.transital = false;
-    result.travelTimeMilliticks = 0;
+    result.travelTicks = 0;
 
     //TODO std::trunc after compiler update (MSVC std::trunc is not constexpr)
     static_assert(int64_t(HSpaceGrid::TILE) == HSpaceGrid::TILE);
@@ -132,8 +118,6 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     int64_t tMaxX = initialTMaxX();
     int64_t tMaxY = initialTMaxY();
 
-    const uint8_t threshold = TransitConfig::bonusThreshold(hdPower);
-
     bool     blocked = false;
     uint64_t sumInvBonus = 0;  // Σ(1/bonus) в 16.16 fixed-point, только traversed-ячейки
 #ifdef TRANSIT_DEBUG
@@ -148,9 +132,9 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     auto processCell = [&](int cx, int cy, bool isTraversed) {
         // Дополнительная безопасность grid.at не требуется.
         // Корабль всегда находится в переделах сетки.
-        const uint8_t bonus = grid.at(cx, cy);
-        if (bonus < threshold) blocked = true;
-        if (isTraversed) sumInvBonus += INV_BONUS_TABLE[bonus];
+        const uint8_t cellBonus = grid.at(cx, cy);
+        if (!isPassable(hdPower, cellBonus)) blocked = true;
+        if (isTraversed) sumInvBonus += INV_BONUS_TABLE[cellBonus];
 #ifdef TRANSIT_DEBUG
         if (bonus < minBonus) minBonus = bonus;
         if (isTraversed) {
@@ -195,14 +179,14 @@ transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
 
     result.transital = !blocked;
 
-    // time_milli = TILE * MILLI_PER_TICK * Σ(1/bonus) / (BASE * hd)
-    //            = TILE * MILLI_PER_TICK * sumInvBonus / (INV_BONUS_ONE * BASE * hd)
+    // time_milli = TILE * INV_BASE_HYPERSPEED * Σ(1/bonus) / (hdPower)
+    //            = TILE * INV_BASE_HYPERSPEED * sumInvBonus / (INV_BONUS_ONE * hdPower)
     // sumInvBonus в fixed-point с масштабом INV_BONUS_ONE, поэтому INV_BONUS_ONE
     // в знаменателе приводит его обратно к обычному числу.
     if (result.transital && hdPower > 0) {
-        const uint64_t den = uint64_t(INV_BONUS_ONE) * uint64_t(TransitConfig::BASE_HYPERSPEED) * uint64_t(hdPower);
-        const uint64_t num = uint64_t(TILE_INT) * MILLI_PER_TICK * sumInvBonus;
-        result.travelTimeMilliticks = uint32_t(num / den);
+        const uint64_t den = uint64_t(INV_BONUS_ONE) * uint64_t(hdPower);
+        const uint64_t num = uint64_t(TILE_INT) * INV_BASE_HYPERSPEED * sumInvBonus;
+        result.travelTicks = uint32_t(num / den);
     }
 
 #ifdef TRANSIT_DEBUG
