@@ -8,7 +8,7 @@ class Input;
 class Camera {
     FloatPoint m_cameraUpperLeftCorner, m_realCenter, m_targetCenter;
     FloatPoint m_movingStartMouseCoord;
-    const FloatPoint m_halfMapSize;
+    const FloatPoint m_mapSize;
     float m_mapScale;
     FloatPoint m_start, m_end;
 public:
