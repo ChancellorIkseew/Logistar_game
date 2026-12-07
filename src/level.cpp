@@ -17,13 +17,14 @@ Level::~Level() = default;
 Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
     
     GalaxyConfig config;
+    config.galaxy_radius_ly = 985.f;
     config.star_count = 12000;
     config.has_bar = true;
     config.arm_count = 4;
     config.arm_width = 35;
 
     uint32_t seed = 1337;
-    map.loadStars(galaxy_generator::generate(seed, config));
+    map.loadStars(galaxy_generator::generate(seed, config, Map::MAP_CENTER));
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
