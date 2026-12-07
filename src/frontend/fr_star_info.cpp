@@ -3,6 +3,7 @@
 #include <format>
 #include "engine.hpp"
 #include "engine/math/math.hpp"
+#include "engine/settings/settings.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "level.hpp"
@@ -34,17 +35,18 @@ void frontend::drawStarInfo(Level& level) {
     auto star = level.getMap().findNearestStar(worldPos);
     if (!star/* || !mh::areCloserCircle(star->pos, worldPos, 5.f)*/)
         return;
+    const IntPoint chunk = level.getMap().fromWorldToChunkCoords(star->pos);
+    const FloatPoint starPos = Settings::gameplay.absoluteCoords ? star->pos : star->pos - Map::MAP_CENTER;
 
     pw::CanvasProps canvas;
     canvas.size = canvas.sizeFromSameWidgets(IntPoint(130, 16), 4);
     canvas.pos = mh::toInt(mousePos);
 
     pw::Canvas c(canvas);
-    pw::label(c, tr("X:    {}", star->pos.x));
-    pw::label(c, tr("Y:    {}", star->pos.y));
+    pw::label(c, tr("X:    {}", starPos.x));
+    pw::label(c, tr("Y:    {}", starPos.y));
     pw::label(c, tr("Mass: {}", star->mass));
-    pw::label(c, tr("Name: {}{}-{}", char('A' + char((star->pos.x + 1000.f) / 100.f)),
-        int((star->pos.y + 1000.f) / 100.f), star->index_in_chunk + 1));
+    pw::label(c, tr("Name: {}{}-{}", char('A' + char(chunk.x)), chunk.y, star->index_in_chunk + 1));
 }
 
 void frontend::update(Engine& engine) {

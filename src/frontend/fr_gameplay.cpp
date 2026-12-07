@@ -8,18 +8,21 @@
 struct Draft {
     bool pauseInBackground;
     bool pauseOnWorldOpen;
+    bool absoluteCoords;
 };
 
 static Draft loadDraft() {
     Draft draft = {};
     draft.pauseInBackground = Settings::gameplay.pauseInBackground;
     draft.pauseOnWorldOpen = Settings::gameplay.pauseOnWorldOpen;
+    draft.absoluteCoords = Settings::gameplay.absoluteCoords;
     return draft;
 }
 
 static void applyDraft(Draft& draft, Engine& engine) {
     Settings::gameplay.pauseInBackground = draft.pauseInBackground;
     Settings::gameplay.pauseOnWorldOpen = draft.pauseOnWorldOpen;
+    Settings::gameplay.absoluteCoords = draft.absoluteCoords;
     Settings::applySettings(engine);
     Settings::writeSettings();
 }
@@ -37,12 +40,13 @@ void frontend::drawGameplay(Engine& engine) {
 
     pw::CanvasProps canvas;
     canvas.size.x = BTN_SIZE.x * 2 + canvas.margin + canvas.padding * 2;
-    canvas.size.y = BTN_SIZE.y + (cbx.size.y + canvas.margin) * 2 + canvas.padding * 2;
+    canvas.size.y = BTN_SIZE.y + (cbx.size.y + canvas.margin) * 3 + canvas.padding * 2;
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
     pw::namedCheckbox(c, draft.pauseInBackground, tr("pause in background"), cbx);
     pw::namedCheckbox(c, draft.pauseOnWorldOpen, tr("pause on world open"), cbx);
+    pw::namedCheckbox(c, draft.absoluteCoords, tr("use absolute coords"), cbx);
 
     pw::ButtonProps back;
     back.size = BTN_SIZE;
