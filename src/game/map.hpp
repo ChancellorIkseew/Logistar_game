@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cassert>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -12,28 +13,23 @@ class Map {
 public:
     static constexpr float CHUNK_SIZE_LIGHT_YEARS = 100.0f;
 
-    // Сетка 20x20 чанков (покрывает область 2000x2000 световых лет)
+    // Сетка 20x20 чанков (покрывает область [0, 2000] световых лет)
     static constexpr IntPoint GRID_SIZE = IntPoint(20, 20);
     static constexpr size_t CHUNKS_COUNT = GRID_SIZE.x * GRID_SIZE.y;
-
-    // Смещение координат, чтобы точка (0,0) была ровно в центре сетки чанков
-    static constexpr IntPoint HALF_GRID_SIZE = GRID_SIZE / 2;
 
     // Передача сгенерированных звезд, их сортировка, присвоение индексов и построение сетки
     void loadStars(std::vector<Star>&& generatedStars);
 
     // Получение чанка по целочисленным координатам чанка (chunk_x, chunk_y)
     Chunk getChunk(IntPoint chunk) const noexcept {
-        if (m_stars.empty())
+        if (m_stars.empty() || !isChunkInBounds(chunk))
             return Chunk();
 
-        uint32_t flat_chunk_index = calculateFlatChunkIndex(chunk);
-        uint32_t start_star_index = m_chunkOffsets[flat_chunk_index];
-        uint32_t end_star_index = m_chunkOffsets[flat_chunk_index + 1];
+        uint32_t flatChunkIndex = calculateFlatChunkIndex(chunk);
+        uint32_t startStarIndex = m_chunkOffsets[flatChunkIndex];
+        uint32_t endStarIndex = m_chunkOffsets[flatChunkIndex + 1];
 
-        uint32_t stars_count_in_chunk = end_star_index - start_star_index;
-
-        return Chunk(m_stars.data() + start_star_index, stars_count_in_chunk);
+        return Chunk(m_stars.data() + startStarIndex, endStarIndex - startStarIndex);
     }
 
     Chunk getChunkByWorldPos(FloatPoint worldPos) const noexcept {
@@ -52,7 +48,7 @@ public:
         return mh::toInt(mh::floor(worldPos / CHUNK_SIZE_LIGHT_YEARS));
     }
 
-    // nullptr on no star in 4 nerest chunks
+    // Возвращает nullptr, если в 4 ближайших чанках нет звёзд
     const Star* findNearestStar(FloatPoint worldPos) const noexcept;
 
     uint16_t getStarAbsoluteIndex(const Star& star) const noexcept {
@@ -63,10 +59,13 @@ private:
     std::vector<Star> m_stars;
     std::array<uint32_t, CHUNKS_COUNT + 1> m_chunkOffsets{};
 
+    static constexpr bool isChunkInBounds(IntPoint chunk) noexcept {
+        return chunk.x >= 0 && chunk.x < GRID_SIZE.x && chunk.y >= 0 && chunk.y < GRID_SIZE.y;
+    }
+
     static constexpr uint32_t calculateFlatChunkIndex(IntPoint chunk) noexcept {
-        int32_t localChunkX = mh::clamp(chunk.x + HALF_GRID_SIZE.x, 0, GRID_SIZE.x - 1);
-        int32_t localChunkY = mh::clamp(chunk.y + HALF_GRID_SIZE.y, 0, GRID_SIZE.y - 1);
-        return static_cast<uint32_t>(localChunkX + localChunkY * GRID_SIZE.x);
+        assert(isChunkInBounds(chunk));
+        return static_cast<uint32_t>(chunk.x + chunk.y * GRID_SIZE.x);
     }
 
     static constexpr uint32_t calculateChunkIndexByWorldPos(FloatPoint worldPos) noexcept {
