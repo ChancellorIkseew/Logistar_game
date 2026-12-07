@@ -25,6 +25,7 @@ public:
         bool pauseInBackground;
         bool pauseOnWorldOpen;
         bool showDebugInfo;
+        bool absoluteCoords;
     } gameplay;
     static struct GUI_ {
         std::string lang;
