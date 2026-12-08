@@ -14,9 +14,10 @@ public:
     static constexpr float CHUNK_SIZE_LIGHT_YEARS = 100.0f;
 
     // Сетка 20x20 чанков (покрывает область [0, 2000] световых лет)
-    static constexpr IntPoint GRID_SIZE = IntPoint(20, 20);
+    static constexpr FloatPoint MAP_SIZE = FloatPoint(2000, 2000);
+    static constexpr FloatPoint MAP_CENTER = MAP_SIZE * 0.5f;
+    static constexpr IntPoint GRID_SIZE = mh::toInt(MAP_SIZE) / CHUNK_SIZE_LIGHT_YEARS;
     static constexpr size_t CHUNKS_COUNT = GRID_SIZE.x * GRID_SIZE.y;
-    static constexpr FloatPoint MAP_CENTER = mh::toFloat(GRID_SIZE) * (CHUNK_SIZE_LIGHT_YEARS * 0.5f);
 
     // Передача сгенерированных звезд, их сортировка, присвоение индексов и построение сетки
     void loadStars(std::vector<Star>&& generatedStars);
