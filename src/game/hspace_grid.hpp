@@ -15,10 +15,7 @@ public:
     HSpaceGrid() = default;
 
     static constexpr IntPoint worldToCell(FloatPoint worldPos) noexcept {
-        IntPoint cell = mh::toInt(worldPos / TILE);
-        cell.x = mh::clamp(cell.x, 0, LINE - 1);
-        cell.y = mh::clamp(cell.y, 0, LINE - 1);
-        return cell;
+        return mh::toInt(worldPos / TILE);
     }
 
     static constexpr FloatPoint cellCenterToWorld(int x, int y) noexcept {
