@@ -79,20 +79,23 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     const Input& input = window.getInput();
     if (input.jactive(RMB)) {
-        HSpaceData hsd{ .hdPower = 2, .position = FloatPoint(0, 0) };
+        HSpaceData hsd{ .hdPower = 128, .position = FloatPoint(1000, 1000) };
         std::string_view str = fmt("ship_{}", shipSoa.count);
         String name(str.data(), str.size());
         shipSoa.add(name, hsd);
     }
 
     if (input.jactive(LMB) && !shipSoa.hsd.empty()) {
-        const Star* starA = map.findNearestStar(shipSoa.hsd.back().position);
+        auto& hsd = shipSoa.hsd.back();
+        const Star* starA = map.findNearestStar(hsd.position);
         const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
-            const auto result = transit::computePathTransital(hsGrid, *starA, *starB, 1);
+            
+            const auto result = transit::computePathTransital(hsGrid, *starA, *starB, hsd.hdPower);
             if (result.transital) {
                 const uint16_t index = map.getStarAbsoluteIndex(*starB);
-                jumpTo(shipSoa.hsd.back(), *starB, index);
+                jumpTo(hsd, *starB, index);
+                logger.attention("time mt: {}", result.travelTicks);
             }
         }
     }
