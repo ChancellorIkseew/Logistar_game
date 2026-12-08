@@ -12,6 +12,9 @@ void Map::loadStars(std::vector<Star>&& generatedStars) {
         m_chunkOffsets.fill(0);
         return;
     }
+    for (const Star& star : m_stars) {
+        assert(Map::isWorldPosInBounds(star.pos));
+    }
 
     // Сортируем звезды: сначала по номеру чанка, затем внутри чанка по Y и X
     std::ranges::sort(m_stars, [](const Star& first, const Star& second) {

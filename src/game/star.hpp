@@ -16,9 +16,10 @@ enum class SpectralClass : uint8_t {
 };
 
 struct Star {
-    FloatPoint pos;               // Координаты в пространстве
-    float mass;                   // Масса в массах Солнца (M_sun)
-    SpectralClass spectral_class; // Спектральный класс
+    // INVARIANT: pos ∈ [FloatPoint(0,0), Map::MAP_SIZE).
+    FloatPoint pos;
+    float mass; // Масса в массах Солнца (M_sun)
+    SpectralClass spectral_class;
     uint16_t index_in_chunk;
-    uint32_t color;               // Готовый цвет для отрисовки движком
+    uint32_t color;
 };
