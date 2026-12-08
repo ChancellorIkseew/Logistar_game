@@ -13,6 +13,7 @@
 //   - Звёзды статичны; кэш рёбер не ведётся (потенциальное TODO).
 
 #include <cstdint>
+#include "engine/math/float_point.hpp"
 
 struct Star;
 class HSpaceGrid;
@@ -24,13 +25,9 @@ namespace transit {
     struct PathResult {
         bool     transital;   // true, если весь путь проходим
         uint32_t travelTicks; // время в тиках; 0, если не transital
-#ifdef TRANSIT_DEBUG
-        uint8_t  minBonus;    // минимальный bonus по пути (включая side-ячейки supercover)
-        uint8_t  avgBonus;    // средний bonus по traversed-ячейкам (арифметическое)
-        uint32_t cellCount;   // число traversed-ячеек (без side-ячеек supercover)
-#endif
     };
 
     bool isPassable(uint8_t hdPower, uint8_t cellBonus) noexcept;
-    PathResult computePathTransital(const HSpaceGrid& grid, const Star& a, const Star& b, uint8_t hdPower) noexcept;
+    PathResult computePathTransital(const HSpaceGrid& grid,
+        FloatPoint starA, FloatPoint starB, uint8_t hdPower) noexcept;
 }

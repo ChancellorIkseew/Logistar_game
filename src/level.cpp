@@ -79,7 +79,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     const Input& input = window.getInput();
     if (input.jactive(RMB)) {
-        HSpaceData hsd{ .hdPower = 128, .position = FloatPoint(1000, 1000) };
+        HSpaceData hsd{ .hdPower = 128, .position = Map::MAP_CENTER };
         std::string_view str = fmt("ship_{}", shipSoa.count);
         String name(str.data(), str.size());
         shipSoa.add(name, hsd);
@@ -91,7 +91,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
             
-            const auto result = transit::computePathTransital(hsGrid, *starA, *starB, hsd.hdPower);
+            const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             if (result.transital) {
                 const uint16_t index = map.getStarAbsoluteIndex(*starB);
                 jumpTo(hsd, *starB, index);
