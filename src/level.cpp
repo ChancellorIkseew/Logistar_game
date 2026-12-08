@@ -14,7 +14,7 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : camera(FloatPoint(2000.f, 2000.f)) {
+Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
     
     GalaxyConfig config;
     config.galaxy_radius_ly = 985.f;
@@ -44,7 +44,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     if (showHSpaceGrid) {
         renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
         renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
-            FloatPoint(2000, 2000), FloatPoint(0, 0), 0.f, 0xFF'FF'FF'FF);
+            Map::MAP_SIZE, FloatPoint(0, 0), 0.f, 0xFF'FF'FF'FF);
     }
 
     renderer.setShaderProgram(*assets.getShaders().base);

@@ -14,7 +14,7 @@ void Map::loadStars(std::vector<Star>&& generatedStars) {
     }
 
     // Сортируем звезды: сначала по номеру чанка, затем внутри чанка по Y и X
-    std::sort(m_stars.begin(), m_stars.end(), [](const Star& first, const Star& second) {
+    std::ranges::sort(m_stars, [](const Star& first, const Star& second) {
         uint32_t firstChunkIndex = calculateChunkIndexByWorldPos(first.pos);
         uint32_t secondChunkIndex = calculateChunkIndexByWorldPos(second.pos);
 
