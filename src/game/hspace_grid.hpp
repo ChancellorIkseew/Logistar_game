@@ -35,6 +35,7 @@ public:
     }
 
     void generate(std::span<const Star> stars);
+    void fill(std::span<const uint8_t> vals); // тест
     Image toImage() const;
 private:
     std::array<uint8_t, size_t(LINE * LINE)> m_cells{};
