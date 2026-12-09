@@ -46,6 +46,11 @@ void HSpaceGrid::generate(std::span<const Star> stars) {
     }
 }
 
+void HSpaceGrid::fill(std::span<const uint8_t> vals) {
+    if (vals.size() == m_cells.size())
+        std::memcpy(m_cells.data(), vals.data(), vals.size());
+}
+
 Image HSpaceGrid::toImage() const {
     std::vector<uint8_t> imageData(LINE * LINE);
     for (int y = 0; y < LINE; ++y) {
