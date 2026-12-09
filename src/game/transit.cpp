@@ -13,11 +13,11 @@ static constexpr uint32_t INV_BONUS_ONE = 1u << 16;
 // расчёта времени через Σ(1/bonus) — гармоническое среднее.
 // avgBonus (арифметическое среднее) здесь не подходит: одна ячейка с
 // bonus=1 доминирует во времени, и арифметическое среднее этого не видит.
-// invBonus[0] = 0 — непроходимая ячейка не contribутит в сумму (но путь
-// уже помечен как blocked через threshold).
+// invBonus[0] = 0 — непроходимая ячейка не увеличивает sumInvBonus (но
+// путь уже помечен как blocked через transit::isPassable).
 static constexpr std::array<uint32_t, 256> makeInvBonusTable() noexcept {
     std::array<uint32_t, 256> t{};
-    t[0] = INV_BONUS_ONE * 2; // Значение не используется.
+    t[0] = 0; // Значение не используется.
     for (int i = 1; i < 256; ++i) {
         t[i] = INV_BONUS_ONE / uint32_t(i);
     }
