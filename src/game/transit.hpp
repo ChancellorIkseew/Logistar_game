@@ -15,7 +15,6 @@
 #include <cstdint>
 #include "engine/math/float_point.hpp"
 
-struct Star;
 class HSpaceGrid;
 
 namespace transit {

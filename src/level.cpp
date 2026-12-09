@@ -28,7 +28,7 @@ Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
-    camera.teleport(FloatPoint(1000.f, 1000.f));
+    camera.teleport(Map::MAP_CENTER);
 }
 
 void Level::update() {
