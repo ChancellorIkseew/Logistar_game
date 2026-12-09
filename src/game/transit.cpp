@@ -2,7 +2,7 @@
 //
 #include <array>
 #include <limits>
-#include "engine/math/int_point.hpp"
+#include "engine/math/math.hpp"
 #include "hspace_grid.hpp"
 
 // Fixed-point масштаб для 1/bonus. Используется в INV_BONUS_TABLE,
@@ -61,15 +61,8 @@ static constexpr QuantizedPoint quantizePos(FloatPoint p) noexcept {
     constexpr int32_t MAX_CELL = 1985 / TILE_INT; // 992
 
     const IntPoint rawCell = HSpaceGrid::worldToCell(p);
-
-    auto clampCell = [](int32_t c) constexpr noexcept -> int32_t {
-        if (c < MIN_CELL) return MIN_CELL;
-        if (c > MAX_CELL) return MAX_CELL;
-        return c;
-        };
-
-    const int32_t cx = clampCell(rawCell.x);
-    const int32_t cy = clampCell(rawCell.y);
+    const int32_t cx = mh::clamp(rawCell.x, MIN_CELL, MAX_CELL);
+    const int32_t cy = mh::clamp(rawCell.y, MIN_CELL, MAX_CELL);
 
     // Зажимаем квантованную координату строго внутрь границ ячейки [cellMin .. cellMax],
     // устраняя расхождение округления float * 256 и float / TILE на стыках тайлов.
@@ -89,16 +82,16 @@ static constexpr QuantizedPoint quantizePos(FloatPoint p) noexcept {
 struct AxisSetup {
     int32_t cStart; // Инвариант ESBMC: [7 .. 992]
     int32_t cEnd;   // Инвариант ESBMC: [7 .. 992]
-    int32_t step;   // Инвариант ESBMC: {-1, 0, 1}
+    int32_t step;   // Инвариант ESBMC: {-1, 0, 1} (для оси X после канонизации только {0, 1})
     int64_t tileMax;   // Инвариант ESBMC: >= 0 или T_INF
     int64_t tileDelta; // Инвариант ESBMC: > 0 или T_INF
 };
 
 // Доказательство для ESBMC:
 // 1. Так как qStart ∈ [cStart * 512 .. cStart * 512 + 511] и qEnd ∈ [cEnd * 512 .. cEnd * 512 + 511],
-//    при cStart != cEnd отрезки значений qStart и qEnd не пересекаются -> |qEnd - qStart| >= 1.
+//    при cStart != cEnd отрезки значений qStart и qEnd не пересекаются -> absDd >= 1.
 // 2. Следовательно, при step != 0 знаменатель absDd строго > 0 (деление на 0 невозможно by design).
-// 3. dist и dd всегда одного знака, 1 <= |dist| <= TILE_FIXED -> tileMax >= 0.
+// 3. dist >= 1 и absDd >= 1 -> tileMax >= 0 и tileDelta > 0.
 static constexpr AxisSetup setupAxis(int32_t cStart, int32_t cEnd, int32_t qStart, int32_t qEnd) noexcept {
     constexpr int64_t TILE_INT = int64_t(HSpaceGrid::TILE);
     constexpr int64_t TILE_FIXED = TILE_INT * QuantizedPoint::FIXED_SCALE;
@@ -108,23 +101,24 @@ static constexpr AxisSetup setupAxis(int32_t cStart, int32_t cEnd, int32_t qStar
     constexpr int64_t T_ONE = int64_t(1) << 20;
     constexpr int64_t T_INF = std::numeric_limits<int64_t>::max();
 
-    const int32_t step = (cEnd > cStart) ? 1 : (cEnd < cStart ? -1 : 0);
-    if (step == 0) return { cStart, cEnd, 0, T_INF, T_INF };
+    if (cStart == cEnd) return { cStart, cEnd, 0, T_INF, T_INF };
 
     // int64, чтобы избежать переполнения при умножении координат дальше.
-    const int64_t dd = int64_t(qEnd) - int64_t(qStart);
-    const int64_t absDd = (dd > 0) ? dd : -dd;
-    const int64_t tileDelta = (TILE_FIXED * T_ONE) / absDd;
-
-    // Начальный tileMax: t при пересечении следующей границы по соответствующей оси.
-    // Для step > 0 — правый край текущей ячейки; для step < 0 — левый.
-    // dist и dd одного знака -> результат положительный.
     const int64_t cellMinFixed = int64_t(cStart) * TILE_FIXED;
-    const int64_t boundary = (step > 0) ? (cellMinFixed + TILE_FIXED) : cellMinFixed;
-    const int64_t dist = boundary - int64_t(qStart);
-    const int64_t tileMax = (dist * T_ONE) / dd;
 
-    return { cStart, cEnd, step, tileMax, tileDelta };
+    if (cEnd > cStart) {
+        // Шаг вправо/вниз (step = +1): пересекаем правый/нижний край текущей ячейки.
+        const int64_t absDd = int64_t(qEnd) - int64_t(qStart);
+        const int64_t dist = (cellMinFixed + TILE_FIXED) - int64_t(qStart);
+        return { cStart, cEnd, 1, (dist * T_ONE) / absDd, (TILE_FIXED * T_ONE) / absDd };
+    }
+    else {
+        // Шаг вверх (step = -1, возможно только для оси Y при qEnd.x > qStart.x):
+        // пересекаем верхний край текущей ячейки.
+        const int64_t absDd = int64_t(qStart) - int64_t(qEnd);
+        const int64_t dist = int64_t(qStart) - cellMinFixed;
+        return { cStart, cEnd, -1, (dist * T_ONE) / absDd, (TILE_FIXED * T_ONE) / absDd };
+    }
 }
 
 // ЭТАП 3: Обход вокселей Amanatides-Woo (Инвариант границ сетки [0 .. 999])
@@ -224,15 +218,19 @@ static constexpr transit::PathResult finalizeResult(const TraversalAccum& acc, u
 
 // Amanatides-Woo voxel traversal поверх HSpaceGrid.
 //
-// Симметрия: A->B и B->A дают побитово одинаковый результат, потому что
-// целочисленное деление в C++ сохраняет (a/b) == (-a/-b). На tie
-// (tileMaxX == tileMaxY) шагаем по диагонали после посещения боковых ячеек —
-// фиксированное правило, одинаковое для обоих направлений.
+// Симметрия: A->B и B->A дают побитово одинаковый результат благодаря
+// лексикографической канонизации квантованных точек (qA, qB) перед обходом
+// сетки. Это устраняет расхождение фазы пересечения границ тайлов при
+// развороте направления луча.
 transit::PathResult transit::computePathTransital(const HSpaceGrid& grid,
     FloatPoint starA, FloatPoint starB, uint8_t hdPower) noexcept {
     if (hdPower < 1) return transit::PathResult{};
-    const QuantizedPoint qA = quantizePos(starA);
-    const QuantizedPoint qB = quantizePos(starB);
+    QuantizedPoint qA = quantizePos(starA);
+    QuantizedPoint qB = quantizePos(starB);
+    // Канонизация направления по целочисленным координатам:
+    // гарантирует qA.fixedX <= qB.fixedX (и qA.cellX <= qB.cellX).
+    if (qB.fixedX < qA.fixedX || (qB.fixedX == qA.fixedX && qB.fixedY < qA.fixedY))
+        std::swap(qA, qB);
     const AxisSetup axisX = setupAxis(qA.cellX, qB.cellX, qA.fixedX, qB.fixedX);
     const AxisSetup axisY = setupAxis(qA.cellY, qB.cellY, qA.fixedY, qB.fixedY);
     const TraversalAccum acc = traverseGrid(grid, axisX, axisY, hdPower);
