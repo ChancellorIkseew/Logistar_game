@@ -62,16 +62,6 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
-    /*
-    renderer.setShaderProgram(*assets.getShaders().star);
-
-    float normalizedTime = std::fmod(float(window.getTimeMs()) / 1000.f, 60.0f) / 60.0f;
-    uint32_t alphaByte = static_cast<uint32_t>(normalizedTime * 255.0f);
-    uint32_t packedColor = 0xFF'FF'FF'00 | alphaByte;
-
-    renderer.draw(TextureRect(0.f, 0.f, 1.f, 1.f), PixelCoord(0.f, 0.f), PixelCoord(200.f, 200.f), PixelCoord(100.f, 100.f),
-        0.f, packedColor);
-    */
     renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     if (showCoordGrid)
@@ -90,7 +80,6 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         const Star* starA = map.findNearestStar(hsd.position);
         const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
-            
             const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             if (result.transital) {
                 const uint16_t index = map.getStarAbsoluteIndex(*starB);
