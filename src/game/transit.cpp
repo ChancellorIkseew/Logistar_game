@@ -204,6 +204,7 @@ static constexpr transit::PathResult finalizeResult(const TraversalAccum& acc, u
     transit::PathResult result{};
     result.transital = !acc.blocked;
     result.travelTicks = 0;
+    result.sumInvBonus = acc.sumInvBonus;
     // time_milli = TILE * INV_BASE_HYPERSPEED * Σ(1/bonus) / (hdPower)
     //            = TILE * INV_BASE_HYPERSPEED * sumInvBonus / (INV_BONUS_ONE * hdPower)
     // sumInvBonus в fixed-point с масштабом INV_BONUS_ONE, поэтому INV_BONUS_ONE
