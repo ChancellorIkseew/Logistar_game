@@ -1,6 +1,7 @@
 #include "level.hpp"
 //
 #include "coord_grid.hpp"
+#include "draw_hubs.hpp"
 #include "engine/assets/assets.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/settings/settings.hpp"
@@ -28,6 +29,7 @@ Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
+    hsGraph.build(map.allStars(), hsGrid);
     camera.teleport(Map::MAP_CENTER);
 }
 
@@ -58,6 +60,9 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
     }
 
+    constexpr uint8_t HDP = 16;
+    drawHubs(renderer, hsGraph, map.allStars(), HDP, true);
+
     for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
@@ -69,7 +74,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     const Input& input = window.getInput();
     if (input.jactive(RMB)) {
-        HSpaceData hsd{ .hdPower = 128, .position = Map::MAP_CENTER };
+        HSpaceData hsd{ .hdPower = HDP, .position = Map::MAP_CENTER };
         std::string_view str = fmt("ship_{}", shipSoa.count);
         String name(str.data(), str.size());
         shipSoa.add(name, hsd);

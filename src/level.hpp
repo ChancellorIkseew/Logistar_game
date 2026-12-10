@@ -3,6 +3,7 @@
 #include <optional>
 #include "engine/render/texture_2d.hpp"
 #include "game/hspace_grid.hpp"
+#include "game/hspace_graph.hpp"
 #include "game/map.hpp"
 #include "game/ship.hpp"
 #include "player/camera.hpp"
@@ -16,6 +17,7 @@ class Level {
     Camera camera;
     Map map;
     HSpaceGrid hsGrid;
+    HSpaceGraph hsGraph;
     std::optional<Texture2D> hsGridVisual;
     ShipSoA shipSoa;
 public:

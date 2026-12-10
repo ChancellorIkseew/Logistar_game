@@ -22,8 +22,9 @@ namespace transit {
     inline constexpr float BASE_HYPERSPEED = 1.f / float(INV_BASE_HYPERSPEED);
 
     struct PathResult {
-        bool     transital;   // true, если весь путь проходим
-        uint32_t travelTicks; // время в тиках; 0, если не transital
+        bool transital = false; // true, если весь путь проходим
+        uint32_t travelTicks = 0; // время в тиках; 0, если не transital
+        uint64_t sumInvBonus = 0;
     };
 
     bool isPassable(uint8_t hdPower, uint8_t cellBonus) noexcept;
