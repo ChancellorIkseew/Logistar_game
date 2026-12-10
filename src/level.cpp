@@ -61,7 +61,8 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     }
 
     constexpr uint8_t HDP = 16;
-    drawHubs(renderer, hsGraph, map.allStars(), HDP, true);
+    if (showHubs)
+        drawHubs(renderer, hsGraph, map.allStars(), HDP, true);
 
     for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
