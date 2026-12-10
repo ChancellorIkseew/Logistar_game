@@ -22,7 +22,7 @@ void frontend::drawCheckboxPanel(Level& level) {
     pw::Canvas c(canvas);
     pw::iconCheckbox(c, level.showHSpaceGrid, x1_btn);
     pw::checkbox(c, level.showCoordGrid);
-    pw::checkbox(c, someFlag);
+    pw::checkbox(c, level.showHubs);
     pw::checkbox(c, someFlag);
 }
 

@@ -23,6 +23,7 @@ class Level {
 public:
     bool showHSpaceGrid = true;
     bool showCoordGrid = true;
+    bool showHubs = false;
 public:
     Level(Engine& engine);
     ~Level();
