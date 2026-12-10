@@ -4,21 +4,19 @@
 #include <span>
 #include <vector>
 #include "engine/math/math.hpp"
-#include "star.hpp"
+#include "map.hpp"
 
 class HSpaceGrid;
 
 class HSpaceGraph {
 public:
-    using StarId = uint16_t;
-    using HubId = uint16_t;
+    using StarId = uint16_t; // Совпадает с индексом в Map::getStarByIndex()
+    using HubId  = uint16_t;
 
-    static constexpr StarId  INVALID_STAR = 0xFFFF;
-    static constexpr HubId   INVALID_HUB = 0xFFFF;
-    static constexpr size_t  NUM_LAYERS = 7;
-    static constexpr int32_t SECTOR_GRID_DIM = 32; // Сектор 62.5 x 62.5 св. лет
-    static constexpr size_t  TOTAL_SECTORS = SECTOR_GRID_DIM * SECTOR_GRID_DIM;
-    static constexpr float   SECTOR_SIZE = 2000.0f / float(SECTOR_GRID_DIM);
+    static constexpr StarId INVALID_STAR = 0xFFFF;
+    static constexpr HubId  INVALID_HUB  = 0xFFFF;
+    static constexpr size_t NUM_LAYERS   = 7;
+    static constexpr size_t TOTAL_CHUNKS = Map::CHUNKS_COUNT; // 25x25 = 625
 
     static constexpr size_t selectLayer(uint8_t hdPower) noexcept {
         if (hdPower >= 64) return 0; // minBonus = 1
@@ -35,16 +33,14 @@ public:
         return HD_POWERS[layer];
     }
 
-    struct SectorInfo {
-        uint16_t starOffset = 0;
-        uint16_t starCount = 0;
+    struct ChunkHubRange {
         uint16_t hubOffset = 0;
-        uint8_t  hubCount = 0;
+        uint8_t  hubCount  = 0;
     };
 
     struct HubNode {
         StarId     starId;
-        uint16_t   sectorIdx;
+        uint16_t   chunkIdx;
         FloatPoint pos;
     };
 
@@ -63,7 +59,7 @@ public:
 
         std::span<const HubEdge> getEdges(HubId hub) const noexcept {
             const uint32_t begin = edgeOffsets[hub];
-            const uint32_t end = edgeOffsets[hub + 1];
+            const uint32_t end   = edgeOffsets[hub + 1];
             return { edges.data() + begin, end - begin };
         }
 
@@ -73,42 +69,106 @@ public:
     };
 
     struct SearchResult {
-        bool     found = false;
+        bool     found       = false;
         uint32_t travelTicks = 0;
     };
 
-    // Построение всех секторов, хабов и 7 слоёв рёбер
-    void build(std::span<const Star> stars, const HSpaceGrid& grid);
-    void buildSectors(std::span<const Star> stars);
-    void selectHubs(std::span<const Star> stars, const HSpaceGrid& grid);
-    void buildLayer(size_t layerIdx, std::span<const Star> stars, const HSpaceGrid& grid);
+    struct HubLinkMeta {
+        HubId    hub;
+        uint16_t chainOffset;
+        uint16_t chainLen;
+        uint32_t ticks;
+    };
 
-    // Поиск пути между звёздами. Результат записывается в outPath (включая start и goal)
-    SearchResult findPath(std::span<const Star> stars, const HSpaceGrid& grid,
-        StarId start, StarId goal, uint8_t hdPower, std::vector<StarId>& outPath) const;
+    struct HeapNode {
+        uint32_t ticks;
+        uint32_t index;
+        static constexpr bool cmp(const HeapNode& a, const HeapNode& b) noexcept {
+            return a.ticks > b.ticks;
+        }
+    };
 
-    static constexpr IntPoint worldToSector(FloatPoint pos) noexcept {
-        int32_t sx = int32_t(pos.x / SECTOR_SIZE);
-        int32_t sy = int32_t(pos.y / SECTOR_SIZE);
-        if (sx < 0) sx = 0;
-        if (sx >= SECTOR_GRID_DIM) sx = SECTOR_GRID_DIM - 1;
-        if (sy < 0) sy = 0;
-        if (sy >= SECTOR_GRID_DIM) sy = SECTOR_GRID_DIM - 1;
-        return { sx, sy };
-    }
+    struct AStarNode {
+        uint32_t f;
+        uint32_t g;
+        HubId    hub;
+        static constexpr bool cmp(const AStarNode& a, const AStarNode& b) noexcept {
+            return a.f > b.f;
+        }
+    };
 
-    static constexpr uint16_t flatSectorIdx(IntPoint s) noexcept {
-        return uint16_t(s.x + s.y * SECTOR_GRID_DIM);
+    // Буферы для zero-allocation поиска пути между вызовами findPath
+    struct SearchWorkspace {
+        // 1. Буферы для локального Дейкстры (окно 3x3 чанка)
+        std::vector<StarId>   localStars;
+        std::vector<HubId>    localHubs;
+        std::vector<uint32_t> localDistTicks;
+        std::vector<uint64_t> localDistSumInv;
+        std::vector<int32_t>  localParent;
+        std::vector<HeapNode> localPq;
+
+        // 2. Плоское хранение входных и выходных связок (вместо vector<vector<StarId>>)
+        std::vector<HubLinkMeta> startLinks;
+        std::vector<StarId>      startLinkChains;
+        std::vector<HubLinkMeta> goalLinks;
+        std::vector<StarId>      goalLinkChains;
+
+        // 3. Буферы глобального A* по хабам (со счётчиком поколений)
+        std::vector<uint32_t>  gScore;
+        std::vector<HubId>     parentHub;
+        std::vector<uint32_t>  parentEdgeIdx;
+        std::vector<int32_t>   startLinkIdx;
+        std::vector<uint32_t>  goalHubCost;
+        std::vector<int32_t>   goalLinkIdx;
+        std::vector<uint16_t>  visitedGen;
+        std::vector<AStarNode> openSet;
+        uint16_t               generation = 0;
+
+        // 4. Буферы восстановления пути и String Pulling
+        std::vector<HubId>    hubSequence;
+        std::vector<StarId>   rawPath;
+        std::vector<uint64_t> prefixSumInv;
+    };
+
+    void build(const Map& map, const HSpaceGrid& grid);
+
+    // Предварительное выделение памяти в SearchWorkspace (вызывать после build)
+    void prepareWorkspace(SearchWorkspace& ws) const;
+
+    SearchResult findPath(const Map& map, const HSpaceGrid& grid,
+        StarId start, StarId goal, uint8_t hdPower,
+        std::vector<StarId>& outPath, SearchWorkspace& ws) const;
+
+    // Удобная перегрузка без внешнего SearchWorkspace
+    SearchResult findPath(const Map& map, const HSpaceGrid& grid,
+        StarId start, StarId goal, uint8_t hdPower,
+        std::vector<StarId>& outPath) const {
+        SearchWorkspace ws;
+        return findPath(map, grid, start, goal, hdPower, outPath, ws);
     }
 
     std::span<const HubNode> getHubs() const noexcept { return m_hubs; }
     const GraphLayer& getLayer(uint8_t hdPower) const noexcept {
         return m_layers[selectLayer(hdPower)];
     }
+    std::span<const HubId> getChunkHubs(IntPoint chunk) const noexcept {
+        if (chunk.x < 0 || chunk.x >= Map::GRID_SIZE.x ||
+            chunk.y < 0 || chunk.y >= Map::GRID_SIZE.y) {
+            return {};
+        }
+        const uint32_t idx = uint32_t(chunk.x + chunk.y * Map::GRID_SIZE.x);
+        const auto& range = m_chunkHubs[idx];
+        return { m_chunkHubIds.data() + range.hubOffset, range.hubCount };
+    }
+
 private:
-    std::array<SectorInfo, TOTAL_SECTORS> m_sectors{};
-    std::vector<StarId> m_sectorStars;
-    std::vector<HubId>  m_sectorHubs;
+    void cacheStarPositions(const Map& map);
+    void selectHubs(const Map& map, const HSpaceGrid& grid);
+    void buildLayer(size_t layerIdx, const Map& map, const HSpaceGrid& grid);
+
+    std::vector<FloatPoint> m_starPositions;
+    std::array<ChunkHubRange, TOTAL_CHUNKS> m_chunkHubs{};
+    std::vector<HubId>   m_chunkHubIds;
     std::vector<HubNode> m_hubs;
     std::array<GraphLayer, NUM_LAYERS> m_layers{};
 };
