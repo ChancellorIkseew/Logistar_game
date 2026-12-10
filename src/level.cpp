@@ -70,7 +70,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     if (showCoordGrid)
-        drawCoordGrid(renderer, camera);
+        drawCoordGrid(renderer, camera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
 
     const Input& input = window.getInput();
     if (input.jactive(RMB)) {

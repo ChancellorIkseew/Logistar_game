@@ -11,9 +11,9 @@ using Chunk = std::span<const Star>;
 
 class Map {
 public:
-    static constexpr float CHUNK_SIZE_LIGHT_YEARS = 100.0f;
+    static constexpr float CHUNK_SIZE_LIGHT_YEARS = 80.0f;
 
-    // Сетка 20x20 чанков (покрывает область [0, 2000] световых лет)
+    // Сетка 25x25 чанков (покрывает область [0, 2000] световых лет)
     // INVARIANT: все Star::pos должны быть в [0, MAP_SIZE). См. star.hpp.
     static constexpr FloatPoint MAP_SIZE = FloatPoint(2000, 2000);
     static constexpr FloatPoint MAP_CENTER = MAP_SIZE * 0.5f;
