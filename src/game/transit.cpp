@@ -136,6 +136,7 @@ static TraversalAccum traverseGrid(const HSpaceGrid& grid,
     AxisSetup axisX, AxisSetup axisY, uint8_t hdPower) noexcept {
     TraversalAccum acc{};
     acc.blocked = false;
+    acc.minBonus = 255;
     acc.sumInvBonus = 0;  // Σ(1/bonus) в 16.16 fixed-point, только traversed-ячейки
 
     int32_t x = axisX.cStart;
