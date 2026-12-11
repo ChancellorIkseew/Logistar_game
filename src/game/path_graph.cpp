@@ -113,7 +113,7 @@ PathGraph::SearchResult PathGraph::findPath(const HSpaceGrid& grid,
         }
     }
 
-    // Шаг 3: восстановление пути, если A* нашёл маршрут быстрее прямого прыжка.
+    // Шаг 3: восстановление и спрямление пути, если A* нашёл маршрут быстрее прямого прыжка.
     if (ws.gScore[q.goal] < bestResult.travelTicks) {
         ws.rawPath.clear();
         const size_t maxSteps = n;
@@ -122,10 +122,56 @@ PathGraph::SearchResult PathGraph::findPath(const HSpaceGrid& grid,
             if (cur == q.start) break;
         }
         std::ranges::reverse(ws.rawPath);
-        outPath.assign(ws.rawPath.begin(), ws.rawPath.end());
-        bestResult = { true, ws.gScore[q.goal] };
+        const uint32_t smoothedTicks = smoothPath(grid, q.hdPower, outPath, ws);
+        bestResult = { true, smoothedTicks };
     }
     return bestResult;
+}
+
+static constexpr uint8_t SMOOTH_MIN_BONUS = 4;  // Мин. бонус коридора, при котором разрешено спрямление
+static constexpr size_t  SMOOTH_LOOKAHEAD = 20; // Макс. число шагов вперёд при спрямлении
+
+// Облегчённый String Pulling по порогу minBonus (без предварительного подсчёта prefixSumInv).
+uint32_t PathGraph::smoothPath(const HSpaceGrid& grid, uint8_t hdPower,
+    std::vector<StarId>& outPath, const SearchWorkspace& ws) const {
+    outPath.clear();
+    const size_t pathSize = ws.rawPath.size();
+    if (pathSize == 0) return 0;
+
+    outPath.push_back(ws.rawPath[0]);
+    if (pathSize == 1) return 0;
+
+    uint64_t totalSumInv = 0;
+    size_t currIdx = 0;
+
+    while (currIdx + 1 < pathSize) {
+        size_t bestNext = currIdx + 1;
+        uint64_t bestSegSumInv = 0;
+        const size_t maxProbe = std::min(pathSize - 1, currIdx + SMOOTH_LOOKAHEAD);
+
+        for (size_t probe = maxProbe; probe > currIdx + 1; --probe) {
+            const auto shortcut = transit::computePathTransital(
+                grid, m_starPositions[ws.rawPath[currIdx]], m_starPositions[ws.rawPath[probe]], hdPower);
+
+            if (shortcut.transital && shortcut.minBonus >= SMOOTH_MIN_BONUS) {
+                bestNext = probe;
+                bestSegSumInv = shortcut.sumInvBonus;
+                break;
+            }
+        }
+
+        if (bestNext == currIdx + 1) {
+            const auto step = transit::computePathTransital(
+                grid, m_starPositions[ws.rawPath[currIdx]], m_starPositions[ws.rawPath[bestNext]], hdPower);
+            bestSegSumInv = step.sumInvBonus;
+        }
+
+        outPath.push_back(ws.rawPath[bestNext]);
+        totalSumInv += bestSegSumInv;
+        currIdx = bestNext;
+    }
+
+    return ticksFromSumInv(totalSumInv, hdPower);
 }
 
 void PathGraph::prepareWorkspace(SearchWorkspace& ws) const {

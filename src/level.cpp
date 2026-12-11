@@ -46,6 +46,16 @@ void Level::update() {
     moveShipsInHSpace(shipSoa.hsd, hsGrid);
 }
 
+static void drawTrace(Renderer& renderer, const Map& map, std::span<const PathGraph::StarId> trace) {
+    if (trace.empty()) return;
+    for (int i = 1; i < trace.size(); ++i) {
+        const Star& prev = map.getStarByIndex(trace[i - 1]);
+        const Star& cur = map.getStarByIndex(trace[i]);
+        drawLine(renderer, prev.pos, cur.pos, 1.2f, 0x00'00'FF'FF);
+    }
+
+}
+
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     if (!frontend::ownsMouse())
         camera.move(window.getInput());
@@ -69,9 +79,10 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
     }
 
-    constexpr uint8_t HDP = 16;
+    constexpr uint8_t HDP = 4;
     //if (showHubs)
         //drawFactionHlanes(renderer, map, hlanes, navLayer);
+    drawTrace(renderer, map, pathFind);
     const Input& input = window.getInput();
     if (!shipSoa.hsd.empty()) {
         auto& hsd = shipSoa.hsd.back();
@@ -101,7 +112,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
             }
         } 
     }
-
+    
     for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.pos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }

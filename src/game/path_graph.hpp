@@ -55,6 +55,8 @@ private:
     void cachePositions(const Map& map);
     void buildAtRadius(const Map& map, const HSpaceGrid& grid);
     void fillEdgesForStar(const Map& map, const HSpaceGrid& grid, StarId src);
+    uint32_t smoothPath(const HSpaceGrid& grid, uint8_t hdPower,
+        std::vector<StarId>& outPath, const SearchWorkspace& ws) const;
 
     std::vector<FloatPoint> m_starPositions;
     std::vector<uint32_t>   m_edgeOffsets;
