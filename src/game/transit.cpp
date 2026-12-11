@@ -70,9 +70,7 @@ static constexpr QuantizedPoint quantizePos(FloatPoint p) noexcept {
         const int32_t cellMin = cell * TILE_FIXED;
         const int32_t cellMax = cellMin + TILE_FIXED - 1;
         const int32_t q = int32_t(v * float(QuantizedPoint::FIXED_SCALE));
-        if (q < cellMin) return cellMin;
-        if (q > cellMax) return cellMax;
-        return q;
+        return mh::clamp(q, cellMin, cellMax);
         };
 
     return { cx, cy, clampInCell(p.x, cx), clampInCell(p.y, cy) };
@@ -124,6 +122,7 @@ static constexpr AxisSetup setupAxis(int32_t cStart, int32_t cEnd, int32_t qStar
 // ЭТАП 3: Обход вокселей Amanatides-Woo (Инвариант границ сетки [0 .. 999])
 struct TraversalAccum {
     bool blocked;
+    uint8_t minBonus;
     uint64_t sumInvBonus; // Инвариант ESBMC: <= 8192 * 65536 = 536 870 912
 };
 
@@ -152,6 +151,7 @@ static TraversalAccum traverseGrid(const HSpaceGrid& grid,
         const uint8_t cellBonus = grid.at(cx, cy);
         if (!transit::isPassable(hdPower, cellBonus)) acc.blocked = true;
         if (isTraversed) acc.sumInvBonus += INV_BONUS_TABLE[cellBonus];
+        acc.minBonus = mh::min(acc.minBonus, cellBonus);
         };
 
     // Страховка от бесконечного цикла. Максимальный путь — диагональ галактики:
@@ -203,8 +203,9 @@ static constexpr transit::PathResult finalizeResult(const TraversalAccum& acc, u
     constexpr uint64_t TILE_INT = uint64_t(HSpaceGrid::TILE);
     transit::PathResult result{};
     result.transital = !acc.blocked;
-    result.travelTicks = 0;
+    result.minBonus = acc.minBonus;
     result.sumInvBonus = acc.sumInvBonus;
+    result.travelTicks = 0;
     // time_milli = TILE * INV_BASE_HYPERSPEED * Σ(1/bonus) / (hdPower)
     //            = TILE * INV_BASE_HYPERSPEED * sumInvBonus / (INV_BONUS_ONE * hdPower)
     // sumInvBonus в fixed-point с масштабом INV_BONUS_ONE, поэтому INV_BONUS_ONE
