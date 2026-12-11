@@ -1,17 +1,21 @@
 #include "level.hpp"
 //
 #include "coord_grid.hpp"
-#include "draw_hubs.hpp"
+#include "draw_line.hpp"
+#include "engine.hpp"
 #include "engine/assets/assets.hpp"
+#include "engine/debug/logger.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/settings/settings.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
+#include "frontend/frontend.hpp"
+#include "frontend/localization/localization.hpp"
 #include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
 #include "game/transit.hpp"
-#include "frontend/frontend.hpp"
-#include "frontend/localization/localization.hpp"
+
+static debug::Logger logger("level");
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
@@ -29,8 +33,13 @@ Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
 
     hsGrid.generate(map.allStars());
     hsGridVisual.emplace(hsGrid.toImage());
-    hsGraph.build(map.allStars(), hsGrid);
+    
+    uint64_t startTime = engine.getWindow().getTimeMs();
+    pathGraph.build(map, hsGrid);
+    pathGraph.prepareWorkspace(ws);
     camera.teleport(Map::MAP_CENTER);
+    uint64_t time = engine.getWindow().getTimeMs() - startTime;
+    logger.attention("Time used: {}", time);
 }
 
 void Level::update() {
@@ -61,8 +70,19 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     }
 
     constexpr uint8_t HDP = 16;
-    if (showHubs)
-        drawHubs(renderer, hsGraph, map.allStars(), HDP, true);
+    //if (showHubs)
+        //drawFactionHlanes(renderer, map, hlanes, navLayer);
+    const Input& input = window.getInput();
+    if (!shipSoa.hsd.empty()) {
+        auto& hsd = shipSoa.hsd.back();
+        const Star* starA = map.findNearestStar(hsd.position);
+        const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
+        if (starA && starB) {
+            const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
+            const uint32_t color = result.transital ? 0x00'FF'00'FF : 0xFF'00'00'FF;
+            drawLine(renderer, starA->pos, starB->pos, 1.2f, color);
+        } 
+    }
 
     for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
@@ -73,7 +93,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     if (showCoordGrid)
         drawCoordGrid(renderer, camera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
 
-    const Input& input = window.getInput();
+    //const Input& input = window.getInput();
     if (input.jactive(RMB)) {
         HSpaceData hsd{ .hdPower = HDP, .position = Map::MAP_CENTER };
         std::string_view str = fmt("ship_{}", shipSoa.count);
@@ -90,8 +110,18 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
             if (result.transital) {
                 const uint16_t index = map.getStarAbsoluteIndex(*starB);
                 jumpTo(hsd, *starB, index);
-                logger.attention("time mt: {}", result.travelTicks);
+                //logger.attention("time mt: {}", result.travelTicks);
             }
+            uint64_t startTime = window.getTimeNs();
+            PathGraph::Query q;
+            q.start = map.getStarAbsoluteIndex(*starA);
+            q.goal = map.getStarAbsoluteIndex(*starB);
+            q.hdPower = hsd.hdPower;
+            pathGraph.findPath(hsGrid, q, pathFind, ws);
+            uint64_t time = window.getTimeNs() - startTime;
+            logger.attention("Time to find used: {}", time);
+            logger.attention("Find: {}", !pathFind.empty());
+            logger.attention("Path size: {}", pathFind.size());
         }
     }
 
