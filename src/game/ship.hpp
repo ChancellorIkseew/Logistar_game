@@ -63,7 +63,7 @@ struct HSpaceData {
     uint16_t destStar = 0;
     uint8_t hdPower = 1;
     FloatPoint dest;
-    FloatPoint position;
+    FloatPoint pos;
     FloatPoint basicVelocity;
 };
 

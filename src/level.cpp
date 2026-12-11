@@ -75,17 +75,35 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     const Input& input = window.getInput();
     if (!shipSoa.hsd.empty()) {
         auto& hsd = shipSoa.hsd.back();
-        const Star* starA = map.findNearestStar(hsd.position);
+        const Star* starA = map.findNearestStar(hsd.pos);
         const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
             const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             const uint32_t color = result.transital ? 0x00'FF'00'FF : 0xFF'00'00'FF;
-            drawLine(renderer, starA->pos, starB->pos, 1.2f, color);
+            drawLine(renderer, hsd.pos, starB->pos, 1.2f, color);
+            if (input.jactive(LMB)) {
+                const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
+                if (result.transital) {
+                    const uint16_t index = map.getStarAbsoluteIndex(*starB);
+                    jumpTo(hsd, *starB, index);
+                    //logger.attention("time mt: {}", result.travelTicks);
+                }
+                uint64_t startTime = window.getTimeNs();
+                PathGraph::Query q;
+                q.start = map.getStarAbsoluteIndex(*starA);
+                q.goal = map.getStarAbsoluteIndex(*starB);
+                q.hdPower = hsd.hdPower;
+                pathGraph.findPath(hsGrid, q, pathFind, ws);
+                uint64_t time = window.getTimeNs() - startTime;
+                logger.attention("Time to find used: {}", time);
+                logger.attention("Find: {}", !pathFind.empty());
+                logger.attention("Path size: {}", pathFind.size());
+            }
         } 
     }
 
     for (const auto& it : shipSoa.hsd) {
-        renderer.drawRect(it.position, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
+        renderer.drawRect(it.pos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
     renderer.setShaderProgram(*assets.getShaders().ui);
@@ -95,34 +113,10 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 
     //const Input& input = window.getInput();
     if (input.jactive(RMB)) {
-        HSpaceData hsd{ .hdPower = HDP, .position = Map::MAP_CENTER };
+        HSpaceData hsd{ .hdPower = HDP, .pos = Map::MAP_CENTER };
         std::string_view str = fmt("ship_{}", shipSoa.count);
         String name(str.data(), str.size());
         shipSoa.add(name, hsd);
-    }
-
-    if (input.jactive(LMB) && !shipSoa.hsd.empty()) {
-        auto& hsd = shipSoa.hsd.back();
-        const Star* starA = map.findNearestStar(hsd.position);
-        const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
-        if (starA && starB) {
-            const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
-            if (result.transital) {
-                const uint16_t index = map.getStarAbsoluteIndex(*starB);
-                jumpTo(hsd, *starB, index);
-                //logger.attention("time mt: {}", result.travelTicks);
-            }
-            uint64_t startTime = window.getTimeNs();
-            PathGraph::Query q;
-            q.start = map.getStarAbsoluteIndex(*starA);
-            q.goal = map.getStarAbsoluteIndex(*starB);
-            q.hdPower = hsd.hdPower;
-            pathGraph.findPath(hsGrid, q, pathFind, ws);
-            uint64_t time = window.getTimeNs() - startTime;
-            logger.attention("Time to find used: {}", time);
-            logger.attention("Find: {}", !pathFind.empty());
-            logger.attention("Path size: {}", pathFind.size());
-        }
     }
 
     if (input.jactive(Show_debug_info))
