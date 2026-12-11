@@ -75,6 +75,9 @@ void Window::pollEvents() {
     gainedFocus = gainedFocus && focused;
 }
 
+uint64_t Window::getTimeNs() const {
+    return SDL_GetTicksNS();
+}
 uint64_t Window::getTimeMs() const {
     return SDL_GetTicks();
 }
