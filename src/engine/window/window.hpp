@@ -41,6 +41,7 @@ public:
     uint64_t getFPS()      const noexcept { return fps; }
     uint64_t getRealFrameDelayNs() const noexcept { return realDelayNs; }
     uint64_t getRealFrameDelayMs() const noexcept { return realDelayNs / NS_PER_MS; }
+    uint64_t getTimeNs() const;
     uint64_t getTimeMs() const;
     IntPoint getSize() const noexcept { return size; }
     //
