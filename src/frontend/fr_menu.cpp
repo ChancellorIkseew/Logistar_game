@@ -29,8 +29,8 @@ void frontend::drawSettings(Engine& engine) {
 
     pw::Canvas c(canvas);
     if (pw::button(c, tr("Back"), btn)) closeTopmost();
-    if (pw::button(c, tr("Gameplay"), btn)) open(Screen::gameplay);
     if (pw::button(c, tr("Controls"), btn)) open(Screen::controls);
+    if (pw::button(c, tr("Gameplay"), btn)) open(Screen::gameplay);
     if (pw::button(c, tr("Graphics"), btn)) open(Screen::graphics);
     if (pw::button(c, tr("Audio"), btn)) open(Screen::audio);
     if (pw::button(c, tr("GUI"), btn)) open(Screen::gui);

@@ -27,13 +27,9 @@ static void applyDraft(Draft& draft, Engine& engine) {
     Settings::writeSettings();
 }
 
-void frontend::drawGameplay(Engine& engine) {
+void frontend::drawGameplay(Engine& engine, bool refresh) {
     static Draft draft;
-    static bool draftValid = false;
-    if (!draftValid) {
-        draft = loadDraft();
-        draftValid = true;
-    }
+    if (refresh) draft = loadDraft();
 
     constexpr IntPoint BTN_SIZE(120, 30);
     pw::NamedCheckboxProps cbx;
@@ -56,9 +52,6 @@ void frontend::drawGameplay(Engine& engine) {
     apply.pos = c.getCursor();
     apply.pos.x += BTN_SIZE.x + canvas.margin;
 
-    if (pw::button(c, tr("Back"), back)) {
-        draftValid = false;
-        frontend::closeTopmost();
-    }
+    if (pw::button(c, tr("Back"), back)) frontend::closeTopmost();
     if (pw::button(c, tr("Apply"), apply)) applyDraft(draft, engine);
 }

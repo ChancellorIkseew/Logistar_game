@@ -11,11 +11,11 @@ namespace frontend {
     //
     void drawMenu(Engine& engine);
     void drawSettings(Engine& engine);
-    void drawGameplay(Engine& engine);
     void drawControls(Engine& engine);
-    void drawGraphics(Engine& engine);
-    void drawAudio(Engine& engine);
-    void drawGui(Engine& engine);
+    void drawGameplay(Engine& engine, bool refresh);
+    void drawGraphics(Engine& engine, bool refresh);
+    void drawAudio(Engine& engine, bool refresh);
+    void drawGui(Engine& engine, bool refresh);
     void drawLang(Engine& engine);
     //
     void drawDebugPanel(Engine& engine);
@@ -25,8 +25,8 @@ namespace frontend {
         none,
         menu,
         settings,
-        gameplay,
         controls,
+        gameplay,
         graphics,
         audio,
         gui,

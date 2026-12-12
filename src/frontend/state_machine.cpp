@@ -6,6 +6,7 @@
 
 namespace fr = frontend;
 static InplaceVector<fr::Screen, 8> s_stack;
+static size_t s_stackSize = 0;
 
 void fr::open(Screen screen) {
     if (!s_stack.full()) s_stack.push_back(screen);
@@ -29,16 +30,20 @@ void fr::drawTopmost(Engine& engine) {
         else                 closeTopmost();
     }
 
+    const bool refresh = s_stack.size() > s_stackSize;
+    s_stackSize = s_stack.size();
+
     if (s_stack.empty()) return;
     switch (s_stack.back()) {
-    case Screen::menu:     drawMenu(engine);     break;
-    case Screen::settings: drawSettings(engine); break;
-    case Screen::gameplay: drawGameplay(engine); break;
-    case Screen::controls: drawControls(engine); break;
-    case Screen::graphics: drawGraphics(engine); break;
-    case Screen::audio:    drawAudio(engine);    break;
-    case Screen::gui:      drawGui(engine);      break;
-    case Screen::lang:     drawLang(engine);     break;
+        using S = Screen;
+    case S::menu:     drawMenu(engine); break;
+    case S::settings: drawSettings(engine); break;
+    case S::controls: drawControls(engine); break;
+    case S::gameplay: drawGameplay(engine, refresh); break;
+    case S::graphics: drawGraphics(engine, refresh); break;
+    case S::audio:    drawAudio(engine, refresh); break;
+    case S::gui:      drawGui(engine, refresh); break;
+    case S::lang:     drawLang(engine); break;
     default: break;
     }
 }
