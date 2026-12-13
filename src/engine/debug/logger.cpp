@@ -13,7 +13,8 @@ constexpr std::string_view YELLOW  = "\033[33m"; // [cite: 75]
 constexpr std::string_view DEFAULT = "\033[0m";
 static std::ofstream fout;
 static std::mutex mutex;
-static std::string utcOffset = ""; //?
+static std::string utcOffset = "";
+static std::chrono::seconds tzOffset(0);
 static bool consoleAvailable = false;
 
 void Logger::logFormated(LogLevel level, std::string_view fmt, std::format_args args) const {
@@ -34,11 +35,10 @@ void Logger::log(LogLevel level, std::string_view message) const {
     case LogLevel::error:     levelTag = 'E'; color = RED;     break;
     }
 
-    auto now = std::chrono::system_clock::now();
-    auto localNow = std::chrono::zoned_time(std::chrono::current_zone(),
-        std::chrono::floor<std::chrono::milliseconds>(now));
-    std::string finalString = std::format("[{}] {:%Y/%m/%d %T%z} [{:>20}] {}",
-        levelTag, localNow, name, message);
+    const auto now = std::chrono::floor<std::chrono::milliseconds>(
+        std::chrono::system_clock::now() + tzOffset);
+    std::string finalString = std::format("[{}] {:%Y/%m/%d %T}{} [{:>20}] {}",
+        levelTag, now, utcOffset, name, message);
     {
         std::lock_guard lock(mutex);
         if (fout.good())
@@ -50,17 +50,19 @@ void Logger::log(LogLevel level, std::string_view message) const {
 
 void Logger::init(const std::string& filename) {
     fout.open(filename);
-    auto now = std::chrono::system_clock::now();
+    const auto now = std::chrono::system_clock::now();
     try {
-        const std::chrono::time_zone* localTimeZone = std::chrono::current_zone();
-        const std::chrono::seconds offset = localTimeZone->get_info(now).offset;
-        const std::chrono::hours hours = std::chrono::duration_cast<std::chrono::hours>(offset);
-        utcOffset = std::format("{:+03d}00", hours.count());
+        tzOffset = std::chrono::current_zone()->get_info(now).offset;
+        const auto totalMinutes = std::chrono::duration_cast<std::chrono::minutes>(tzOffset).count();
+        const int hours = static_cast<int>(totalMinutes / 60);
+        const int mins = static_cast<int>(std::abs(totalMinutes % 60));
+        utcOffset = std::format("{:+03d}{:02d}", hours, mins);
     }
     catch (...) {
+        tzOffset = std::chrono::seconds(0);
         utcOffset = "+0000";
         Logger logger("logger_init");
-        logger.error("failed to get timezone");
+        logger.error("failed to get timezone, falling back to UTC");
     }
 }
 
