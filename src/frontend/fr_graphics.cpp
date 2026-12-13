@@ -10,15 +10,15 @@
 struct Draft {
     bool fullscreen;
     bool cameraInertia;
-    float fps;
     bool vSync;
+    uint64_t fps;
 };
 
 static Draft loadDraft() {
     Draft draft = {};
     draft.fullscreen = Settings::display.fullscreen;
     draft.cameraInertia = Settings::gameplay.cameraInertia;
-    draft.fps = float(Settings::display.fps);
+    draft.fps = Settings::display.fps;
     draft.vSync = Settings::display.vSync;
     return draft;
 }
@@ -26,7 +26,7 @@ static Draft loadDraft() {
 static void applyDraft(Draft& draft, Engine& engine) {
     Settings::display.fullscreen = draft.fullscreen;
     Settings::gameplay.cameraInertia = draft.cameraInertia;
-    Settings::display.fps = uint64_t(draft.fps);
+    Settings::display.fps = draft.fps;
     Settings::display.vSync = draft.vSync;
     Settings::applySettings(engine);
     Settings::writeSettings();

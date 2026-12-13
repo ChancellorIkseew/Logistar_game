@@ -135,5 +135,14 @@ namespace pw {
 
     // returns true if value is changed
     bool slider(Canvas& c, float& value, SliderProps props = {});
+    template<class T>
+    bool slider(Canvas& c, T& value, SliderProps props = {}) {
+        const T in = value;
+        float fValue = float(value);
+        slider(c, fValue, props);
+        value = T(fValue);
+        return value != in;
+    }
+
     //void sliderWithform(Canvas& c, int& value, int min, int max, SliderWithFormProps props = {});
 }

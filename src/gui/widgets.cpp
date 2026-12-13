@@ -111,6 +111,13 @@ bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* textur
     return flag;
 }
 
+struct SliderDrag {
+    bool     active = false;
+    IntPoint pos;
+    IntPoint size;
+};
+static SliderDrag s_drag;
+
 bool pw::slider(Canvas& c, float& value, SliderProps props) {
     const IntPoint size = props.size;
     const IntPoint pos = c.moveCursor(props.pos, size);
@@ -123,16 +130,9 @@ bool pw::slider(Canvas& c, float& value, SliderProps props) {
     const float t = (value - props.min) / range; // default 0..1
     const IntPoint handlePos(pos.x + int(t * travel), pos.y);
 
-    // Состояние drag — один слот на все слайдеры, ключём служит адрес value,
-    // чтобы несколько слайдеров на одном экране не конфликтовали.
-    static const float* s_dragging = nullptr;
-    // Сброс зависшего состояния: если LMB не удерживается, никто не тащит.
-    // (хватит одного вызова slider() в кадре, чтобы очистить.)
-    if (s_dragging != nullptr && !pw::global::input->active(LMB))
-        s_dragging = nullptr;
-
-    const bool hoveredAny = pwb::hovered(pos, size);
-    const bool hoveredHandle = pwb::hovered(handlePos, handleSize);
+    // Сброс при отпускании LMB
+    if (s_drag.active && !pw::global::input->active(LMB))
+        s_drag = {};
 
     const auto mouseToValue = [&]() -> float {
         const int relX = pw::global::mousePosition.x - pos.x - handleSize.x / 2;  // центрируем handle на курсоре
@@ -143,21 +143,23 @@ bool pw::slider(Canvas& c, float& value, SliderProps props) {
         };
 
     bool changed = false;
+    const bool hoveredAny = pwb::hovered(pos, size);
 
     // Начало drag — клик в любом месте слайдера (track или handle).
     // Продолжение drag — пока этот слайдер активен и LMB удерживается.
-    if (s_dragging == nullptr && pwb::clicked(pos, size)) {
-        s_dragging = &value;
+    if (!s_drag.active && pwb::clicked(pos, size)) {
+        s_drag = { true, pos, size };
         const float v = mouseToValue();
         if (v != value) { value = v; changed = true; }
     }
-    else if (s_dragging == &value) {
+    // Продолжение drag: этот слайдер — тот, что начал drag (rect совпадает)
+    else if (s_drag.active && s_drag.pos == pos && s_drag.size == size) {
         const float v = mouseToValue();
         if (v != value) { value = v; changed = true; }
     }
 
     // Опционально: колесо мыши, когда курсор над слайдером и мы не тащим.
-    if (props.wheelStep > 0.f && hoveredAny && s_dragging == nullptr) {
+    if (props.wheelStep > 0.f && hoveredAny && !s_drag.active) {
         const MouseWheelScroll wheel = pw::global::input->getMouseWheelScroll();
         if (wheel != MouseWheelScroll::none) {
             const float dir = (wheel == MouseWheelScroll::up) ? 1.f : -1.f;

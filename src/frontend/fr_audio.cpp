@@ -6,40 +6,15 @@
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
 
-struct Draft {
-    float master;
-    float world;
-    float ui;
-    float music;
-    bool toggleSound;
-    bool muteInBackground;
-};
-
-static Draft loadDraft() {
-    Draft draft = {};
-    draft.master = float(Settings::audio.master);
-    draft.world= float(Settings::audio.world);
-    draft.ui = float(Settings::audio.ui);
-    draft.music = float(Settings::audio.music);
-    draft.toggleSound = Settings::audio.toggleSound;
-    draft.muteInBackground = Settings::audio.muteInBackground;
-    return draft;
-}
-
-static void applyDraft(Draft& draft, Engine& engine) {
-    Settings::audio.master = uint8_t(draft.master);
-    Settings::audio.world = uint8_t(draft.world);
-    Settings::audio.ui = uint8_t(draft.ui);
-    Settings::audio.music = uint8_t(draft.music);
-    Settings::audio.toggleSound = draft.toggleSound;
-    Settings::audio.muteInBackground = draft.muteInBackground;
+static void applyDraft(Settings::Audio_& draft, Engine& engine) {
+    Settings::audio = draft;
     Settings::applySettings(engine);
     Settings::writeSettings();
 }
 
 void frontend::drawAudio(Engine& engine, bool refresh) {
-    static Draft draft;
-    if (refresh) draft = loadDraft();
+    static Settings::Audio_ draft;
+    if (refresh) draft = Settings::audio;
 
     constexpr IntPoint BTN_SIZE(120, 30);
     constexpr pw::CheckboxProps CBX;
