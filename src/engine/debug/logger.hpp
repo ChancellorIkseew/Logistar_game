@@ -14,6 +14,7 @@ namespace debug {
     public:
         explicit Logger(std::string name) : name(std::move(name)) {}
         static void init(const std::string& filename);
+        static void setConsoleVisible(const bool flag);
         //
         class LogMessage {
             const Logger* logger;
@@ -35,11 +36,5 @@ namespace debug {
         const LogMessage info      = LogMessage(this, LogLevel::info);
         const LogMessage warning   = LogMessage(this, LogLevel::warning);
         const LogMessage error     = LogMessage(this, LogLevel::error);
-
-        struct LockGuard {
-            LockGuard();
-            ~LockGuard();
-            t1_disable_copy_and_move(LockGuard)
-        };
     };
 }

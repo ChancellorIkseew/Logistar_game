@@ -1,4 +1,5 @@
-#include "platform.hpp"
+#include "console.hpp"
+#include "engine/debug/memory_usage.hpp"
 //
 #ifdef _WIN32
 #include <windows.h>
@@ -6,20 +7,17 @@
 #include <cstdio>
 #pragma comment(lib, "user32.lib")
 
-namespace plt = util::platform;
-
-plt::MemoryUsage plt::getMemoryUsage() {
+debug::MemoryUsage debug::getMemoryUsage() {
+    MemoryUsage memory = {};
     PROCESS_MEMORY_COUNTERS_EX pmc{};
     if (GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS*)&pmc, sizeof(pmc))) {
-        const size_t usedMB =   pmc.WorkingSetSize / 1024 / 1024;
-        const size_t reservedMB = pmc.PrivateUsage / 1024 / 1024;
-        return plt::MemoryUsage(reservedMB, usedMB);
+        memory.usedMB =   pmc.WorkingSetSize / 1024 / 1024;
+        memory.reservedMB = pmc.PrivateUsage / 1024 / 1024;
     }
-    return plt::MemoryUsage(0, 0);
+    return memory;
 }
 
-void plt::Console::setVisible(const bool flag) {
-    visible = flag;
+void debug::setConsoleVisible(const bool flag) {
     HWND hwnd = GetConsoleWindow();
 
     if (hwnd == nullptr && flag && AllocConsole()) {
@@ -38,6 +36,15 @@ void plt::Console::setVisible(const bool flag) {
 
     if (hwnd != nullptr)
         ShowWindow(hwnd, flag ? SW_SHOW : SW_HIDE);
+}
+
+bool debug::isConsoleAvailable() {
+    if (GetConsoleWindow() == nullptr)
+        return false;
+    DWORD consoleMode = 0;
+    if (!GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &consoleMode))
+        return false;
+    return _fileno(stdout) >= 0;
 }
 
 #endif

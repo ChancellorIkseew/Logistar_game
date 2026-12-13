@@ -4,6 +4,7 @@
 #include <fstream>
 #include <mutex>
 #include <print>
+#include "platform/console.hpp"
 
 using namespace debug;
 constexpr std::string_view CYAN    = "\033[36m"; // [cite: 75]
@@ -12,14 +13,8 @@ constexpr std::string_view YELLOW  = "\033[33m"; // [cite: 75]
 constexpr std::string_view DEFAULT = "\033[0m";
 static std::ofstream fout;
 static std::mutex mutex;
-static std::string utcOffset = "";
-
-Logger::LockGuard::LockGuard() {
-    mutex.lock();
-}
-Logger::LockGuard::~LockGuard() {
-    mutex.unlock();
-}
+static std::string utcOffset = ""; //?
+static bool consoleAvailable = false;
 
 void Logger::logFormated(LogLevel level, std::string_view fmt, std::format_args args) const {
     log(level, std::vformat(fmt, args));
@@ -48,7 +43,8 @@ void Logger::log(LogLevel level, std::string_view message) const {
         std::lock_guard lock(mutex);
         if (fout.good())
             fout << finalString << std::endl; // std::endl calls fout.flush() 
-        std::println("{}{}{}", color, finalString, DEFAULT);
+        if (consoleAvailable)
+            std::println("{}{}{}", color, finalString, DEFAULT);
     }
 }
 
@@ -66,4 +62,10 @@ void Logger::init(const std::string& filename) {
         Logger logger("logger_init");
         logger.error("failed to get timezone");
     }
+}
+
+void Logger::setConsoleVisible(const bool flag) {
+    std::lock_guard lock(mutex);
+    debug::setConsoleVisible(flag);
+    consoleAvailable = debug::isConsoleAvailable();
 }

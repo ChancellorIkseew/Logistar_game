@@ -4,7 +4,6 @@
 #include "engine/debug/logger.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/render/load_png.hpp"
-#include "engine/util/platform/platform.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/render_context.hpp"
 
@@ -96,6 +95,5 @@ void Settings::applySettings(Engine& engine) {
     Cursor& cursor = engine.getWindow().getCursor();
     if (gui.customCursor) cursor.setImage(png::load("res/cursors/arrow.png"));
     else                  cursor.setOSDefault();
-    debug::Logger::LockGuard guard;
-    util::platform::Console::setVisible(Settings::gui.showConsole);
+    debug::Logger::setConsoleVisible(Settings::gui.showConsole);
 }
