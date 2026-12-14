@@ -1,7 +1,7 @@
 #include "packer.hpp"
 //
 #define STB_RECT_PACK_IMPLEMENTATION
-#include <STB/stb_rect.h>
+#include <stb/stb_rect.h>
 #include <bit>
 #include <vector>
 #include "engine/debug/logger.hpp"
