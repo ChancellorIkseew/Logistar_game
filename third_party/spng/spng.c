@@ -18,7 +18,7 @@
     #ifdef SPNG_USE_MINIZ
         #include <miniz.h>
     #else
-        #include <ZLIB/zlib.h>
+        #include <zlib/zlib.h> // Vendored zlib path
     #endif
 #endif
 

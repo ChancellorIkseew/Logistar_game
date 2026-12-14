@@ -19,14 +19,12 @@ if(WIN32)
     set(LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libs/MSVC_lib")
     target_link_directories(${PROJECT_NAME} PRIVATE ${LIBS_DIR})
     target_link_libraries(${PROJECT_NAME} PRIVATE
-        "${LIBS_DIR}/zlib.lib"
         "${LIBS_DIR}/SDL3.lib"
         "${LIBS_DIR}/SDL3_mixer.lib")
 elseif(UNIX AND NOT APPLE)
     set(LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libs/GCC_so")
     target_link_directories(${PROJECT_NAME} PRIVATE ${LIBS_DIR})
     target_link_libraries(${PROJECT_NAME} PRIVATE
-        "${LIBS_DIR}/libz.so.1"
         "${LIBS_DIR}/libSDL3.so.0"
         "${LIBS_DIR}/libSDL3_mixer.so.0")
 endif()

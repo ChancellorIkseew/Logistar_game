@@ -1,6 +1,6 @@
 #include "archive.hpp"
 //
-#include <ZLIB/zlib.h>
+#include <zlib/zlib.h>
 #include <cstdint>
 
 std::string archive::pack(std::string_view source) {
