@@ -1,8 +1,8 @@
 #pragma once
 #include <stdexcept>
+#include <glad/glad.h>
 #include "config.hpp"
 #include "engine/math/int_point.hpp"
-#include "glad/glad.h"
 
 class LightmapFramebuffer {
     unsigned int fbo = 0;

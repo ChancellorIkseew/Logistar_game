@@ -1,8 +1,8 @@
 #include "texture_2d.hpp"
 //
 #include <bit>
+#include <glad/glad.h>
 #include "engine/math/math.hpp"
-#include "glad/glad.h"
 #include "image.hpp"
 
 static constexpr GLenum toGLMinFilter(ScaleMode mode) noexcept {

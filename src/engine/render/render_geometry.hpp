@@ -2,9 +2,9 @@
 #include <bit>
 #include <cmath>
 #include <vector>
+#include <glad/glad.h>
 #include "config.hpp"
 #include "engine/math/float_point.hpp"
-#include "glad/glad.h"
 #include "texture_rect.hpp"
 
 struct Vertex {

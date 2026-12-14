@@ -1,9 +1,9 @@
 #include "assets.hpp"
 //
+#include <glad/glad.h>
 #include "engine/io/io.hpp"
 #include "engine/render/load_png.hpp"
 #include "engine/io/folders.hpp"
-#include "engine/render/glad/glad.h"
 #include "engine/render/text.hpp"
 #include "engine/render/renderer.hpp"
 

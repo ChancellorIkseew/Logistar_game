@@ -1,8 +1,8 @@
 #include "shader_program.hpp"
 //
+#include <glad/glad.h>
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
-#include "glad/glad.h"
 
 static debug::Logger logger("shaders");
 

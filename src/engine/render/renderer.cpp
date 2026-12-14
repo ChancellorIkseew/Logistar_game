@@ -1,8 +1,8 @@
 #include "renderer.hpp"
 //
 #include <stdexcept>
+#include <glad/glad.h>
 #include "engine/debug/logger.hpp"
-#include "glad/glad.h"
 #include "framebuffer.hpp"
 #include "image.hpp"
 #include "render_geometry.hpp"
