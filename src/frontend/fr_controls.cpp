@@ -40,6 +40,7 @@ void frontend::drawControls(Engine& engine) {
     for (const auto& [bindname, binding] : Controls::getBindings()) {
         if (!binding.changable) continue;
         
+        pw::Row row(c);
         pw::ButtonProps btn;
         btn.size = BTN_SIZE;
         if (bindname == s_target) {
