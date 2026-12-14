@@ -136,4 +136,5 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     frontend::drawStarInfo(*this);
     frontend::drawCheckboxPanel(*this);
     frontend::drawShipsPanel(*this);
+    frontend::drawShipBuilder(*this);
 }

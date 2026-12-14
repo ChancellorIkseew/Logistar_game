@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include "config.hpp"
 #include "engine/math/int_point.hpp"
 #include "engine/render/texture_rect.hpp"
 
@@ -107,36 +108,66 @@ namespace pw {
         uint32_t colorHandle = cl::CHECKED | 0x00'00'00'FF;
     };
 
-    class Canvas {
+    struct ICanvas {
+        virtual IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept = 0;
+        virtual int getMargin() const noexcept = 0;
+        // no virtual destructor
+    };
+
+    class Canvas : public ICanvas {
         IntPoint m_size, m_cursor;
         int m_margin;
         Layout m_layout;
     public:
         Canvas(CanvasProps props);
         //
-        IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept;
+        IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept final;
         void setCursor(IntPoint cursor) noexcept { m_cursor = cursor; };
         //
         IntPoint getCursor() const noexcept { return m_cursor; }
         IntPoint getSize()   const noexcept { return m_size; }
-        int      getMargin() const noexcept { return m_margin; }
+        int      getMargin() const noexcept final { return m_margin; }
     };
 
-    void label(Canvas& c, std::string_view str, LabelProps props = {});
-    bool button(Canvas& c, std::string_view str, ButtonProps props = {});
-    void icon(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, IconProps props = {});
-    bool iconButton(Canvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {});
+    class Row : public ICanvas {
+        Canvas& m_canvas;
+        IntPoint m_rowPos;
+        int m_x, m_maxH = 0;
+        bool m_valid = true;
+    public:
+        explicit Row(Canvas& parent) : m_canvas(parent) {
+            m_rowPos = parent.getCursor();
+            m_x = m_rowPos.x;
+        }
+        ~Row() {
+            if (m_valid) end();
+        }
+        IntPoint moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept final;
+        int      getMargin() const noexcept final { return m_canvas.getMargin(); }
+        void end() {
+            m_valid = false;
+            m_canvas.setCursor(m_rowPos + IntPoint(0, m_maxH + m_canvas.getMargin()));
+        }
+        Canvas& canvas() noexcept { return m_canvas; }
+    private:
+        t1_disable_copy_and_move(Row)
+    };
+
+    void label(ICanvas& c, std::string_view str, LabelProps props = {});
+    bool button(ICanvas& c, std::string_view str, ButtonProps props = {});
+    void icon(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconProps props = {});
+    bool iconButton(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {});
 
     // both return and change in_flag
-    bool checkbox(Canvas& c, bool& flag, CheckboxProps props = {});
-    bool namedCheckbox(Canvas& c, bool& flag, std::string_view str, NamedCheckboxProps props = {});
-    bool iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
+    bool checkbox(ICanvas& c, bool& flag, CheckboxProps props = {});
+    bool namedCheckbox(ICanvas& c, bool& flag, std::string_view str, NamedCheckboxProps props = {});
+    bool iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
     //void form(Canvas& c, std::string& str, FormProps props = {});
 
     // returns true if value is changed
-    bool slider(Canvas& c, float& value, SliderProps props = {});
+    bool slider(ICanvas& c, float& value, SliderProps props = {});
     template<class T>
-    bool slider(Canvas& c, T& value, SliderProps props = {}) {
+    bool slider(ICanvas& c, T& value, SliderProps props = {}) {
         const T in = value;
         float fValue = float(value);
         slider(c, fValue, props);

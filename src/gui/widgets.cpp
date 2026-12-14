@@ -28,13 +28,20 @@ IntPoint pw::Canvas::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept 
     return posProp;
 }
 
-void pw::icon(Canvas& c, TextureRect rect, Texture2D* texture, IconProps props) {
+IntPoint pw::Row::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept {
+    IntPoint pos(m_x, m_rowPos.y);
+    m_x += widgetSize.x + m_canvas.getMargin();
+    if (widgetSize.y > m_maxH) m_maxH = widgetSize.y;
+    return pos;
+}
+
+void pw::icon(ICanvas& c, TextureRect rect, Texture2D* texture, IconProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
     pwb::drawTexture(rect, texture, pos, size, WHITE);
 }
 
-bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonProps props) {
+bool pw::iconButton(ICanvas& c, TextureRect rect, Texture2D* texture, IconButtonProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
     const uint32_t color = pwb::hovered(pos, size) ? props.colorHover : props.colorIdle;
@@ -43,14 +50,14 @@ bool pw::iconButton(Canvas& c, TextureRect rect, Texture2D* texture, IconButtonP
     return pwb::clicked(pos, size);
 }
 
-void pw::label(Canvas& c, std::string_view str, LabelProps props) {
+void pw::label(ICanvas& c, std::string_view str, LabelProps props) {
     const int distance = utf8::distance(str.cbegin(), str.cend());
     const IntPoint size = countSize(props.size, IntPoint(distance * props.glyphSize.x, props.glyphSize.y));
     const IntPoint pos = c.moveCursor(props.pos, size);
     pwb::drawString(str, pos, props.glyphSize, props.color);
 }
 
-bool pw::button(Canvas& c, std::string_view str, ButtonProps props) {
+bool pw::button(ICanvas& c, std::string_view str, ButtonProps props) {
     const int distance = utf8::distance(str.cbegin(), str.cend());
     const IntPoint textSize(distance * props.glyphSize.x, props.glyphSize.y);
     const IntPoint MIN_MARGIN(4, 4);
@@ -64,7 +71,7 @@ bool pw::button(Canvas& c, std::string_view str, ButtonProps props) {
     return pwb::clicked(pos, size);
 }
 
-bool pw::checkbox(Canvas& c, bool& flag, CheckboxProps props) {
+bool pw::checkbox(ICanvas& c, bool& flag, CheckboxProps props) {
     const IntPoint pos = c.moveCursor(props.pos, props.size);
 
     uint32_t color = props.colorIdle;
@@ -78,7 +85,7 @@ bool pw::checkbox(Canvas& c, bool& flag, CheckboxProps props) {
     return flag;
 }
 
-bool pw::namedCheckbox(Canvas& c, bool& flag, std::string_view str, NamedCheckboxProps props) {
+bool pw::namedCheckbox(ICanvas& c, bool& flag, std::string_view str, NamedCheckboxProps props) {
     const IntPoint pos = c.moveCursor(props.pos, props.size);
     const IntPoint textPos(pos.x + props.size.x + c.getMargin(), pos.y);
 
@@ -94,7 +101,7 @@ bool pw::namedCheckbox(Canvas& c, bool& flag, std::string_view str, NamedCheckbo
     return flag;
 }
 
-bool pw::iconCheckbox(Canvas& c, bool& flag, TextureRect rect, Texture2D* texture, IconCheckboxProps props) {
+bool pw::iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, Texture2D* texture, IconCheckboxProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
 
@@ -118,7 +125,7 @@ struct SliderDrag {
 };
 static SliderDrag s_drag;
 
-bool pw::slider(Canvas& c, float& value, SliderProps props) {
+bool pw::slider(ICanvas& c, float& value, SliderProps props) {
     const IntPoint size = props.size;
     const IntPoint pos = c.moveCursor(props.pos, size);
 

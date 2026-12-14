@@ -26,7 +26,8 @@ void Engine::run() {
             frontend::update(*this);
             level->draw(window, renderer, assets);
             frontend::drawTopmost(*this);
-            frontend::drawDebugPanel(*this);
+            if (Settings::gui.showFPS)
+                frontend::drawDebugPanel(*this);
         }
         renderer.present();
         window.swapFrames(*context);

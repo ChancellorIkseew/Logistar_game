@@ -42,14 +42,13 @@ void frontend::drawControls(Engine& engine) {
         
         pw::ButtonProps btn;
         btn.size = BTN_SIZE;
-        btn.pos = c.getCursor() + IntPoint(lbl.size.x + canvas.margin, 0);
         if (bindname == s_target) {
             btn.colorIdle = pw::cl::CHECKED;
             btn.colorHover = pw::cl::CHECKED;
         }
 
-        pw::label(c, bindname, lbl);
-        if (pw::button(c, fmt("[{}]", Controls::getKeyName(binding)), btn)) {
+        pw::label(row, bindname, lbl);
+        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding)), btn)) {
             s_target = bindname;
             s_inputReloadMs = INPUT_RELOAD_MS;
         }
