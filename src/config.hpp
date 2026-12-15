@@ -1,5 +1,9 @@
 #pragma once
 //
+#if (defined(RB_OPENGL460) + defined(RB_DIRECTX12)) != 1
+#error "Exactly one RENDER_BACKEND must be defined"
+#endif
+
 #if defined(_MSC_VER)
 #define t1_finline      __forceinline
 #define t1_finline_cxpr __forceinline constexpr

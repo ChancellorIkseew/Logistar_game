@@ -37,6 +37,8 @@ if(WIN32)
         target_link_options(${PROJECT_NAME} PRIVATE "-mwindows>")
     endif()
 endif()
+#------render_backend------------------
+target_compile_definitions(${PROJECT_NAME} PRIVATE RB_OPENGL460)
 #------tests---------------------------
 if(BUILD_TESTS)
     enable_testing()
