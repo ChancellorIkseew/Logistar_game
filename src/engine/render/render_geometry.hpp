@@ -2,7 +2,6 @@
 #include <bit>
 #include <cmath>
 #include <vector>
-#include <glad/glad.h>
 #include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "texture_rect.hpp"
