@@ -28,8 +28,8 @@ public:
     Renderer(const IntPoint size);
     ~Renderer();
     //
-    void setScisor(const IntPoint pos, const IntPoint size);
-    void resetScisor();
+    void setScissor(const IntPoint pos, const IntPoint size);
+    void resetScissor();
     void setView(const float scale, const FloatPoint translation);
     void setShaderProgram(const ShaderProgram& shaderProgram);
     void resize(const IntPoint size);

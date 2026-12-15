@@ -29,7 +29,7 @@ Renderer::~Renderer() {
         glDeleteBuffers(1, &uboView);
 }
 
-void Renderer::setScisor(const IntPoint pos, const IntPoint size) {
+void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
     batchGeometry->flush();
     if (!scissorEnabled) {
         glEnable(GL_SCISSOR_TEST);
@@ -39,7 +39,7 @@ void Renderer::setScisor(const IntPoint pos, const IntPoint size) {
     glScissor(pos.x, glPosY, size.x, size.y);
 }
 
-void Renderer::resetScisor() {
+void Renderer::resetScissor() {
     batchGeometry->flush();
     glDisable(GL_SCISSOR_TEST);
     scissorEnabled = false;

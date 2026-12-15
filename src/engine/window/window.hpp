@@ -32,7 +32,7 @@ public:
     void setIcon(const Image& image);
     //
     bool isOpen()          const noexcept { return open; }
-    bool isMouserelative() const noexcept { return relativeMouse; }
+    bool isMouseRelative() const noexcept { return relativeMouse; }
     bool isFullscreen()    const noexcept { return fullscreen; }
     bool justResized()     const noexcept { return resized; }
     bool hasLostFocus()    const noexcept { return lostFocus; }
