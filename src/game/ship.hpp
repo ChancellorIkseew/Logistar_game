@@ -67,6 +67,15 @@ struct HSpaceData {
     FloatPoint basicVelocity;
 };
 
+struct RSpaceData {
+    bool inRSpace = false;         // корабль сейчас в обычном пространстве?
+    uint16_t currentStar = 0;      // индекс звезды, в чьей системе находится корабль
+    uint16_t targetStar = 0;       // следующий ход маршрута (== currentStar ⇒ финал)
+    FloatPoint localPos;           // позиция в локальной СК (звезда в (0,0))
+    FloatPoint localVel;           // скорость в локальной СК
+    float maneuverability = 0.01f; // пер-корабль: max ускорение, ед/тик²
+};
+
 #include <vector>
 
 struct ShipSoA {
@@ -77,6 +86,7 @@ struct ShipSoA {
     //std::vector<String> project; //shipProject
     //std::vector<Ship> ship; //combat and cargo (cargo is olso ammo, that is why it is united with combat)
     std::vector<HSpaceData> hsd;
+    std::vector<RSpaceData> rsd;
 
     //void add(const String& name, const String& project, const Ship& ship, const HSpaceData& hsd);
 
@@ -85,6 +95,7 @@ struct ShipSoA {
         SoA::id.push_back(nextID);
         SoA::name.push_back(name);
         SoA::hsd.push_back(hsd);
+        SoA::rsd.push_back(RSpaceData{});
         ++count;
         ++nextID;
     }
@@ -95,9 +106,11 @@ struct ShipSoA {
             id[i] = std::move(id[last]);
             name[i] = std::move(name[last]);
             hsd[i] = std::move(hsd[last]);
+            rsd[i] = std::move(rsd[last]);
         }
         id.pop_back();
         name.pop_back();
         hsd.pop_back();
+        rsd.pop_back();
     }
 };
