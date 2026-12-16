@@ -6,6 +6,7 @@
 #include "engine/math/int_point.hpp"
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
+#include "types.hpp"
 
 class LightmapFramebuffer;
 class RenderGeometry;
@@ -16,7 +17,7 @@ struct Image;
 class Renderer {
     unsigned int uboView = 0;
     unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
-    unsigned int currentTextureID = 0xFF'FF'FF'FF;
+    TextureHandle currentTextureID = TextureHandle(0xFF'FF'FF'FF);
     std::unique_ptr<RenderGeometry> batchGeometry;
     std::unique_ptr<LightmapFramebuffer> lightmapFBO;
     std::optional<Texture2D> atlasTexture;

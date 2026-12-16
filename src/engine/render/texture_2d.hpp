@@ -1,5 +1,6 @@
 #pragma once
 #include "config.hpp"
+#include "types.hpp"
 
 struct Image;
 
@@ -21,7 +22,7 @@ enum class WrapMode {
 };
 
 class Texture2D {
-    unsigned int textureID = 0;
+    TextureHandle m_handle = TextureHandle(0);
 public:
     Texture2D(const Image& image, ScaleMode scaleMode = ScaleMode::nearest,
         WrapMode wrapMode = WrapMode::repeat, float maxAnisotropy = 16.f);
@@ -29,7 +30,7 @@ public:
         WrapMode wrapMode, float maxAnisotropy);
     ~Texture2D();
     //
-    unsigned int getID() const noexcept { return textureID; }
+    TextureHandle getID() const noexcept { return m_handle; }
 private:
     t1_disable_copy(Texture2D)
 };

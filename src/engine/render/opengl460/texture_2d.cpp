@@ -1,9 +1,10 @@
-#include "texture_2d.hpp"
+#ifdef RB_OPENGL460
+#include "engine/render/texture_2d.hpp"
 //
 #include <bit>
 #include <glad/glad.h>
 #include "engine/math/math.hpp"
-#include "image.hpp"
+#include "engine/render/image.hpp"
 
 static constexpr GLenum toGLMinFilter(ScaleMode mode) noexcept {
     switch (mode) {
@@ -74,8 +75,10 @@ Texture2D::Texture2D(const Image& image, ScaleMode scaleMode, WrapMode wrapMode,
 
 Texture2D::Texture2D(const Image& image, ScaleMode minFilter,
     ScaleMode magFilter, WrapMode wrapMode, float maxAnisotropy) {
+    GLuint textureID = GLuint(m_handle.value);
     constexpr GLsizei TEXTURES_COUNT = 1;
     glCreateTextures(GL_TEXTURE_2D, TEXTURES_COUNT, &textureID);
+    m_handle.value = textureID;
     //
     const bool hasMipmaps = usesMipmaps(minFilter);
     const bool hasAnisotropy = usesAnisotropy(minFilter, magFilter);
@@ -108,6 +111,8 @@ Texture2D::Texture2D(const Image& image, ScaleMode minFilter,
 }
 
 Texture2D::~Texture2D() {
+    GLuint textureID = GLuint(m_handle.value);
     if (textureID != 0)
         glDeleteTextures(1, &textureID);
 }
+#endif

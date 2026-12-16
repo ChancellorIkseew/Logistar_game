@@ -59,7 +59,7 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
             glBindFramebuffer(GL_FRAMEBUFFER, 0);
             glBindTextureUnit(1, lightmapFBO->getTextureID());
         }
-        currentTextureID = 0;
+        currentTextureID.value = 0;
     }
 
     if (shaderProgram.getID() != currentShaderProgramID) {
@@ -107,12 +107,12 @@ void Renderer::resize(const IntPoint size) {
         lightmapFBO->resize(size);
 }
 
-static inline void prepareDraw(const Texture2D& texture2D, unsigned int& currentTextureID, RenderGeometry& batchGeometry) {
+static inline void prepareDraw(const Texture2D& texture2D, TextureHandle& currentTextureID, RenderGeometry& batchGeometry) {
     if (texture2D.getID() != currentTextureID || batchGeometry.isFull()) {
         batchGeometry.flush();
         currentTextureID = texture2D.getID();
         constexpr unsigned int SLOT = 0;
-        glBindTextureUnit(SLOT, currentTextureID);
+        glBindTextureUnit(SLOT, GLuint(currentTextureID.value));
     }
 }
 
