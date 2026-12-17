@@ -14,7 +14,8 @@ class Renderer;
 class Window;
 
 class Level {
-    Camera camera;
+    Camera galaxyCamera;
+    Camera systemCamera;
     Map map;
     HSpaceGrid hsGrid;
     PathGraph pathGraph;
@@ -34,7 +35,7 @@ public:
     void update();
     void draw(Window& window, Renderer& renderer, Assets& assets);
     //
-    Camera& getCamera() { return camera; }
+    Camera& getCamera() { return galaxyCamera; }
     Map& getMap() { return map; }
     ShipSoA& getShipSoa() { return shipSoa; }
 private:

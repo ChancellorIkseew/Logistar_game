@@ -20,7 +20,7 @@ static debug::Logger logger("level");
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
+Level::Level(Engine& engine) : galaxyCamera(Map::MAP_SIZE), systemCamera(Map::MAP_SIZE) {
     
     GalaxyConfig config;
     config.galaxy_radius_ly = 985.f;
@@ -38,7 +38,7 @@ Level::Level(Engine& engine) : camera(Map::MAP_SIZE) {
     uint64_t startTime = engine.getWindow().getTimeMs();
     pathGraph.build(map, hsGrid);
     pathGraph.prepareWorkspace(ws);
-    camera.teleport(Map::MAP_CENTER);
+    galaxyCamera.teleport(Map::MAP_CENTER);
     uint64_t time = engine.getWindow().getTimeMs() - startTime;
     logger.attention("Time used: {}", time);
 }
@@ -58,15 +58,14 @@ static void drawTrace(Renderer& renderer, const Map& map, std::span<const PathGr
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    if (!frontend::ownsMouse())
-        camera.move(window.getInput());
-    camera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     
-    currentStar = std::nullopt;
-    if (camera.scaleMaximized()) {
-        const Star* star = map.findNearestStar(camera.getRealCenter());
+    if (galaxyCamera.scaleMaximized()) {
+        const Star* star = map.findNearestStar(galaxyCamera.fromScreenToMap(window.getInput().getMouseCoord()));
         if (star) currentStar = map.getStarAbsoluteIndex(*star);
-    } 
+    }
+    else if (systemCamera.scaleMinimized()) {
+        currentStar = std::nullopt;
+    }
 
     if (currentStar) drawStarSystem(window, renderer, assets);
     else             drawGalaxy(window, renderer, assets);
@@ -78,7 +77,10 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
 }
 
 void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
-    renderer.setView(camera.getMapScale(), camera.getTranslation());
+    if (!frontend::ownsMouse())
+        galaxyCamera.move(window.getInput());
+    galaxyCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
+    renderer.setView(galaxyCamera.getMapScale(), galaxyCamera.getTranslation());
     if (showHSpaceGrid) {
         renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
         renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
@@ -104,7 +106,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     if (!shipSoa.hsd.empty()) {
         auto& hsd = shipSoa.hsd.back();
         const Star* starA = map.findNearestStar(hsd.pos);
-        const Star* starB = map.findNearestStar(camera.fromScreenToMap(input.getMouseCoord()));
+        const Star* starB = map.findNearestStar(galaxyCamera.fromScreenToMap(input.getMouseCoord()));
         if (starA && starB) {
             const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             const uint32_t color = result.transital ? 0x00'FF'00'FF : 0xFF'00'00'FF;
@@ -137,7 +139,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     renderer.setShaderProgram(*assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     if (showCoordGrid)
-        drawCoordGrid(renderer, camera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
+        drawCoordGrid(renderer, galaxyCamera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
 
     //const Input& input = window.getInput();
     if (input.jactive(RMB)) {
@@ -162,7 +164,10 @@ static void drawRange(Renderer& renderer, FloatPoint center, float range) {
 }
 
 void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
-    renderer.setView(1.f, FloatPoint(0.f, 0.f));
+    if (!frontend::ownsMouse())
+        systemCamera.move(window.getInput());
+    systemCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
+    renderer.setView(systemCamera.getMapScale(), systemCamera.getTranslation());
     renderer.setShaderProgram(*assets.getShaders().base);
     const Star& star = map.getStarByIndex(*currentStar);
     //
@@ -171,7 +176,7 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
     if (star.spectral_class == SpectralClass::class_O) size = 30;
     else if (star.spectral_class == SpectralClass::class_B) size = 20;
     FloatPoint pSize(size, size);
-    renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
+    renderer.drawRect(FloatPoint(), pSize, pSize * 0.5f, 0.f, star.color);
     //
     const float innerRadius = rspace::systemRadius(star);
     const float outerRadius = innerRadius * rspace::JUMP_RING_OUTER_FACTOR;
@@ -183,4 +188,5 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
             renderer.drawRect(rsd.localPos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
     renderer.setShaderProgram(*assets.getShaders().ui);
+    renderer.setView(1.f, FloatPoint(0.f, 0.f));
 }

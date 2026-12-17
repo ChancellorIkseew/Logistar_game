@@ -11,7 +11,10 @@ Camera::Camera(const FloatPoint mapSize) :
     m_mapScale(MIN_MAP_SCALE), m_mapSize(mapSize) { }
 
 bool Camera::scaleMaximized() const noexcept {
-    return m_mapScale == MAX_MAP_SCALE;
+    return m_mapScale >= MAX_MAP_SCALE;
+}
+bool Camera::scaleMinimized() const noexcept {
+    return m_mapScale <= MIN_MAP_SCALE;
 }
 
 void Camera::update(const FloatPoint windowSize, const uint64_t frameDelayNs, const bool inertia) {
