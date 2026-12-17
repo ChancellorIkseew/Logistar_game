@@ -13,6 +13,7 @@
 #include "frontend/localization/localization.hpp"
 #include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
+#include "game/rspace_moving.hpp"
 #include "game/transit.hpp"
 
 static debug::Logger logger("level");
@@ -60,8 +61,24 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
     if (!frontend::ownsMouse())
         camera.move(window.getInput());
     camera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
+    
+    currentStar = std::nullopt;
+    if (camera.scaleMaximized()) {
+        const Star* star = map.findNearestStar(camera.getRealCenter());
+        if (star) currentStar = map.getStarAbsoluteIndex(*star);
+    } 
+
+    if (currentStar) drawStarSystem(window, renderer, assets);
+    else             drawGalaxy(window, renderer, assets);
+
+    frontend::drawStarInfo(*this);
+    frontend::drawCheckboxPanel(*this);
+    frontend::drawShipsPanel(*this);
+    frontend::drawShipBuilder(*this);
+}
+
+void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     renderer.setView(camera.getMapScale(), camera.getTranslation());
-    //
     if (showHSpaceGrid) {
         renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
         renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
@@ -110,9 +127,9 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
                 logger.attention("Find: {}", !pathFind.empty());
                 logger.attention("Path size: {}", pathFind.size());
             }
-        } 
+        }
     }
-    
+
     for (const auto& it : shipSoa.hsd) {
         renderer.drawRect(it.pos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
@@ -129,12 +146,41 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
         String name(str.data(), str.size());
         shipSoa.add(name, hsd);
     }
+}
 
-    if (input.jactive(Show_debug_info))
-        showHSpaceGrid = !showHSpaceGrid;
+static void drawRange(Renderer& renderer, FloatPoint center, float range) {
+    constexpr FloatPoint CELL_SIZE(20.f, 3.f);
+    constexpr float MAX_OFFSET = 8.f, CELL = 20.f;
+    const float perimeter = mh::PI * range * 2.f;
+    const int cellsCount = mh::max(1, int(perimeter / (CELL + MAX_OFFSET)));
+    const float angleStep = mh::PI * 2 / float(cellsCount);
+    for (int i = 0; i < cellsCount; ++i) {
+        const float angle = float(i) * angleStep;
+        const FloatPoint origin(CELL_SIZE.x / 2.0f, CELL_SIZE.y / 2.0f - range);
+        renderer.drawRect(center, CELL_SIZE, origin, angle, 0x84'34'34'FF);
+    }
+}
 
-    frontend::drawStarInfo(*this);
-    frontend::drawCheckboxPanel(*this);
-    frontend::drawShipsPanel(*this);
-    frontend::drawShipBuilder(*this);
+void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
+    renderer.setView(1.f, FloatPoint(0.f, 0.f));
+    renderer.setShaderProgram(*assets.getShaders().base);
+    const Star& star = map.getStarByIndex(*currentStar);
+    //
+    int size = 10;
+    if (star.spectral_class == SpectralClass::galaxy_center) size = 40;
+    if (star.spectral_class == SpectralClass::class_O) size = 30;
+    else if (star.spectral_class == SpectralClass::class_B) size = 20;
+    FloatPoint pSize(size, size);
+    renderer.drawRect(star.pos, pSize, pSize * 0.5f, 0.f, star.color);
+    //
+    const float innerRadius = rspace::systemRadius(star);
+    const float outerRadius = innerRadius * rspace::JUMP_RING_OUTER_FACTOR;
+    drawRange(renderer, FloatPoint(), innerRadius);
+    drawRange(renderer, FloatPoint(), outerRadius);
+    //
+    for (const auto& rsd : shipSoa.rsd) {
+        if (rsd.inRSpace && rsd.currentStar == *currentStar)
+            renderer.drawRect(rsd.localPos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
+    }
+    renderer.setShaderProgram(*assets.getShaders().ui);
 }

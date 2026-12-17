@@ -21,6 +21,7 @@ class Level {
     PathGraph::SearchWorkspace ws;
     std::vector<PathGraph::StarId> pathFind;
     std::optional<Texture2D> hsGridVisual;
+    std::optional<uint16_t> currentStar;
     ShipSoA shipSoa;
 public:
     bool showHSpaceGrid = true;
@@ -36,4 +37,7 @@ public:
     Camera& getCamera() { return camera; }
     Map& getMap() { return map; }
     ShipSoA& getShipSoa() { return shipSoa; }
+private:
+    void drawGalaxy(Window& window, Renderer& renderer, Assets& assets);
+    void drawStarSystem(Window& window, Renderer& renderer, Assets& assets);
 };
