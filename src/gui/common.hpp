@@ -56,6 +56,7 @@ namespace pw {
         IntPoint pos = INVALID_POINT;
         uint32_t colorIdle = cl::IDLE;
         uint32_t colorHover = cl::HOVER;
+        uint32_t colorChecked = cl::CHECKED;
         uint32_t colorText = cl::TEXT;
     };
 
@@ -69,6 +70,7 @@ namespace pw {
         IntPoint pos = INVALID_POINT;
         uint32_t colorIdle = cl::IDLE;
         uint32_t colorHover = cl::HOVER;
+        uint32_t colorChecked = cl::CHECKED;
     };
 
     struct CheckboxProps {
@@ -154,9 +156,9 @@ namespace pw {
     };
 
     void label(ICanvas& c, std::string_view str, LabelProps props = {});
-    bool button(ICanvas& c, std::string_view str, ButtonProps props = {});
+    bool button(ICanvas& c, std::string_view str, ButtonProps props = {}, bool checked = false);
     void icon(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconProps props = {});
-    bool iconButton(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {});
+    bool iconButton(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {}, bool checked = false);
 
     // both return and change in_flag
     bool checkbox(ICanvas& c, bool& flag, CheckboxProps props = {});

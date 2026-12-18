@@ -26,37 +26,29 @@ static void rebind(const Input& input, uint64_t deltaTime) {
 }
 
 void frontend::drawControls(Engine& engine) {
-    pw::LabelProps lbl;
-    lbl.size = IntPoint(120, 20);
-    constexpr IntPoint BTN_SIZE(100, 20);
+    constexpr pw::LabelProps LBL{ .size = IntPoint(120, 20) };
+    constexpr pw::ButtonProps BTN{ .size = IntPoint(100, 20) };
     const int bindCount = Controls::countChangableBindings();
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(lbl.size, bindCount + 1);
-    canvas.size.x += canvas.margin + BTN_SIZE.x;
+    canvas.size = canvas.sizeFromSameWidgets(LBL.size, bindCount + 1);
+    canvas.size.x += canvas.margin + BTN.size.x;
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
     for (const auto& [bindname, binding] : Controls::getBindings()) {
         if (!binding.changable) continue;
-        
         pw::Row row(c);
-        pw::ButtonProps btn;
-        btn.size = BTN_SIZE;
-        if (bindname == s_target) {
-            btn.colorIdle = pw::cl::CHECKED;
-            btn.colorHover = pw::cl::CHECKED;
-        }
-
-        pw::label(row, bindname, lbl);
-        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding)), btn)) {
+        pw::label(row, bindname, LBL);
+        const bool checked = bindname == s_target;
+        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding)), BTN, checked)) {
             s_target = bindname;
             s_inputReloadMs = INPUT_RELOAD_MS;
         }
     }
 
     pw::ButtonProps back;
-    back.size = IntPoint(canvas.size.x - canvas.padding * 2, lbl.size.y);
+    back.size = IntPoint(canvas.size.x - canvas.padding * 2, LBL.size.y);
 
     if (pw::button(c, tr("Back"), back)) {
         Controls::writeBindings();
