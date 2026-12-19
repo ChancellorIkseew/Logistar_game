@@ -24,8 +24,6 @@ public:
     FloatPoint getEnd() const noexcept { return m_end; }
     FloatPoint getRealCenter() const noexcept { return m_realCenter; }
     float getMapScale() const noexcept { return m_mapScale; }
-    bool scaleMaximized() const noexcept;
-    bool scaleMinimized() const noexcept;
 
     FloatPoint fromMapToScreen(const FloatPoint mapCoord) const noexcept;
     FloatPoint fromScreenToMap(const FloatPoint screenCoord) const noexcept;

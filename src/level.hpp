@@ -13,6 +13,8 @@ class Engine;
 class Renderer;
 class Window;
 
+enum class CamMode : uint8_t { galaxy, system };
+
 class Level {
     Camera galaxyCamera;
     Camera systemCamera;
@@ -23,6 +25,7 @@ class Level {
     std::vector<PathGraph::StarId> pathFind;
     std::optional<Texture2D> hsGridVisual;
     std::optional<uint16_t> currentStar;
+    CamMode camMode = CamMode::galaxy;
     ShipSoA shipSoa;
 public:
     bool showHSpaceGrid = true;

@@ -58,17 +58,22 @@ static void drawTrace(Renderer& renderer, const Map& map, std::span<const PathGr
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    
-    if (galaxyCamera.scaleMaximized()) {
-        const Star* star = map.findNearestStar(galaxyCamera.fromScreenToMap(window.getInput().getMouseCoord()));
-        if (star) currentStar = map.getStarAbsoluteIndex(*star);
-    }
-    else if (systemCamera.scaleMinimized()) {
-        currentStar = std::nullopt;
+    if (window.getInput().jactive(Rotate_building)) {
+        if (camMode == CamMode::system) {
+            currentStar = std::nullopt;
+            camMode = CamMode::galaxy;
+        }
+        else {
+            const Star* star = map.findNearestStar(galaxyCamera.fromScreenToMap(window.getInput().getMouseCoord()));
+            if (star) {
+                currentStar = map.getStarAbsoluteIndex(*star);
+                camMode = CamMode::system;
+            }
+        }
     }
 
-    if (currentStar) drawStarSystem(window, renderer, assets);
-    else             drawGalaxy(window, renderer, assets);
+    if (camMode == CamMode::system) drawStarSystem(window, renderer, assets);
+    else                            drawGalaxy(window, renderer, assets);
 
     frontend::drawStarInfo(*this);
     frontend::drawCheckboxPanel(*this);

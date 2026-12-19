@@ -10,13 +10,6 @@ constexpr float MOTION_SPEED = 25.0f;
 Camera::Camera(const FloatPoint mapSize) :
     m_mapScale(MIN_MAP_SCALE), m_mapSize(mapSize) { }
 
-bool Camera::scaleMaximized() const noexcept {
-    return m_mapScale >= MAX_MAP_SCALE;
-}
-bool Camera::scaleMinimized() const noexcept {
-    return m_mapScale <= MIN_MAP_SCALE;
-}
-
 void Camera::update(const FloatPoint windowSize, const uint64_t frameDelayNs, const bool inertia) {
     m_targetCenter.x = mh::clamp(m_targetCenter.x, 0.f, m_mapSize.x);
     m_targetCenter.y = mh::clamp(m_targetCenter.y, 0.f, m_mapSize.y);
