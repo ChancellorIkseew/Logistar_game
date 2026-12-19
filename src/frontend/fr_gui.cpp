@@ -31,27 +31,20 @@ void frontend::drawGui(Engine& engine, bool refresh) {
     static Draft draft;
     if (refresh) draft = loadDraft();
 
-    constexpr IntPoint BTN_SIZE(120, 30);
-    pw::NamedCheckboxProps cbx;
+    constexpr pw::NamedCheckboxProps CBX;
+    constexpr pw::ButtonProps BTN{ .size = IntPoint(120, 30) };
 
     pw::CanvasProps canvas;
-    canvas.size.x = BTN_SIZE.x * 2 + canvas.margin + canvas.padding * 2;
-    canvas.size.y = BTN_SIZE.y + (cbx.size.y + canvas.margin) * 3 + canvas.padding * 2;
+    canvas.size.x = BTN.size.x * 2 + canvas.margin + canvas.padding * 2;
+    canvas.size.y = BTN.size.y + (CBX.size.y + canvas.margin) * 3 + canvas.padding * 2;
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
-    pw::namedCheckbox(c, draft.customCursor, tr("custom cursor"), cbx);
-    pw::namedCheckbox(c, draft.showConsole, tr("show console"), cbx);
-    pw::namedCheckbox(c, draft.showFPS, tr("show FPS"), cbx);
+    pw::namedCheckbox(c, draft.customCursor, tr("custom cursor"));
+    pw::namedCheckbox(c, draft.showConsole, tr("show console"));
+    pw::namedCheckbox(c, draft.showFPS, tr("show FPS"));
 
-    pw::ButtonProps back;
-    back.size = BTN_SIZE;
-
-    pw::ButtonProps apply;
-    apply.size = BTN_SIZE;
-    apply.pos = c.getCursor();
-    apply.pos.x += BTN_SIZE.x + canvas.margin;
-
-    if (pw::button(c, tr("Back"), back)) frontend::closeTopmost();
-    if (pw::button(c, tr("Apply"), apply)) applyDraft(draft, engine);
+    pw::Row row(c);
+    if (pw::button(row, tr("Back"), BTN)) frontend::closeTopmost();
+    if (pw::button(row, tr("Apply"), BTN)) applyDraft(draft, engine);
 }

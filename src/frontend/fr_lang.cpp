@@ -19,22 +19,16 @@ static auto loadLangs() {
 void frontend::drawLang(Engine& engine) {
     static io::folders::Contents langs = loadLangs();
 
-    constexpr IntPoint BTN_SIZE(200, 40);
+    constexpr pw::ButtonProps BTN{ .size = IntPoint(200, 40) };
 
     pw::CanvasProps canvas;
-    canvas.size = canvas.sizeFromSameWidgets(BTN_SIZE, langs.size() + 1);
+    canvas.size = canvas.sizeFromSameWidgets(BTN.size, langs.size() + 1);
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::Canvas c(canvas);
     for (const auto& lang : langs) {
-        pw::ButtonProps btn;
-        btn.size = BTN_SIZE;
-        if (lang == Settings::gui.lang) {
-            btn.colorIdle = pw::cl::CHECKED;
-            btn.colorHover = pw::cl::CHECKED;
-        }
-
-        if (pw::button(c, lang, btn)) {
+        const bool checked = lang == Settings::gui.lang;
+        if (pw::button(c, lang, BTN, checked)) {
             Settings::gui.lang = lang;
             Settings::applySettings(engine);
             Settings::writeSettings();
@@ -42,7 +36,5 @@ void frontend::drawLang(Engine& engine) {
         }
     }
 
-    pw::ButtonProps back;
-    back.size = BTN_SIZE;
-    if (pw::button(c, tr("Back"), back)) frontend::closeTopmost();
+    if (pw::button(c, tr("Back"), BTN)) frontend::closeTopmost();
 }
