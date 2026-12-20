@@ -17,6 +17,7 @@ public:
     static struct Display_ {
         uint64_t fps;
         bool vSync;
+        std::string graphicsApi; // "opengl", "vulkan" or "direct3d12". Applied on restart.
         bool fullscreen;
     } display;
     static struct Gameplay_ {

@@ -1,6 +1,5 @@
 #include "assets.hpp"
 //
-#include <glad/glad.h>
 #include "engine/io/io.hpp"
 #include "engine/render/load_png.hpp"
 #include "engine/io/folders.hpp"
@@ -36,9 +35,12 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     auto path = io::folders::RES / "shaders";
-    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, true));
-    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
-    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
-    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
+    // Pipeline: source blend, destination blend, renders into lightmap, fragment samplers count.
+    constexpr BlendFactor SRC = BlendFactor::src_alpha, DST = BlendFactor::one_minus_src_alpha;
+    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline(SRC, DST, false, 2));
+    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl",
+        Pipeline(BlendFactor::one, BlendFactor::one, true, 0));
+    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline(SRC, DST, false, 0));
+    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline(SRC, DST, false, 1));
+    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline(SRC, DST, false, 1));
 }

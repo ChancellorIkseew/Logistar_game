@@ -1,0 +1,18 @@
+#version 460
+layout (location = 0) in vec2 inTexCoord;
+layout (location = 1) in vec4 inColor;
+//
+layout (location = 0) out vec4 fragColor;
+//
+layout (set = 2, binding = 0) uniform sampler2D gameTexture;
+layout (set = 2, binding = 1) uniform sampler2D lightMap;
+
+void main() {
+    vec4 texColor = texture(gameTexture, inTexCoord) * inColor;
+    vec2 screenPos = gl_FragCoord.xy / vec2(textureSize(lightMap, 0));
+    vec3 light = texture(lightMap, screenPos).rgb;
+
+    vec3 ambient = vec3(1.0);
+    vec3 finalLighting = ambient + light;
+    fragColor = vec4(texColor.rgb * finalLighting, texColor.a);
+}
