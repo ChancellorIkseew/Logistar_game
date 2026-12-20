@@ -21,6 +21,7 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
 
     constexpr GLuint VERTEX_SLOT_0 = 0;
     constexpr GLint COMPONENTS_VEC2 = 2;
+    constexpr GLint BUFFER_OFFSET = 0;
     enum Loc : GLuint { position = 0, texcoord = 1, color = 2, local_tex = 3 };
 
     glCreateVertexArrays(1, &vao);
@@ -30,7 +31,7 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
     glNamedBufferStorage(vbo, RenderGeometry::MAX_VERTICES * sizeof(Vertex), nullptr, GL_DYNAMIC_STORAGE_BIT);
     glNamedBufferStorage(ebo, RenderGeometry::MAX_INDICES * sizeof(unsigned int), nullptr, GL_DYNAMIC_STORAGE_BIT);
 
-    glVertexArrayVertexBuffer(vao, VERTEX_SLOT_0, vbo, 0, sizeof(Vertex));
+    glVertexArrayVertexBuffer(vao, VERTEX_SLOT_0, vbo, BUFFER_OFFSET, sizeof(Vertex));
     glVertexArrayElementBuffer(vao, ebo);
 
     glEnableVertexArrayAttrib(vao, Loc::position);
@@ -73,8 +74,8 @@ GLBackend::~GLBackend() {
 }
 
 void GLBackend::beginFrame() {
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glBindFramebuffer(GL_FRAMEBUFFER, SCREEN_FBO);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
@@ -89,14 +90,16 @@ void GLBackend::resize(const IntPoint size) {
 
 void GLBackend::createLightmap(const IntPoint size) {
     lightmapSize = size;
+    constexpr GLsizei MIPMAP_LEVELS_COUNT = 1;
+    constexpr GLint MIPMAP_LEVEL = 0;
     glCreateFramebuffers(1, &lightmapFBO);
     glCreateTextures(GL_TEXTURE_2D, 1, &lightmapTexture);
-    glTextureStorage2D(lightmapTexture, 1, GL_RGB8, size.x, size.y);
+    glTextureStorage2D(lightmapTexture, MIPMAP_LEVELS_COUNT, GL_RGB8, size.x, size.y);
     glTextureParameteri(lightmapTexture, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTextureParameteri(lightmapTexture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTextureParameteri(lightmapTexture, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTextureParameteri(lightmapTexture, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glNamedFramebufferTexture(lightmapFBO, GL_COLOR_ATTACHMENT0, lightmapTexture, 0);
+    glNamedFramebufferTexture(lightmapFBO, GL_COLOR_ATTACHMENT0, lightmapTexture, MIPMAP_LEVEL);
     if (glCheckNamedFramebufferStatus(lightmapFBO, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         throw std::runtime_error("Framebuffer is not complete!");
 }
@@ -114,7 +117,7 @@ void GLBackend::setRenderTarget(const RenderTarget target) {
         glClear(GL_COLOR_BUFFER_BIT);
     }
     else {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, SCREEN_FBO);
         glBindTextureUnit(1, lightmapTexture);
     }
 }
@@ -126,12 +129,13 @@ void GLBackend::setProgram(const uintptr_t program, const Pipeline& pipeline) {
 }
 
 void GLBackend::setTexture(const uintptr_t texture) {
-    constexpr unsigned int SLOT = 0;
+    constexpr GLuint SLOT = 0;
     glBindTextureUnit(SLOT, static_cast<GLuint>(texture));
 }
 
 void GLBackend::setView(const float (&matrix)[16]) {
-    glNamedBufferSubData(uboView, 0, sizeof(matrix), matrix);
+    constexpr GLintptr OFFSET = 0;
+    glNamedBufferSubData(uboView, OFFSET, sizeof(matrix), matrix);
 }
 
 void GLBackend::setScissor(const bool enabled, const IntPoint pos, const IntPoint size) {
@@ -153,7 +157,7 @@ Image GLBackend::readPixels() {
     constexpr int CHANNELS = 4;
     std::vector<uint8_t> imageData(size_t(width) * height * CHANNELS);
 
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, SCREEN_FBO);
     GLint oldAlignment;
     glGetIntegerv(GL_PACK_ALIGNMENT, &oldAlignment);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -238,14 +242,16 @@ uintptr_t GLBackend::createTexture(const Image& image, const ScaleMode minFilter
     const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy)
 {
     GLuint textureID = 0;
-    glCreateTextures(GL_TEXTURE_2D, 1, &textureID);
+    constexpr GLsizei TEXTURES_COUNT = 1;
+    glCreateTextures(GL_TEXTURE_2D, TEXTURES_COUNT, &textureID);
     //
     const bool hasMipmaps = usesMipmaps(minFilter);
     const GLsizei mipLevels = hasMipmaps ? calcMipLevels(image.width, image.height) : 1;
     //
     glTextureStorage2D(textureID, mipLevels, internalFormatForChannels(image.channels), image.width, image.height);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTextureSubImage2D(textureID, 0, 0, 0, image.width, image.height,
+    constexpr GLint BASE_MIPMAP_LEVEL = 0, OFFSET_X = 0, OFFSET_Y = 0;
+    glTextureSubImage2D(textureID, BASE_MIPMAP_LEVEL, OFFSET_X, OFFSET_Y, image.width, image.height,
         formatForChannels(image.channels), GL_UNSIGNED_BYTE, image.data.data());
     if (hasMipmaps)
         glGenerateTextureMipmap(textureID);

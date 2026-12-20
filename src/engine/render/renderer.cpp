@@ -102,8 +102,7 @@ void Renderer::resize(const IntPoint size) {
 }
 
 static inline void prepareDraw(const Texture2D& texture2D, uintptr_t& currentTexture,
-    RenderGeometry& batchGeometry, RenderBackend& backend, const bool full)
-{
+    RenderGeometry& batchGeometry, RenderBackend& backend, const bool full) {
     if (texture2D.getHandle() != currentTexture || full) {
         if (!batchGeometry.empty()) {
             backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
@@ -116,22 +115,19 @@ static inline void prepareDraw(const Texture2D& texture2D, uintptr_t& currentTex
 
 void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
-    const FloatPoint origin, const float angleRad, const uint32_t color)
-{
+    const FloatPoint origin, const float angleRad, const uint32_t color) {
     prepareDraw(texture2D, currentTexture, *batchGeometry, *backend, batchGeometry->isFull());
     batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::draw(const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
-    const FloatPoint origin, const float angleRad, const uint32_t color)
-{
+    const FloatPoint origin, const float angleRad, const uint32_t color) {
     draw(*atlasTexture, textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
-    const FloatPoint origin, const float angleRad, const uint32_t color)
-{
+    const FloatPoint origin, const float angleRad, const uint32_t color) {
     draw(*atlasTexture, whiteRect, position, size, origin, angleRad, color);
 }
 

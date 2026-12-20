@@ -2,6 +2,7 @@
 #include "render_backend.hpp"
 
 class GLBackend final : public RenderBackend {
+    static constexpr unsigned int SCREEN_FBO = 0;
     unsigned int uboView = 0;
     unsigned int vao = 0, vbo = 0, ebo = 0;
     unsigned int lightmapFBO = 0, lightmapTexture = 0;

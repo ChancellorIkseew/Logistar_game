@@ -3,19 +3,12 @@
 #include "engine/io/folders.hpp"
 #include "settings/settings.hpp"
 #include "engine/window/opengl460_context.hpp"
-#include "engine/window/sdlgpu_context.hpp"
 #include "level.hpp"
 #include "frontend/frontend.hpp"
 
-static std::unique_ptr<RenderContext> createRenderContext(const std::string& name) {
-    if (name == "vulkan")     return std::make_unique<SDLGPUContext>("vulkan");
-    if (name == "direct3d12") return std::make_unique<SDLGPUContext>("direct3d12");
-    return std::make_unique<OpenGL460Context>();
-}
-
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
 Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
-    context(createRenderContext(Settings::display.graphicsApi)),
+    context(std::make_unique<OpenGL460Context>()),
     window(windowTitle, *context, windowSize), renderer(*context, windowSize) { }
 Engine::~Engine() = default;
 
