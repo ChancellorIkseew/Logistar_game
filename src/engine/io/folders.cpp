@@ -6,21 +6,18 @@ namespace fs = std::filesystem;
 constexpr std::string_view FS_EXCEPTION = " std::filesystem exception : ";
 static debug::Logger logger("io_folders");
 
-std::string io::folders::trimExtensions(const std::string& filename) {
-    return filename.substr(0, filename.find_first_of('.'));
-}
-bool io::folders::isPathValid(const fs::path& path) noexcept {
+bool io::isPathValid(const fs::path& path) noexcept {
     return !path.empty() && path.string().find_first_of(" \t\n\r\f\v\"*?<>|") == std::string::npos;
 }
 
-bool io::folders::folderExists(const std::filesystem::path& path) {
+bool io::folderExists(const std::filesystem::path& path) {
     return isPathValid(path) && fs::exists(path) && fs::is_directory(path);
 }
-bool io::folders::fileExists(const std::filesystem::path& path) {
+bool io::fileExists(const std::filesystem::path& path) {
     return isPathValid(path) && fs::exists(path) && fs::is_regular_file(path);
 }
 
-bool io::folders::createOrCheckFolder(const std::filesystem::path& path) {
+bool io::createOrCheckFolder(const std::filesystem::path& path) {
     if (!isPathValid(path)) {
         logger.error("Failed to create directory. Invalid symbols in path. Path: {}", path.string());
         return false;
@@ -41,22 +38,7 @@ bool io::folders::createOrCheckFolder(const std::filesystem::path& path) {
     }
 }
 
-io::folders::Contents io::folders::getContents(const std::filesystem::path& path, const ContentsType type) {
-    Contents contents;
-    if (!folderExists(path)) {
-        logger.error("Directory does not exist. Path: {}", path.string());
-        return contents;
-    }
-    for (const auto& entry : fs::directory_iterator(path)) {
-        if (type == ContentsType::folder && entry.is_directory() ||
-            type == ContentsType::file && entry.is_regular_file())
-            contents.push_back(entry.path().filename().string());
-    }
-    logger.info("Read directory: {}", path.string());
-    return contents;
-}
-
-void io::folders::deleteFolder(const std::filesystem::path& path) {
+void io::deleteFolder(const std::filesystem::path& path) {
     if (!folderExists(path)) {
         logger.error("Directory does not exist. Path: {}", path.string());
         return;
@@ -68,4 +50,43 @@ void io::folders::deleteFolder(const std::filesystem::path& path) {
     catch (const fs::filesystem_error& exception) {
         logger.error("Failed to delete directory: {}{}{}", path.string(), FS_EXCEPTION, exception.what());
     }
+}
+
+enum class Contents { files, folders };
+template <Contents contents>
+static std::vector<fs::directory_entry> getRecursive(const fs::path& path) {
+    std::vector<fs::directory_entry> files;
+    std::error_code ec;
+    if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) {
+        logger.error("Directory does not exist or inaccessible. Path: {}", path.string());
+        return files;
+    }
+    const auto options = fs::directory_options::skip_permission_denied;
+    try {
+        for (const auto& entry : fs::recursive_directory_iterator(path, options, ec)) {
+            if (ec) {
+                logger.warning("Error accessing entry in {}: {}", path.string(), ec.message());
+                ec.clear();
+                continue;
+            }
+            if constexpr (contents == Contents::files)
+                if (entry.is_regular_file(ec) && !ec) files.push_back(entry);
+            if constexpr (contents == Contents::folders)
+                if (entry.is_directory(ec) && !ec) files.push_back(entry);
+            ec.clear();
+        }
+    }
+    catch (const fs::filesystem_error& e) {
+        logger.error("Filesystem exception while scanning {}: {}", path.string(), e.what());
+    }
+    logger.info("Read directory recursively: {} (found {} files)", path.string(), files.size());
+    return files;
+}
+
+std::vector<fs::directory_entry> io::getFilesRecursive(const fs::path & path) {
+    return getRecursive<Contents::files>(path);
+}
+
+std::vector<fs::directory_entry> io::getFoldersRecursive(const fs::path& path) {
+    return getRecursive<Contents::folders>(path);
 }

@@ -8,12 +8,11 @@
 
 static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.clear();
-    for (const auto& entry : fs::recursive_directory_iterator(io::folders::IMAGES)) {
-        if (entry.is_regular_file())
-            atlas.addTexture(String(entry.path().stem().string().c_str()), png::load(entry)); 
+    for (const auto& entry : io::getFilesRecursive("res/images")) {
+        atlas.addTexture(String(entry.path().stem().string().c_str()), png::load(entry)); 
     }
-    atlas.addTexture(String("vc_latin"),   png::load(io::folders::FONTS / "vc_latin.png"));
-    atlas.addTexture(String("vc_cyrilic"), png::load(io::folders::FONTS / "vc_cyrilic.png"));
+    atlas.addTexture(String("vc_latin"),   png::load("res/fonts/vc_latin.png"));
+    atlas.addTexture(String("vc_cyrilic"), png::load("res/fonts/vc_cyrilic.png"));
 
     Image whiteRect(1, 1);
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
@@ -25,7 +24,7 @@ static void loadTextures(Atlas& atlas, Renderer& renderer) {
 }
 
 static void loadSounds(Audio& audio) {
-    for (const auto& entry : fs::recursive_directory_iterator(io::folders::SOUNDS)) {
+    for (const auto& entry : io::getFilesRecursive("res/sounds")) {
         audio.loadSound(entry.path());
     }
 }
@@ -35,7 +34,7 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     using namespace blend;
-    auto path = io::folders::RES / "shaders";
+    std::filesystem::path path = "res/shaders";
     shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
     shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
     shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());

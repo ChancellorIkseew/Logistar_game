@@ -6,18 +6,16 @@
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
 
-static auto loadLangs() {
-    auto langs = io::folders::getContents(io::folders::LANG, io::folders::ContentsType::file);
-    for (auto& lang : langs) {
-        const size_t dot = lang.find(".tin", 4);
-        if (dot != std::string::npos)
-            lang.resize(dot);
+static std::vector<std::string> loadLangs() {
+    std::vector<std::string> langs;
+    for (auto& entry : io::getFilesRecursive("res/lang")) {
+        langs.push_back(entry.path().stem().string());
     }
     return langs;
 }
 
 void frontend::drawLang(Engine& engine) {
-    static io::folders::Contents langs = loadLangs();
+    static auto langs = loadLangs();
 
     constexpr pw::ButtonProps BTN{ .size = IntPoint(200, 40) };
 
