@@ -5,8 +5,7 @@
 #include "engine/math/int_point.hpp"
 #include "image.hpp"
 #include "render_geometry.hpp"
-#include "shader_program.hpp"
-#include "texture_2d.hpp"
+#include "types.hpp"
 
 enum class RenderTarget : uint8_t { screen, lightmap };
 

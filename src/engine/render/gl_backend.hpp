@@ -1,4 +1,5 @@
 #pragma once
+#include "config.hpp"
 #include "render_backend.hpp"
 
 class GLBackend final : public RenderBackend {

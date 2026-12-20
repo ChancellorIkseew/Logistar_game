@@ -1,12 +1,11 @@
 #pragma once
 #include <cstdint>
 #include <memory>
-#include <optional>
+#include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
-#include "texture_2d.hpp"
 #include "texture_rect.hpp"
-#include "shader_program.hpp"
+#include "types.hpp"
 
 class RenderBackend;
 class RenderGeometry;

@@ -1,6 +1,5 @@
 #pragma once
-#include <optional>
-#include "engine/render/shader_program.hpp"
+#include "engine/render/types.hpp"
 
 class Shaders {
 public:

@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 #include <optional>
-#include "engine/render/texture_2d.hpp"
+#include "engine/render/types.hpp"
 #include "game/hspace_grid.hpp"
 #include "game/map.hpp"
 #include "game/path_graph.hpp"

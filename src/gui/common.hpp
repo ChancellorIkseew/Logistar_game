@@ -5,7 +5,7 @@
 #include "config.hpp"
 #include "engine/math/int_point.hpp"
 #include "engine/render/texture_rect.hpp"
-#include "engine/render/texture_2d.hpp"
+#include "engine/render/types.hpp"
 
 namespace pw {
     inline constexpr uint32_t INVALID_COLOR = 0xFF'FF'FF'00;

@@ -4,7 +4,6 @@
 #include "image.hpp"
 #include "render_backend.hpp"
 #include "render_geometry.hpp"
-#include "shader_program.hpp"
 
 static debug::Logger logger("renderer");
 
