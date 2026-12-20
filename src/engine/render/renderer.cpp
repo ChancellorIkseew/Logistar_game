@@ -101,18 +101,6 @@ void Renderer::resize(const IntPoint size) {
     impl->backend.resize(size);
 }
 
-static inline void prepareDraw(const TextureHandle texture, TextureHandle& currentTexture,
-    RenderGeometry& batchGeometry, RenderBackend& backend, const bool full) {
-    if (texture != currentTexture || full) {
-        if (!batchGeometry.empty()) {
-            backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
-            batchGeometry.clear();
-        }
-        currentTexture = texture;
-        backend.setTexture(currentTexture);
-    }
-}
-
 void Renderer::draw(const TextureHandle texture, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {

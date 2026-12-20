@@ -13,11 +13,11 @@ class RenderBackend;
 class Renderer {
     struct Impl;
     std::unique_ptr<Impl> impl;
+    TextureRect whiteRect = NULL_TEXTURE_RECT;
+    FloatPoint viewportSize;
     ShaderHandle currentShader;
     TextureHandle currentTexture;
     TextureHandle atlasTexture;
-    TextureRect whiteRect = NULL_TEXTURE_RECT;
-    FloatPoint viewportSize;
     bool targetLightmap = false;
     bool scissorEnabled = false;
 public:
