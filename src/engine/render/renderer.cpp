@@ -8,19 +8,11 @@
 
 static debug::Logger logger("renderer");
 
-RenderBackend* Renderer::currentBackend = nullptr;
-RenderBackend& Renderer::getBackend() { return *currentBackend; }
-
+Renderer::~Renderer() = default;
 Renderer::Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size) :
     viewportSize(FloatPoint(size.x, size.y)), m_backend(std::move(backend)) {
-    currentBackend = m_backend.get();
     batchGeometry = std::make_unique<RenderGeometry>();
     logger.info("Renderer created, backend: {}", m_backend->getName());
-}
-
-Renderer::~Renderer() {
-    atlasTexture.reset();
-    currentBackend = nullptr;
 }
 
 void Renderer::flush() {
@@ -42,21 +34,21 @@ void Renderer::resetScissor() {
     m_backend->setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
 }
 
-void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
-    const Pipeline pipeline = shaderProgram.getPipeline();
+void Renderer::setShader(const Shader shader) {
+    const Pipeline pipeline = shader.pipeline;
 
     if (pipeline.useLightmap != targetLightmap) {
         flush();
         targetLightmap = pipeline.useLightmap;
         m_backend->setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
-        currentTexture = 0;
+        currentTexture.v = 0;
     }
 
-    if (shaderProgram.getHandle() != currentShaderProgram) {
+    if (shader.handle != currentShader) {
         flush();
-        currentShaderProgram = shaderProgram.getHandle();
+        currentShader = shader.handle;
     }
-    m_backend->setProgram(currentShaderProgram, pipeline);
+    m_backend->setShader(shader);
 }
 
 void Renderer::setView(const float scale, const FloatPoint translation) {
@@ -94,47 +86,52 @@ void Renderer::resize(const IntPoint size) {
     m_backend->resize(size);
 }
 
-static inline void prepareDraw(const Texture2D& texture2D, uintptr_t& currentTexture,
+static inline void prepareDraw(const TextureHandle texture, TextureHandle& currentTexture,
     RenderGeometry& batchGeometry, RenderBackend& backend, const bool full) {
-    if (texture2D.getHandle() != currentTexture || full) {
+    if (texture != currentTexture || full) {
         if (!batchGeometry.empty()) {
             backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
             batchGeometry.clear();
         }
-        currentTexture = texture2D.getHandle();
+        currentTexture = texture;
         backend.setTexture(currentTexture);
     }
 }
 
-void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
+void Renderer::draw(const TextureHandle texture, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {
-    prepareDraw(texture2D, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
+    prepareDraw(texture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
     batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::draw(const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {
-    draw(*atlasTexture, textureRect, position, size, origin, angleRad, color);
+    draw(atlasTexture, textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {
-    draw(*atlasTexture, whiteRect, position, size, origin, angleRad, color);
+    draw(atlasTexture, whiteRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
     const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
-    prepareDraw(*atlasTexture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
+    prepareDraw(atlasTexture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
-}
-
-void Renderer::createAtlasTexture(const Image& image) {
-    if (image.valid())
-        atlasTexture.emplace(image);
 }
 
 Image Renderer::takeScreenshot() const {
     return m_backend->readPixels();
+}
+
+TextureHandle Renderer::createTexture(const Image& image, ScaleMode scaleMode,
+    WrapMode wrapMode, float maxAnisotropy) {
+    return m_backend->createTexture(image, scaleMode, scaleMode, wrapMode, maxAnisotropy);
+}
+
+TextureHandle Renderer::createTexture(const Image& image, ScaleMode minFilter, ScaleMode magFilter,
+    WrapMode wrapMode, float maxAnisotropy) {
+    return m_backend->createTexture(image, minFilter, magFilter, wrapMode, maxAnisotropy);
 }

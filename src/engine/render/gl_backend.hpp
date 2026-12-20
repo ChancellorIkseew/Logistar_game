@@ -8,6 +8,8 @@ class GLBackend final : public RenderBackend {
     unsigned int lightmapFBO = 0, lightmapTexture = 0;
     IntPoint viewportSize;
     IntPoint lightmapSize;
+    std::vector<ShaderHandle> shaders;
+    std::vector<TextureHandle> textures;
 public:
     explicit GLBackend(const IntPoint size);
     ~GLBackend() final;
@@ -17,18 +19,18 @@ public:
     void beginFrame() final;
     void endFrame() final {}
     void setRenderTarget(const RenderTarget target) final;
-    void setProgram(const uintptr_t program, const Pipeline& pipeline) final;
-    void setTexture(const uintptr_t texture) final;
+    void setShader(const Shader shader) final;
+    void setTexture(const TextureHandle handle) final;
     void setView(const float (&matrix)[16]) final;
     void setScissor(const bool enabled, const IntPoint pos, const IntPoint size) final;
     void drawSprites(const Vertex* vertices, const size_t spriteCount) final;
     Image readPixels() final;
-    uintptr_t createTexture(const Image& image, const ScaleMode minFilter,
+    TextureHandle createTexture(const Image& image, const ScaleMode minFilter,
         const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy) final;
-    void destroyTexture(const uintptr_t texture) final;
-    uintptr_t createProgram(const std::filesystem::path& vertexPath,
+    void destroyTexture(const TextureHandle handle) final;
+    Shader createShader(const std::filesystem::path& vertexPath,
         const std::filesystem::path& fragmentPath, const Pipeline& pipeline) final;
-    void destroyProgram(const uintptr_t program) final;
+    void destroyShader(const Shader shader) final;
 private:
     void createLightmap(const IntPoint size);
     void destroyLightmap();

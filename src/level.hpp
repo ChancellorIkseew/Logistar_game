@@ -23,7 +23,7 @@ class Level {
     PathGraph pathGraph;
     PathGraph::SearchWorkspace ws;
     std::vector<PathGraph::StarId> pathFind;
-    std::optional<Texture2D> hsGridVisual;
+    TextureHandle hsGridVisual;
     std::optional<uint16_t> currentStar;
     CamMode camMode = CamMode::galaxy;
     ShipSoA shipSoa;

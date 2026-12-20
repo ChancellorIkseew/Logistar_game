@@ -21,16 +21,9 @@ enum class WrapMode {
     clamp_to_border
 };
 
-class Texture2D {
-    uintptr_t handle = 0;
-public:
-    Texture2D(const Image& image, ScaleMode scaleMode = ScaleMode::nearest,
-        WrapMode wrapMode = WrapMode::repeat, float maxAnisotropy = 16.f);
-    Texture2D(const Image& image, ScaleMode minFilter, ScaleMode magFilter,
-        WrapMode wrapMode, float maxAnisotropy);
-    ~Texture2D();
-    //
-    uintptr_t getHandle() const noexcept { return handle; }
-private:
-    t1_disable_copy(Texture2D)
+struct TextureHandle {
+    unsigned int v = 0;
+    constexpr bool operator==(TextureHandle other) const noexcept {
+        return v == other.v;
+    }
 };

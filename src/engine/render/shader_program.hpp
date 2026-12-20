@@ -26,17 +26,14 @@ struct Pipeline {
         srcBlend(src), dstBlend(dst), useLightmap(lightmap) {}
 };
 
-namespace fs = std::filesystem;
+struct ShaderHandle {
+    unsigned int v = 0;
+    constexpr bool operator==(ShaderHandle other) const noexcept {
+        return v == other.v;
+    }
+};
 
-class ShaderProgram {
+struct Shader {
+    ShaderHandle handle;
     Pipeline pipeline;
-    uintptr_t handle = 0;
-public:
-    ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline);
-    ~ShaderProgram();
-    //
-    uintptr_t getHandle() const noexcept { return handle; }
-    Pipeline getPipeline() const noexcept { return pipeline; }
-private:
-    t1_disable_copy_and_move(ShaderProgram)
 };

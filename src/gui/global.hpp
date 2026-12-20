@@ -34,7 +34,7 @@ namespace pw::global {
 
 namespace pw::backend {
     void drawRect(IntPoint pos, IntPoint size, uint32_t color);
-    void drawTexture(TextureRect rect, Texture2D* texture, IntPoint pos, IntPoint size, uint32_t color);
+    void drawTexture(TextureRect rect, TextureHandle texture, IntPoint pos, IntPoint size, uint32_t color);
     void drawString(std::string_view str, IntPoint pos, IntPoint glyphSize, uint32_t color);
     bool hovered(IntPoint pos, IntPoint size);
     bool clicked(IntPoint pos, IntPoint size);

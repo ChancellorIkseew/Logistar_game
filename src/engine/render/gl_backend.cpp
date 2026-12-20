@@ -2,6 +2,7 @@
 //
 #include <algorithm>
 #include <bit>
+#include <ranges>
 #include <stdexcept>
 #include <glad/glad.h>
 #include "engine/debug/logger.hpp"
@@ -65,6 +66,12 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
 }
 
 GLBackend::~GLBackend() {
+    for (auto handle : shaders) {
+        if (handle.v != 0) glDeleteProgram(handle.v);
+    }
+    for (auto handle : textures) {
+        if (handle.v != 0) glDeleteTextures(1, &handle.v);
+    }
     destroyLightmap();
     glDeleteBuffers(1, &ebo);
     glDeleteBuffers(1, &vbo);
@@ -122,15 +129,15 @@ void GLBackend::setRenderTarget(const RenderTarget target) {
     }
 }
 
-void GLBackend::setProgram(const uintptr_t program, const Pipeline& pipeline) {
-    glUseProgram(static_cast<GLuint>(program));
+void GLBackend::setShader(const Shader shader) {
+    glUseProgram(shader.handle.v);
     glEnable(GL_BLEND);
-    glBlendFunc(pipeline.srcBlend.v, pipeline.dstBlend.v);
+    glBlendFunc(shader.pipeline.srcBlend.v, shader.pipeline.dstBlend.v);
 }
 
-void GLBackend::setTexture(const uintptr_t texture) {
+void GLBackend::setTexture(const TextureHandle handle) {
     constexpr GLuint SLOT = 0;
-    glBindTextureUnit(SLOT, static_cast<GLuint>(texture));
+    glBindTextureUnit(SLOT, handle.v);
 }
 
 void GLBackend::setView(const float (&matrix)[16]) {
@@ -238,39 +245,41 @@ static constexpr GLsizei calcMipLevels(int width, int height) noexcept {
     return maxDim > 0 ? static_cast<GLsizei>(std::bit_width(maxDim)) : 1;
 }
 
-uintptr_t GLBackend::createTexture(const Image& image, const ScaleMode minFilter,
+TextureHandle GLBackend::createTexture(const Image& image, const ScaleMode minFilter,
     const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy)
 {
-    GLuint textureID = 0;
+    TextureHandle handle;
     constexpr GLsizei TEXTURES_COUNT = 1;
-    glCreateTextures(GL_TEXTURE_2D, TEXTURES_COUNT, &textureID);
+    glCreateTextures(GL_TEXTURE_2D, TEXTURES_COUNT, &handle.v);
     //
     const bool hasMipmaps = usesMipmaps(minFilter);
     const GLsizei mipLevels = hasMipmaps ? calcMipLevels(image.width, image.height) : 1;
     //
-    glTextureStorage2D(textureID, mipLevels, internalFormatForChannels(image.channels), image.width, image.height);
+    glTextureStorage2D(handle.v, mipLevels, internalFormatForChannels(image.channels), image.width, image.height);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     constexpr GLint BASE_MIPMAP_LEVEL = 0, OFFSET_X = 0, OFFSET_Y = 0;
-    glTextureSubImage2D(textureID, BASE_MIPMAP_LEVEL, OFFSET_X, OFFSET_Y, image.width, image.height,
+    glTextureSubImage2D(handle.v, BASE_MIPMAP_LEVEL, OFFSET_X, OFFSET_Y, image.width, image.height,
         formatForChannels(image.channels), GL_UNSIGNED_BYTE, image.data.data());
     if (hasMipmaps)
-        glGenerateTextureMipmap(textureID);
-    glTextureParameteri(textureID, GL_TEXTURE_MIN_FILTER, toGLMinFilter(minFilter));
-    glTextureParameteri(textureID, GL_TEXTURE_MAG_FILTER, toGLMagFilter(magFilter));
-    glTextureParameteri(textureID, GL_TEXTURE_WRAP_S, toGLWrapMode(wrapMode));
-    glTextureParameteri(textureID, GL_TEXTURE_WRAP_T, toGLWrapMode(wrapMode));
+        glGenerateTextureMipmap(handle.v);
+    glTextureParameteri(handle.v, GL_TEXTURE_MIN_FILTER, toGLMinFilter(minFilter));
+    glTextureParameteri(handle.v, GL_TEXTURE_MAG_FILTER, toGLMagFilter(magFilter));
+    glTextureParameteri(handle.v, GL_TEXTURE_WRAP_S, toGLWrapMode(wrapMode));
+    glTextureParameteri(handle.v, GL_TEXTURE_WRAP_T, toGLWrapMode(wrapMode));
     //
     if (usesAnisotropy(minFilter, magFilter) && maxAnisotropy > 1.f) {
         GLfloat hwMaxAnisotropy = 1.f;
         glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &hwMaxAnisotropy);
-        glTextureParameterf(textureID, GL_TEXTURE_MAX_ANISOTROPY, std::min(maxAnisotropy, hwMaxAnisotropy));
+        glTextureParameterf(handle.v, GL_TEXTURE_MAX_ANISOTROPY, std::min(maxAnisotropy, hwMaxAnisotropy));
     }
-    return textureID;
+    textures.push_back(handle);
+    return handle;
 }
 
-void GLBackend::destroyTexture(const uintptr_t texture) {
-    const GLuint id = static_cast<GLuint>(texture);
-    glDeleteTextures(1, &id);
+void GLBackend::destroyTexture(const TextureHandle handle) {
+    const auto& find = std::ranges::find(textures, handle);
+    textures.erase(find);
+    if (handle.v != 0) glDeleteTextures(1, &handle.v);
 }
 
 static GLuint compileShader(const GLenum type, const std::filesystem::path& path) {
@@ -291,30 +300,33 @@ static GLuint compileShader(const GLenum type, const std::filesystem::path& path
     return shaderID;
 }
 
-uintptr_t GLBackend::createProgram(const std::filesystem::path& vertexPath,
-    const std::filesystem::path& fragmentPath, const Pipeline&)
+Shader GLBackend::createShader(const std::filesystem::path& vertexPath,
+    const std::filesystem::path& fragmentPath, const Pipeline& pipeline)
 {
     const GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexPath);
     const GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentPath);
 
-    const GLuint programID = glCreateProgram();
-    glAttachShader(programID, vertexShader);
-    glAttachShader(programID, fragmentShader);
-    glLinkProgram(programID);
+    const ShaderHandle handle(glCreateProgram());
+    glAttachShader(handle.v, vertexShader);
+    glAttachShader(handle.v, fragmentShader);
+    glLinkProgram(handle.v);
 
     GLint success;
-    glGetProgramiv(programID, GL_LINK_STATUS, &success);
+    glGetProgramiv(handle.v, GL_LINK_STATUS, &success);
     if (!success) {
         char infoLog[512];
-        glGetProgramInfoLog(programID, 512, nullptr, infoLog);
+        glGetProgramInfoLog(handle.v, 512, nullptr, infoLog);
         logger.error("Shader Program Linking Error: '{}'+'{}'\n{}", vertexPath.string(), fragmentPath.string(), infoLog);
     }
 
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
-    return programID;
+    shaders.push_back(handle);
+    return Shader(handle, pipeline);
 }
 
-void GLBackend::destroyProgram(const uintptr_t program) {
-    glDeleteProgram(static_cast<GLuint>(program));
+void GLBackend::destroyShader(const Shader shader) {
+    const auto& find = std::ranges::find(shaders, shader.handle);
+    shaders.erase(find);
+    if (shader.handle.v != 0) glDeleteProgram(shader.handle.v);
 }

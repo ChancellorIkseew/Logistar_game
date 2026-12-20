@@ -4,9 +4,9 @@
 
 class Shaders {
 public:
-    std::optional<ShaderProgram> base;
-    std::optional<ShaderProgram> lighting;
-    std::optional<ShaderProgram> star;
-    std::optional<ShaderProgram> ui;
-    std::optional<ShaderProgram> uiOneChannel;
+    Shader base;
+    Shader lighting;
+    Shader star;
+    Shader ui;
+    Shader uiOneChannel;
 };
