@@ -21,7 +21,7 @@ class Renderer {
     bool targetLightmap = false;
     bool scissorEnabled = false;
 public:
-    Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size);
+    Renderer(const IntPoint size);
     ~Renderer();
     RenderBackend& getBackend();
     //

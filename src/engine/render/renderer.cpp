@@ -30,8 +30,7 @@ struct Renderer::Impl {
 };
 
 Renderer::~Renderer() = default;
-Renderer::Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size) :
-    viewportSize(FloatPoint(size.x, size.y)) {
+Renderer::Renderer(const IntPoint size) : viewportSize(FloatPoint(size.x, size.y)) {
     impl = std::make_unique<Renderer::Impl>(size);
     logger.info("Renderer created, backend: {}", impl->backend.getName());
 }

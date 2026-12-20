@@ -8,8 +8,8 @@
 
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
 Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
-    context(std::make_unique<OpenGL460Context>()), window(windowTitle, *context, windowSize),
-    renderer(context->createBackend(windowSize), windowSize) {}
+    context(std::make_unique<OpenGL460Context>()),
+    window(windowTitle, *context, windowSize), renderer(windowSize) {}
 Engine::~Engine() = default;
 
 void Engine::run() {
