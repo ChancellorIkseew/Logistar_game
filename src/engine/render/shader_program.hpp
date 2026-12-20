@@ -8,14 +8,16 @@ struct Blend {
     explicit consteval Blend(T val) : v(val) {}
 };
 
-extern const Blend ONE;
-extern const Blend SRC_ALPHA;
-extern const Blend ONE_MINUS_SRC_ALPHA;
-extern const Blend ONE_MINUS_SRC_COLOR;
+namespace blend {
+    extern const Blend ONE;
+    extern const Blend SRC_ALPHA;
+    extern const Blend ONE_MINUS_SRC_ALPHA;
+    extern const Blend ONE_MINUS_SRC_COLOR;
+}
 
 struct Pipeline {
-    Blend srcBlend = SRC_ALPHA;
-    Blend dstBlend = ONE_MINUS_SRC_ALPHA;
+    Blend srcBlend = blend::SRC_ALPHA;
+    Blend dstBlend = blend::ONE_MINUS_SRC_ALPHA;
     bool useLightmap = false;
 };
 

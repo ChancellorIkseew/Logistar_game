@@ -34,6 +34,7 @@ void Assets::load(Renderer& renderer) {
     loadTextures(atlas, renderer);
     loadSounds(audio);
 
+    using namespace blend;
     auto path = io::folders::RES / "shaders";
     shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
     shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
