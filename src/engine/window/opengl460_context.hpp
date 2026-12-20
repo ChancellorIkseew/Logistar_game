@@ -1,7 +1,6 @@
 #pragma once
 #include "render_context.hpp"
 #include <SDL3/SDL.h>
-#include "engine/render/gl_backend.hpp"
 
 struct OpenGL460Context final : RenderContext {
     bool init(SDL_Window* sdlWindow) final {
@@ -24,11 +23,8 @@ struct OpenGL460Context final : RenderContext {
     int getSDLFlag() const final {
         return SDL_WINDOW_OPENGL;
     }
-    const char* getName() const final {
+    std::string_view getName() const final {
         return "OpenGL 4.6 Core";
-    }
-    std::unique_ptr<RenderBackend> createBackend(const IntPoint size) final {
-        return std::make_unique<GLBackend>(size);
     }
     ~OpenGL460Context() final {
         if (m_glContext) SDL_GL_DestroyContext(m_glContext);

@@ -27,7 +27,6 @@ void Settings::writeSettings() {
     //
     data.emplace(key_val(display.fps));
     data.emplace(key_val(display.vSync));
-    data.emplace(key_val(display.graphicsApi));
     data.emplace(key_val(display.fullscreen));
     //
     data.emplace(key_val(gameplay.vingette));
@@ -56,7 +55,6 @@ void Settings::readSettings() {
     //
     data.get(key_val(display.fps), 60U);
     data.get(key_val(display.vSync), true);
-    data.get(key_val(display.graphicsApi), std::string("opengl"));
     data.get(key_val(display.fullscreen), false);
     //
     data.get(key_val(gameplay.vingette), true);
