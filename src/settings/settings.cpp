@@ -7,10 +7,11 @@
 #include "engine/window/window.hpp"
 #include "engine/window/render_context.hpp"
 
-Settings::Audio_ Settings::audio;
-Settings::Display_ Settings::display;
-Settings::Gameplay_ Settings::gameplay;
-Settings::GUI_ Settings::gui;
+Settings::Audio Settings::audio;
+Settings::Display Settings::display;
+Settings::Gameplay Settings::gameplay;
+Settings::GUI Settings::gui;
+std::string Settings::lang;
 static debug::Logger logger("settings");
 
 #define key_val(value) #value, value
@@ -35,11 +36,11 @@ void Settings::writeSettings() {
     data.emplace(key_val(gameplay.showDebugInfo));
     data.emplace(key_val(gameplay.absoluteCoords));
     //
-    data.emplace(key_val(gui.lang));
     data.emplace(key_val(gui.scale));
     data.emplace(key_val(gui.customCursor));
     data.emplace(key_val(gui.showConsole));
     data.emplace(key_val(gui.showFPS));
+    data.emplace(key_val(lang));
     tin::write("settings.tin", data);
 }
 
@@ -63,11 +64,11 @@ void Settings::readSettings() {
     data.get(key_val(gameplay.showDebugInfo), false);
     data.get(key_val(gameplay.absoluteCoords), false);
     //
-    data.get(key_val(gui.lang), std::string("en_US"));
     data.get(key_val(gui.scale), 1U);
     data.get(key_val(gui.customCursor), true);
     data.get(key_val(gui.showConsole), false);
     data.get(key_val(gui.showFPS), false);
+    data.get(key_val(lang), std::string("en_US"));
     //
     if (data.empty()) {
         writeSettings();

@@ -6,7 +6,7 @@ class Engine;
 
 class Settings {
 public:
-    static struct Audio_ {
+    static struct Audio {
         uint8_t master;
         uint8_t world;
         uint8_t ui;
@@ -14,12 +14,12 @@ public:
         bool toggleSound;
         bool muteInBackground;
     } audio;
-    static struct Display_ {
+    static struct Display {
         uint64_t fps;
         bool vSync;
         bool fullscreen;
     } display;
-    static struct Gameplay_ {
+    static struct Gameplay {
         bool vingette;
         bool cameraInertia;
         bool pauseInBackground;
@@ -27,13 +27,13 @@ public:
         bool showDebugInfo;
         bool absoluteCoords;
     } gameplay;
-    static struct GUI_ {
-        std::string lang;
+    static struct GUI {
         uint8_t scale;
         bool customCursor;
         bool showConsole;
         bool showFPS;
     } gui;
+    static std::string lang;
 public:
     static void writeSettings();
     static void readSettings();

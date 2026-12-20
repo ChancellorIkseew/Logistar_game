@@ -25,9 +25,9 @@ void frontend::drawLang(Engine& engine) {
 
     pw::Canvas c(canvas);
     for (const auto& lang : langs) {
-        const bool checked = lang == Settings::gui.lang;
+        const bool checked = lang == Settings::lang;
         if (pw::button(c, lang, BTN, checked)) {
-            Settings::gui.lang = lang;
+            Settings::lang = lang;
             Settings::applySettings(engine);
             Settings::writeSettings();
             Localization::load(lang);

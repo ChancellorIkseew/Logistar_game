@@ -14,7 +14,7 @@ int main() {
         //Console apears here. Logs before it are written only in log file;
         debug::Logger::setConsoleVisible(Settings::gui.showConsole);
         Controls::readBindings();
-        Localization::load(Settings::gui.lang);
+        Localization::load(Settings::lang);
         Engine engine("Logistar_demo", IntPoint(720, 480));
         engine.getWindow().setIcon(png::load("res/icon.png"));
         Settings::applySettings(engine);

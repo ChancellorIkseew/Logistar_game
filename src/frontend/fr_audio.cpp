@@ -6,14 +6,14 @@
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
 
-static void applyDraft(Settings::Audio_& draft, Engine& engine) {
+static void applyDraft(Settings::Audio& draft, Engine& engine) {
     Settings::audio = draft;
     Settings::applySettings(engine);
     Settings::writeSettings();
 }
 
 void frontend::drawAudio(Engine& engine, bool refresh) {
-    static Settings::Audio_ draft;
+    static Settings::Audio draft;
     if (refresh) draft = Settings::audio;
 
     constexpr pw::CheckboxProps CBX;
