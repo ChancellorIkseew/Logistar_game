@@ -34,7 +34,7 @@ if(WIN32)
     if(MSVC) #MSVC, Clang-cl
         target_link_options(${PROJECT_NAME} PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
     elseif(MINGW) #MinGW (GCC/Clang)
-        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows>")
+        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows")
     endif()
 endif()
 #------tests---------------------------
