@@ -6,7 +6,6 @@
 #include "engine/assets/assets.hpp"
 #include "engine/debug/logger.hpp"
 #include "engine/render/renderer.hpp"
-#include "engine/settings/settings.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
 #include "frontend/frontend.hpp"
@@ -15,6 +14,7 @@
 #include "game/hspace_moving.hpp"
 #include "game/rspace_moving.hpp"
 #include "game/transit.hpp"
+#include "settings/settings.hpp"
 
 static debug::Logger logger("level");
 

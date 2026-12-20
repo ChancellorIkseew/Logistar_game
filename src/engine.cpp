@@ -1,7 +1,7 @@
 #include "engine.hpp"
 //
 #include "engine/io/folders.hpp"
-#include "engine/settings/settings.hpp"
+#include "settings/settings.hpp"
 #include "engine/window/opengl460_context.hpp"
 #include "engine/window/sdlgpu_context.hpp"
 #include "level.hpp"

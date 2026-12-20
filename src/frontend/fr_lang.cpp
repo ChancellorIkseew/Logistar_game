@@ -1,10 +1,10 @@
 #include "frontend.hpp"
 //
-#include "engine/settings/settings.hpp"
 #include "engine/io/folders.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
+#include "settings/settings.hpp"
 
 static std::vector<std::string> loadLangs() {
     std::vector<std::string> langs;
