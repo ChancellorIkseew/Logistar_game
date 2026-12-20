@@ -33,15 +33,10 @@ void Assets::load(Renderer& renderer) {
     loadTextures(atlas, renderer);
     loadSounds(audio);
 
-    auto path = io::folders::RES / "shaders" / "opengl";
     using namespace blend;
-<<<<<<< HEAD
-    std::filesystem::path path = "res/shaders";
-=======
->>>>>>> pr/4
+    std::filesystem::path path = "res/shaders/opengl";
     shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl",
-        Pipeline(ONE, ONE, true));
+    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
     shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
     shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
     shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
