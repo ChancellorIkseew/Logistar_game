@@ -42,7 +42,7 @@ static inline bool openLess(const OpenNode& a, const OpenNode& b) noexcept {
 }
 
 // Определение индекса октанта (0..7) по вектору направления без тригонометрии.
-static constexpr uint8_t getOctant(FloatPoint d) noexcept {
+static inline uint8_t getOctant(FloatPoint d) noexcept {
     const bool sx = d.x < 0.0f;
     const bool sy = d.y < 0.0f;
     const bool steep = std::abs(d.y) > std::abs(d.x);
