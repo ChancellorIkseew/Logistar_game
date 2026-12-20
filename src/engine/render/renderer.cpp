@@ -22,6 +22,7 @@ Renderer::Renderer(RenderContext& context, const IntPoint size) : viewportSize(F
 }
 
 Renderer::~Renderer() {
+    atlasTexture.reset();
     render::setBackend(nullptr);
 }
 

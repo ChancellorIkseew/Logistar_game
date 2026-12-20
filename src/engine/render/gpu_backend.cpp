@@ -210,7 +210,7 @@ void GPUBackend::drawRange(SDL_GPUCommandBuffer* cmd, SDL_GPURenderPass* pass,
         SDL_SetGPUScissor(pass, &rect);
         SDL_GPUTextureSamplerBinding samplers[2] = {
             { c.texture->texture, c.texture->sampler }, { lightmapTexture, lightmapSampler } };
-        const Uint32 samplerCount = passTarget == RenderTarget::lightmap ? 0 : 1;
+        const Uint32 samplerCount = passTarget == RenderTarget::lightmap ? 0 : 2;
         if (samplerCount > 0)
             SDL_BindGPUFragmentSamplers(pass, 0, samplers, samplerCount);
         SDL_PushGPUVertexUniformData(cmd, 0, c.view, sizeof(c.view));
@@ -511,7 +511,7 @@ uintptr_t GPUBackend::createProgram(const std::filesystem::path& vertexPath,
     SDL_GPUShader* vertexShader = loadShader(vertexPath, SDL_GPU_SHADERSTAGE_VERTEX, 0);
     SDL_GPUShader* fragmentShader = nullptr;
     try {
-        fragmentShader = loadShader(fragmentPath, SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
+        fragmentShader = loadShader(fragmentPath, SDL_GPU_SHADERSTAGE_FRAGMENT, 2);
     }
     catch (...) {
         SDL_ReleaseGPUShader(device, vertexShader);
