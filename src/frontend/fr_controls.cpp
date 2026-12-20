@@ -48,7 +48,7 @@ void frontend::drawControls(Engine& engine) {
     }
 
     pw::ButtonProps back;
-    back.size = IntPoint(canvas.size.x - canvas.padding * 2, LBL.size.y);
+    back.size.x = canvas.fillW();
 
     if (pw::button(c, tr("Back"), back)) {
         Controls::writeBindings();

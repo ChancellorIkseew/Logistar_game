@@ -25,7 +25,7 @@ void frontend::drawAudio(Engine& engine, bool refresh) {
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::SliderProps slider;
-    slider.size.x = canvas.size.x - canvas.padding * 2;
+    slider.size.x = canvas.fillW();
     slider.min = 0.f;
     slider.max = 100.f;
 

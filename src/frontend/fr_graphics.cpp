@@ -45,7 +45,7 @@ void frontend::drawGraphics(Engine& engine, bool refresh) {
     canvas.pos = (pw::global::windowSize - canvas.size) / 2;
 
     pw::SliderProps slider;
-    slider.size.x = canvas.size.x - canvas.padding * 2;
+    slider.size.x = canvas.fillW();
     slider.min = 15.f;
     slider.max = 240.f;
 
