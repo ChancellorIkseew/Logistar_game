@@ -69,7 +69,7 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     }
 
     glEnable(GL_BLEND);
-    glBlendFunc(pipeline.srcBlend, pipeline.dstBlend);
+    glBlendFunc(pipeline.srcBlend.v, pipeline.dstBlend.v);
 }
 
 void Renderer::setView(const float scale, const FloatPoint translation) {

@@ -1,6 +1,5 @@
 #include "assets.hpp"
 //
-#include <glad/glad.h>
 #include "engine/io/io.hpp"
 #include "engine/render/load_png.hpp"
 #include "engine/io/folders.hpp"
@@ -37,7 +36,7 @@ void Assets::load(Renderer& renderer) {
 
     auto path = io::folders::RES / "shaders";
     shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(GL_ONE, GL_ONE, true));
+    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
     shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
     shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
     shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());

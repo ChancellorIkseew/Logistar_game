@@ -4,6 +4,11 @@
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
 
+extern const Blend ONE = Blend(GL_ONE);
+extern const Blend SRC_ALPHA = Blend(GL_SRC_ALPHA);
+extern const Blend ONE_MINUS_SRC_ALPHA = Blend(GL_ONE_MINUS_SRC_ALPHA);
+extern const Blend ONE_MINUS_SRC_COLOR = Blend(GL_ONE_MINUS_SRC_COLOR);
+
 static debug::Logger logger("shaders");
 
 static unsigned int compileShader(unsigned int type, const fs::path path) {

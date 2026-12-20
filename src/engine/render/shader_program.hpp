@@ -2,11 +2,20 @@
 #include <filesystem>
 #include "config.hpp"
 
-typedef unsigned int GLenum;
+struct Blend {
+    using T = unsigned int;
+    T v;
+    explicit consteval Blend(T val) : v(val) {}
+};
+
+extern const Blend ONE;
+extern const Blend SRC_ALPHA;
+extern const Blend ONE_MINUS_SRC_ALPHA;
+extern const Blend ONE_MINUS_SRC_COLOR;
 
 struct Pipeline {
-    GLenum srcBlend = 0x0302; // GL_SRC_ALPHA
-    GLenum dstBlend = 0x0303; // GL_ONE_MINUS_SRC_ALPHA
+    Blend srcBlend = SRC_ALPHA;
+    Blend dstBlend = ONE_MINUS_SRC_ALPHA;
     bool useLightmap = false;
 };
 
