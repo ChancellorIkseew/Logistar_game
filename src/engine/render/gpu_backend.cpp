@@ -494,12 +494,13 @@ SDL_GPUShader* GPUBackend::loadShader(const std::filesystem::path& glslPath,
     return shader;
 }
 
-static constexpr SDL_GPUBlendFactor toBlend(const BlendFactor factor) noexcept {
-    switch (factor) {
-    case BlendFactor::zero:                return SDL_GPU_BLENDFACTOR_ZERO;
-    case BlendFactor::one:                 return SDL_GPU_BLENDFACTOR_ONE;
-    case BlendFactor::src_alpha:           return SDL_GPU_BLENDFACTOR_SRC_ALPHA;
-    case BlendFactor::one_minus_src_alpha: return SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+static constexpr SDL_GPUBlendFactor toBlend(const Blend blend) noexcept {
+    switch (blend.v) {
+    case 0x0000: return SDL_GPU_BLENDFACTOR_ZERO;
+    case 0x0001: return SDL_GPU_BLENDFACTOR_ONE;
+    case 0x0301: return SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_COLOR;
+    case 0x0302: return SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    case 0x0303: return SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
     }
     return SDL_GPU_BLENDFACTOR_ONE;
 }

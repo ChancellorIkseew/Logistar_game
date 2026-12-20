@@ -119,20 +119,10 @@ void GLBackend::setRenderTarget(const RenderTarget target) {
     }
 }
 
-static constexpr GLenum toGLBlend(const BlendFactor factor) noexcept {
-    switch (factor) {
-    case BlendFactor::zero:                return GL_ZERO;
-    case BlendFactor::one:                 return GL_ONE;
-    case BlendFactor::src_alpha:           return GL_SRC_ALPHA;
-    case BlendFactor::one_minus_src_alpha: return GL_ONE_MINUS_SRC_ALPHA;
-    }
-    return GL_ONE;
-}
-
 void GLBackend::setProgram(const uintptr_t program, const Pipeline& pipeline) {
     glUseProgram(static_cast<GLuint>(program));
     glEnable(GL_BLEND);
-    glBlendFunc(toGLBlend(pipeline.srcBlend), toGLBlend(pipeline.dstBlend));
+    glBlendFunc(pipeline.srcBlend.v, pipeline.dstBlend.v);
 }
 
 void GLBackend::setTexture(const uintptr_t texture) {

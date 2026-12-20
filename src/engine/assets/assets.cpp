@@ -35,11 +35,11 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     auto path = io::folders::RES / "shaders" / "opengl";
-    constexpr BlendFactor SRC = BlendFactor::src_alpha, DST = BlendFactor::one_minus_src_alpha;
-    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline(SRC, DST, false));
+    using namespace blend;
+    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
     shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl",
-        Pipeline(BlendFactor::one, BlendFactor::one, true));
-    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline(SRC, DST, false));
-    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline(SRC, DST, false));
-    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline(SRC, DST, false));
+        Pipeline(ONE, ONE, true));
+    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
+    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
+    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
 }

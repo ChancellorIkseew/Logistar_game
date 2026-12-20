@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.26)
 project(Logistar_game)
 #--------------------------------------
 set(CMAKE_CXX_STANDARD 23)
@@ -34,9 +34,15 @@ if(WIN32)
     if(MSVC) #MSVC, Clang-cl
         target_link_options(${PROJECT_NAME} PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
     elseif(MINGW) #MinGW (GCC/Clang)
-        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows>")
+        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows")
     endif()
 endif()
+#------res-----------------------------
+add_custom_target(CopyRes ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/res"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/res")
+add_dependencies(${PROJECT_NAME} CopyRes)
 #------tests---------------------------
 if(BUILD_TESTS)
     enable_testing()
