@@ -3,8 +3,6 @@
 #include <SDL3/SDL.h>
 #include "engine/render/gpu_backend.hpp"
 
-// SDL_GPU context. Driver is chosen by name: "vulkan", "direct3d12" (null = SDL picks the best).
-// Shaders are precompiled for SPIR-V (Vulkan) and DXIL (Direct3D 12).
 struct SDLGPUContext final : RenderContext {
     explicit SDLGPUContext(const char* driverName) : driverName(driverName) {}
 
@@ -18,7 +16,6 @@ struct SDLGPUContext final : RenderContext {
         if (!device)
             return false;
         window = sdlWindow;
-        // Window is released from the device by GPUBackend, because it must happen before window destruction.
         return SDL_ClaimWindowForGPUDevice(device, window);
     }
     void setVSyncMode(const VSyncMode mode) final {
@@ -29,10 +26,10 @@ struct SDLGPUContext final : RenderContext {
         default: break;
         }
         if (!SDL_WindowSupportsGPUPresentMode(device, window, present))
-            present = SDL_GPU_PRESENTMODE_VSYNC; // Always supported.
+            present = SDL_GPU_PRESENTMODE_VSYNC;
         SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, present);
     }
-    void swapBuffers() final {} // Presenting is done by GPUBackend::endFrame().
+    void swapBuffers() final {}
     int getSDLFlag() const final {
         return 0;
     }

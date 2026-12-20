@@ -9,14 +9,14 @@ struct Pipeline {
     BlendFactor srcBlend = BlendFactor::src_alpha;
     BlendFactor dstBlend = BlendFactor::one_minus_src_alpha;
     bool useLightmap = false;
-    // Number of samplers declared in the fragment shader (needed by SDL_GPU). Slot 0 = texture, slot 1 = lightmap.
-    uint32_t fragmentSamplers = 1;
+
+    constexpr Pipeline() = default;
+    constexpr Pipeline(const BlendFactor src, const BlendFactor dst, const bool lightmap) :
+        srcBlend(src), dstBlend(dst), useLightmap(lightmap) {}
 };
 
 namespace fs = std::filesystem;
 
-// Backend-agnostic shader program. Paths point to GLSL sources used by OpenGL.
-// SDL_GPU backend looks for precompiled blobs of the same name in 'gpu' subfolder (see scripts/compile_shaders.ps1).
 class ShaderProgram {
     Pipeline pipeline;
     uintptr_t handle = 0;

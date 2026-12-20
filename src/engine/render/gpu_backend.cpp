@@ -11,18 +11,14 @@
 static debug::Logger logger("sdl_gpu");
 
 static constexpr SDL_GPUTextureFormat TARGET_FORMAT = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
-static constexpr uint32_t MIN_VERTEX_CAPACITY = 1u << 20; // 1 MiB
+static constexpr uint32_t MIN_VERTEX_CAPACITY = 1u << 20;
 
 [[noreturn]] static void fail(const char* what) {
     throw std::runtime_error(std::string("SDL_GPU: ") + what + ": " + SDL_GetError());
 }
 
-// ---------------------------------------------------------------------------------------------
-// Init / destroy
-// ---------------------------------------------------------------------------------------------
 GPUBackend::GPUBackend(SDL_GPUDevice* device, SDL_Window* window, const IntPoint size) :
     device(device), window(window), size(size), shaderFormats(SDL_GetGPUShaderFormats(device)) {
-    // Index buffer for sprites is static: 6 indices per 4 vertices. 16 bit is enough (40000 vertices).
     static_assert(RenderGeometry::MAX_VERTICES <= 0x10000);
     std::vector<uint16_t> indices;
     indices.reserve(RenderGeometry::MAX_INDICES);
@@ -80,7 +76,6 @@ GPUBackend::~GPUBackend() {
     if (indexBuffer)      SDL_ReleaseGPUBuffer(device, indexBuffer);
     if (vertexBuffer)     SDL_ReleaseGPUBuffer(device, vertexBuffer);
     if (vertexTransfer)   SDL_ReleaseGPUTransferBuffer(device, vertexTransfer);
-    // The window must be released before it is destroyed. Device is destroyed by the context.
     SDL_ReleaseWindowFromGPUDevice(device, window);
 }
 
@@ -97,7 +92,6 @@ void GPUBackend::createTargets(const IntPoint newSize) {
     sceneTexture = SDL_CreateGPUTexture(device, &info);
     lightmapTexture = SDL_CreateGPUTexture(device, &info);
     if (!sceneTexture || !lightmapTexture) fail("render targets");
-    // New textures have undefined content.
     clearTexture(sceneTexture);
     clearTexture(lightmapTexture);
 }
@@ -123,13 +117,10 @@ void GPUBackend::clearTexture(SDL_GPUTexture* clearedTexture) {
 void GPUBackend::resize(const IntPoint newSize) {
     if (newSize.x <= 0 || newSize.y <= 0 || newSize == size)
         return;
-    destroyTargets(); // Release is deferred by SDL until GPU stops using the textures.
+    destroyTargets();
     createTargets(newSize);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Recording
-// ---------------------------------------------------------------------------------------------
 void GPUBackend::beginFrame() {
     commands.clear();
     frameVertices.clear();
@@ -161,9 +152,6 @@ void GPUBackend::drawSprites(const Vertex* vertices, const size_t spriteCount) {
     frameVertices.insert(frameVertices.end(), vertices, vertices + spriteCount * 4);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Frame execution
-// ---------------------------------------------------------------------------------------------
 void GPUBackend::uploadVertices(SDL_GPUCommandBuffer* cmd) {
     const Uint32 bytes = Uint32(frameVertices.size() * sizeof(Vertex));
     if (bytes > vertexCapacity) {
@@ -212,7 +200,7 @@ void GPUBackend::drawRange(SDL_GPUCommandBuffer* cmd, SDL_GPURenderPass* pass,
             const int x1 = std::clamp(c.scissor.x + c.scissor.w, 0, size.x);
             const int y1 = std::clamp(c.scissor.y + c.scissor.h, 0, size.y);
             if (x1 <= x0 || y1 <= y0)
-                continue; // Nothing is visible.
+                continue;
             rect = { x0, y0, x1 - x0, y1 - y0 };
         }
         if (c.program->pipeline != bound) {
@@ -220,11 +208,9 @@ void GPUBackend::drawRange(SDL_GPUCommandBuffer* cmd, SDL_GPURenderPass* pass,
             SDL_BindGPUGraphicsPipeline(pass, bound);
         }
         SDL_SetGPUScissor(pass, &rect);
-        // Sampler slots: 0 = texture, 1 = lightmap. The lightmap can't be sampled while it is the render target.
         SDL_GPUTextureSamplerBinding samplers[2] = {
             { c.texture->texture, c.texture->sampler }, { lightmapTexture, lightmapSampler } };
-        const Uint32 samplerCount = passTarget == RenderTarget::lightmap ? 0
-            : std::min<uint32_t>(c.program->info.fragmentSamplers, 2);
+        const Uint32 samplerCount = passTarget == RenderTarget::lightmap ? 0 : 1;
         if (samplerCount > 0)
             SDL_BindGPUFragmentSamplers(pass, 0, samplers, samplerCount);
         SDL_PushGPUVertexUniformData(cmd, 0, c.view, sizeof(c.view));
@@ -245,7 +231,7 @@ void GPUBackend::endFrame() {
         SDL_CancelGPUCommandBuffer(cmd);
         return;
     }
-    if (!swapchain) { // Window is minimized.
+    if (!swapchain) {
         SDL_SubmitGPUCommandBuffer(cmd);
         return;
     }
@@ -260,7 +246,6 @@ void GPUBackend::endFrame() {
         size_t j = i;
         while (j < commands.size() && commands[j].target == passTarget)
             ++j;
-        // Screen is cleared once per frame. Lightmap is cleared each time it becomes the target (same as in OpenGL).
         const bool isScreen = passTarget == RenderTarget::screen;
         SDL_GPUColorTargetInfo color = {};
         color.texture = isScreen ? sceneTexture : lightmapTexture;
@@ -273,7 +258,7 @@ void GPUBackend::endFrame() {
         SDL_EndGPURenderPass(pass);
         i = j;
     }
-    if (!sceneCleared) { // Nothing was drawn on the screen: it still must be cleared.
+    if (!sceneCleared) {
         SDL_GPUColorTargetInfo color = {};
         color.texture = sceneTexture;
         color.clear_color = { 0.f, 0.f, 0.f, 1.f };
@@ -282,7 +267,6 @@ void GPUBackend::endFrame() {
         SDL_EndGPURenderPass(SDL_BeginGPURenderPass(cmd, &color, 1, nullptr));
     }
 
-    // Scene has window size, swapchain can differ (high DPI): blit scales it.
     SDL_GPUBlitInfo blit = {};
     blit.source.texture = sceneTexture;
     blit.source.w = Uint32(size.x);
@@ -334,12 +318,9 @@ Image GPUBackend::readPixels() {
         SDL_UnmapGPUTransferBuffer(device, transfer);
     }
     SDL_ReleaseGPUTransferBuffer(device, transfer);
-    return Image(size.x, size.y, CHANNELS, std::move(data)); // Top row is first, no flip needed.
+    return Image(size.x, size.y, CHANNELS, std::move(data));
 }
 
-// ---------------------------------------------------------------------------------------------
-// Textures
-// ---------------------------------------------------------------------------------------------
 static constexpr SDL_GPUFilter toMinFilter(const ScaleMode mode) noexcept {
     switch (mode) {
     case ScaleMode::nearest:
@@ -366,7 +347,6 @@ static constexpr SDL_GPUSamplerAddressMode toAddressMode(const WrapMode mode) no
     switch (mode) {
     case WrapMode::repeat:          return SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
     case WrapMode::mirrored_repeat: return SDL_GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT;
-    // SDL_GPU has no border color: clamp_to_border falls back to clamp_to_edge.
     default:                        return SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     }
 }
@@ -405,7 +385,6 @@ SDL_GPUSampler* GPUBackend::getSampler(const ScaleMode minFilter, const ScaleMod
 uintptr_t GPUBackend::createTexture(const Image& image, const ScaleMode minFilter,
     const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy)
 {
-    // SDL_GPU has no 3 channel format: RGB is expanded to RGBA.
     SDL_GPUTextureFormat format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
     int channels = 4;
     switch (image.channels) {
@@ -478,9 +457,6 @@ void GPUBackend::destroyTexture(const uintptr_t handle) {
     delete result;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Shaders
-// ---------------------------------------------------------------------------------------------
 SDL_GPUShader* GPUBackend::loadShader(const std::filesystem::path& glslPath,
     const SDL_GPUShaderStage stage, const uint32_t samplers)
 {
@@ -496,7 +472,7 @@ SDL_GPUShader* GPUBackend::loadShader(const std::filesystem::path& glslPath,
     else {
         throw std::runtime_error("SDL_GPU: device supports neither SPIR-V nor DXIL shaders.");
     }
-    const std::filesystem::path path = glslPath.parent_path() / "gpu" / folder / (glslPath.stem().string() + extension);
+    const std::filesystem::path path = glslPath.parent_path().parent_path() / folder / (glslPath.stem().string() + extension);
     std::ifstream file(path, std::ios::binary | std::ios::ate);
     if (!file)
         throw std::runtime_error("SDL_GPU: shader not found: '" + path.string() + "'. Run scripts/compile_shaders.ps1.");
@@ -511,7 +487,7 @@ SDL_GPUShader* GPUBackend::loadShader(const std::filesystem::path& glslPath,
     info.format = format;
     info.stage = stage;
     info.num_samplers = samplers;
-    info.num_uniform_buffers = stage == SDL_GPU_SHADERSTAGE_VERTEX ? 1 : 0; // Vertex: camera view matrix.
+    info.num_uniform_buffers = stage == SDL_GPU_SHADERSTAGE_VERTEX ? 1 : 0;
     SDL_GPUShader* shader = SDL_CreateGPUShader(device, &info);
     if (!shader)
         throw std::runtime_error("SDL_GPU: failed to create shader '" + path.string() + "': " + SDL_GetError());
@@ -534,7 +510,7 @@ uintptr_t GPUBackend::createProgram(const std::filesystem::path& vertexPath,
     SDL_GPUShader* vertexShader = loadShader(vertexPath, SDL_GPU_SHADERSTAGE_VERTEX, 0);
     SDL_GPUShader* fragmentShader = nullptr;
     try {
-        fragmentShader = loadShader(fragmentPath, SDL_GPU_SHADERSTAGE_FRAGMENT, pipeline.fragmentSamplers);
+        fragmentShader = loadShader(fragmentPath, SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
     }
     catch (...) {
         SDL_ReleaseGPUShader(device, vertexShader);
@@ -546,7 +522,6 @@ uintptr_t GPUBackend::createProgram(const std::filesystem::path& vertexPath,
     bufferDescription.pitch = sizeof(Vertex);
     bufferDescription.input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
 
-    // Locations match shaders: 0 position, 1 texcoord, 2 color (BGRA bytes, swizzled in shader), 3 local texcoord.
     SDL_GPUVertexAttribute attributes[4] = {};
     attributes[0] = { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2,     Uint32(offsetof(Vertex, x)) };
     attributes[1] = { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2,     Uint32(offsetof(Vertex, u)) };

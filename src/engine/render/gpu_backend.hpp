@@ -5,18 +5,12 @@
 #include <SDL3/SDL.h>
 #include "render_backend.hpp"
 
-// SDL_GPU backend (Vulkan / Direct3D 12 / Metal, whatever the device was created with).
 //
-// SDL_GPU needs uploads to happen outside of render passes, so draw calls are only recorded while the
-// frame is built. endFrame() uploads all vertices once, replays the recorded draws in render passes
-// (scene -> swapchain, lightmap in between) and presents.
 //
-// Shaders must be precompiled: res/shaders/gpu/spirv/*.spv and res/shaders/gpu/dxil/*.dxil
-// (see scripts/compile_shaders.ps1).
 class GPUBackend final : public RenderBackend {
     struct Texture {
         SDL_GPUTexture* texture = nullptr;
-        SDL_GPUSampler* sampler = nullptr; // Owned by samplerCache.
+        SDL_GPUSampler* sampler = nullptr;
     };
     struct Program {
         SDL_GPUGraphicsPipeline* pipeline = nullptr;
@@ -45,12 +39,11 @@ class GPUBackend final : public RenderBackend {
     SDL_GPUBuffer* indexBuffer = nullptr;
     SDL_GPUBuffer* vertexBuffer = nullptr;
     SDL_GPUTransferBuffer* vertexTransfer = nullptr;
-    uint32_t vertexCapacity = 0; // In bytes.
+    uint32_t vertexCapacity = 0;
     std::map<SamplerKey, SDL_GPUSampler*> samplerCache;
     //
     std::vector<Vertex> frameVertices;
     std::vector<DrawCommand> commands;
-    // Current state.
     RenderTarget target = RenderTarget::screen;
     const Program* program = nullptr;
     const Texture* texture = nullptr;

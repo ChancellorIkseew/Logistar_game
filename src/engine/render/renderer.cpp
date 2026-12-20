@@ -85,7 +85,7 @@ void Renderer::setView(const float scale, const FloatPoint translation) {
 }
 
 void Renderer::clear() {
-    targetLightmap = false; // Every frame starts on the screen.
+    targetLightmap = false;
     backend->beginFrame();
 }
 

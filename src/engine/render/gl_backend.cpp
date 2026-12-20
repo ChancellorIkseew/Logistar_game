@@ -10,20 +10,15 @@
 
 static debug::Logger logger("opengl");
 
-// ---------------------------------------------------------------------------------------------
-// Init / frame
-// ---------------------------------------------------------------------------------------------
 GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
     if (!gladLoadGL())
         throw std::runtime_error("GLAD initialization failed");
 
-    // View uniform buffer.
     glCreateBuffers(1, &uboView);
     glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
     constexpr unsigned int VIEW_SLOT = 0;
     glBindBufferBase(GL_UNIFORM_BUFFER, VIEW_SLOT, uboView);
 
-    // Sprite geometry.
     constexpr GLuint VERTEX_SLOT_0 = 0;
     constexpr GLint COMPONENTS_VEC2 = 2;
     enum Loc : GLuint { position = 0, texcoord = 1, color = 2, local_tex = 3 };
@@ -92,9 +87,6 @@ void GLBackend::resize(const IntPoint size) {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Lightmap
-// ---------------------------------------------------------------------------------------------
 void GLBackend::createLightmap(const IntPoint size) {
     lightmapSize = size;
     glCreateFramebuffers(1, &lightmapFBO);
@@ -127,9 +119,6 @@ void GLBackend::setRenderTarget(const RenderTarget target) {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// State / drawing
-// ---------------------------------------------------------------------------------------------
 static constexpr GLenum toGLBlend(const BlendFactor factor) noexcept {
     switch (factor) {
     case BlendFactor::zero:                return GL_ZERO;
@@ -191,9 +180,6 @@ Image GLBackend::readPixels() {
     return Image(width, height, CHANNELS, std::move(imageData));
 }
 
-// ---------------------------------------------------------------------------------------------
-// Textures
-// ---------------------------------------------------------------------------------------------
 static constexpr GLenum toGLMinFilter(ScaleMode mode) noexcept {
     switch (mode) {
     case ScaleMode::nearest:            return GL_NEAREST;
@@ -291,9 +277,6 @@ void GLBackend::destroyTexture(const uintptr_t texture) {
     glDeleteTextures(1, &id);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Shaders
-// ---------------------------------------------------------------------------------------------
 static GLuint compileShader(const GLenum type, const std::filesystem::path& path) {
     const std::string source = io::readFile(path, io::Log::only_error);
     const char* sourcePtr = source.c_str();

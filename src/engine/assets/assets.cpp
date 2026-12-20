@@ -34,13 +34,12 @@ void Assets::load(Renderer& renderer) {
     loadTextures(atlas, renderer);
     loadSounds(audio);
 
-    auto path = io::folders::RES / "shaders";
-    // Pipeline: source blend, destination blend, renders into lightmap, fragment samplers count.
+    auto path = io::folders::RES / "shaders" / "opengl";
     constexpr BlendFactor SRC = BlendFactor::src_alpha, DST = BlendFactor::one_minus_src_alpha;
-    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline(SRC, DST, false, 2));
+    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline(SRC, DST, false));
     shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl",
-        Pipeline(BlendFactor::one, BlendFactor::one, true, 0));
-    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline(SRC, DST, false, 0));
-    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline(SRC, DST, false, 1));
-    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline(SRC, DST, false, 1));
+        Pipeline(BlendFactor::one, BlendFactor::one, true));
+    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline(SRC, DST, false));
+    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline(SRC, DST, false));
+    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline(SRC, DST, false));
 }

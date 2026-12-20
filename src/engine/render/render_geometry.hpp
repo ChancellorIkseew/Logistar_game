@@ -15,7 +15,6 @@ struct Vertex {
     float tx, ty;   // local coords in texture rect
 };
 
-// CPU-side sprite accumulator. Backend-agnostic: sending vertices to GPU is done by RenderBackend.
 class RenderGeometry {
     std::vector<Vertex> vertexAccumulator;
 public:

@@ -1,7 +1,6 @@
 #pragma once
 #include "render_backend.hpp"
 
-// OpenGL 4.6 Core backend. Requires an active GL context (see OpenGL460Context).
 class GLBackend final : public RenderBackend {
     unsigned int uboView = 0;
     unsigned int vao = 0, vbo = 0, ebo = 0;
