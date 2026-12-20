@@ -5,8 +5,7 @@
 #include "config.hpp"
 #include "engine/math/int_point.hpp"
 #include "engine/render/texture_rect.hpp"
-
-struct Texture2D;
+#include "engine/render/types.hpp"
 
 namespace pw {
     inline constexpr uint32_t INVALID_COLOR = 0xFF'FF'FF'00;
@@ -160,13 +159,13 @@ namespace pw {
 
     void label(ICanvas& c, std::string_view str, LabelProps props = {});
     bool button(ICanvas& c, std::string_view str, ButtonProps props = {}, bool checked = false);
-    void icon(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconProps props = {});
-    bool iconButton(ICanvas& c, TextureRect rect, Texture2D* texture = nullptr, IconButtonProps props = {}, bool checked = false);
+    void icon(ICanvas& c, TextureRect rect, TextureHandle texture = {}, IconProps props = {});
+    bool iconButton(ICanvas& c, TextureRect rect, TextureHandle texture = {}, IconButtonProps props = {}, bool checked = false);
 
     // both return and change in_flag
     bool checkbox(ICanvas& c, bool& flag, CheckboxProps props = {});
     bool namedCheckbox(ICanvas& c, bool& flag, std::string_view str, NamedCheckboxProps props = {});
-    bool iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, Texture2D* texture = nullptr, IconCheckboxProps props = {});
+    bool iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, TextureHandle texture = {}, IconCheckboxProps props = {});
     //void form(Canvas& c, std::string& str, FormProps props = {});
 
     // returns true if value is changed

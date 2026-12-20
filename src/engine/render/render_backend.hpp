@@ -1,0 +1,36 @@
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include "engine/math/int_point.hpp"
+#include "image.hpp"
+#include "render_geometry.hpp"
+#include "types.hpp"
+
+enum class RenderTarget : uint8_t { screen, lightmap };
+
+class RenderBackend {
+public:
+    virtual ~RenderBackend() = default;
+    virtual const char* getName() const = 0;
+    //
+    virtual void resize(const IntPoint size) = 0;
+    virtual void beginFrame() = 0;
+    virtual void endFrame() = 0;
+    //
+    virtual void setRenderTarget(const RenderTarget target) = 0;
+    virtual void setShader(const Shader shader) = 0;
+    virtual void setTexture(const TextureHandle handle) = 0;
+    virtual void setView(const float (&matrix)[16]) = 0;
+    virtual void setScissor(const bool enabled, const IntPoint pos, const IntPoint size) = 0;
+    virtual void drawSprites(const Vertex* vertices, const size_t spriteCount) = 0;
+    //
+    virtual Image readPixels() = 0;
+    //
+    virtual TextureHandle createTexture(const Image& image, const ScaleMode minFilter,
+        const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy) = 0;
+    virtual void destroyTexture(const TextureHandle handle) = 0;
+    virtual Shader createShader(const std::filesystem::path& vertexPath,
+        const std::filesystem::path& fragmentPath, const Pipeline& pipeline) = 0;
+    virtual void destroyShader(const Shader shader) = 0;
+};

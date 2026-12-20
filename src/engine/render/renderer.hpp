@@ -1,25 +1,21 @@
 #pragma once
 #include <cstdint>
 #include <memory>
-#include <optional>
+#include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
-#include "texture_2d.hpp"
 #include "texture_rect.hpp"
+#include "types.hpp"
 
-class LightmapFramebuffer;
-class RenderGeometry;
-class ShaderProgram;
-struct TextureRect;
 struct Image;
+class RenderBackend;
 
 class Renderer {
-    unsigned int uboView = 0;
-    unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
-    unsigned int currentTextureID = 0xFF'FF'FF'FF;
-    std::unique_ptr<RenderGeometry> batchGeometry;
-    std::unique_ptr<LightmapFramebuffer> lightmapFBO;
-    std::optional<Texture2D> atlasTexture;
+    struct Impl;
+    std::unique_ptr<Impl> impl;
+    ShaderHandle currentShader;
+    TextureHandle currentTexture;
+    TextureHandle atlasTexture;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
@@ -27,17 +23,18 @@ class Renderer {
 public:
     Renderer(const IntPoint size);
     ~Renderer();
+    RenderBackend& getBackend();
     //
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void setView(const float scale, const FloatPoint translation);
-    void setShaderProgram(const ShaderProgram& shaderProgram);
+    void setShader(const Shader handle);
     void resize(const IntPoint size);
     //
     void clear();
     void present();
     //
-    void draw(const Texture2D& texture2D, const TextureRect& textureRect,
+    void draw(const TextureHandle texture, const TextureRect& textureRect,
         const FloatPoint position, const FloatPoint size,
         const FloatPoint origin, const float angleRad, const uint32_t color);
 
@@ -51,10 +48,15 @@ public:
     void drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
         const FloatPoint p2, const FloatPoint p3, const uint32_t color);
 
-    void createAtlasTexture(const Image& image);
+    void setAtlasTexture(const TextureHandle handle) { atlasTexture = handle; }
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Image takeScreenshot() const;
+    //
+    TextureHandle createTexture(const Image& image, ScaleMode scaleMode = ScaleMode::nearest,
+        WrapMode wrapMode = WrapMode::repeat, float maxAnisotropy = 16.f);
+    TextureHandle createTexture(const Image& image, ScaleMode minFilter, ScaleMode magFilter,
+        WrapMode wrapMode, float maxAnisotropy);
 private:
     t1_disable_copy_and_move(Renderer)
 };

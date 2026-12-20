@@ -23,11 +23,14 @@ struct OpenGL460Context final : RenderContext {
     int getSDLFlag() const final {
         return SDL_WINDOW_OPENGL;
     }
+    std::string_view getName() const final {
+        return "OpenGL 4.6 Core";
+    }
     ~OpenGL460Context() final {
         if (m_glContext) SDL_GL_DestroyContext(m_glContext);
     }
 private:
-    SDL_GLContext m_glContext;
-    SDL_Window* m_sdlWindow;
+    SDL_GLContext m_glContext = nullptr;
+    SDL_Window* m_sdlWindow = nullptr;
     VSyncMode m_vSyncMode = VSyncMode::synchronized;
 };

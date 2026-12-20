@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 #include <optional>
-#include "engine/render/texture_2d.hpp"
+#include "engine/render/types.hpp"
 #include "game/hspace_grid.hpp"
 #include "game/map.hpp"
 #include "game/path_graph.hpp"
@@ -23,7 +23,7 @@ class Level {
     PathGraph pathGraph;
     PathGraph::SearchWorkspace ws;
     std::vector<PathGraph::StarId> pathFind;
-    std::optional<Texture2D> hsGridVisual;
+    TextureHandle hsGridVisual;
     std::optional<uint16_t> currentStar;
     CamMode camMode = CamMode::galaxy;
     ShipSoA shipSoa;

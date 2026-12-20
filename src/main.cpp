@@ -1,9 +1,9 @@
 ﻿#include "engine.hpp"
 #include "engine/debug/logger.hpp"
-#include "engine/settings/settings.hpp"
 #include "engine/window/input/controls.hpp"
 #include "engine/render/load_png.hpp"
 #include "frontend/localization/localization.hpp"
+#include "settings/settings.hpp"
 
 static debug::Logger logger("main");
 

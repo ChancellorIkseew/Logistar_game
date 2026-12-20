@@ -35,7 +35,7 @@ namespace mh {
         return FloatPoint(std::floor(value.x), std::floor(value.y));
     }
 
-    constexpr float atan(const FloatPoint value) noexcept {
+    inline float atan(const FloatPoint value) noexcept {
         return std::atan2(value.y, value.x);
     }
 

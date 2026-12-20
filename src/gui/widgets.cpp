@@ -35,13 +35,13 @@ IntPoint pw::Row::moveCursor(IntPoint posProp, IntPoint widgetSize) noexcept {
     return pos;
 }
 
-void pw::icon(ICanvas& c, TextureRect rect, Texture2D* texture, IconProps props) {
+void pw::icon(ICanvas& c, TextureRect rect, TextureHandle texture, IconProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
     pwb::drawTexture(rect, texture, pos, size, WHITE);
 }
 
-bool pw::iconButton(ICanvas& c, TextureRect rect, Texture2D* texture, IconButtonProps props, bool checked) {
+bool pw::iconButton(ICanvas& c, TextureRect rect, TextureHandle texture, IconButtonProps props, bool checked) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
     const uint32_t color = checked ? props.colorChecked : pwb::hovered(pos, size) ? props.colorHover : props.colorIdle;
@@ -102,7 +102,7 @@ bool pw::namedCheckbox(ICanvas& c, bool& flag, std::string_view str, NamedCheckb
     return flag;
 }
 
-bool pw::iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, Texture2D* texture, IconCheckboxProps props) {
+bool pw::iconCheckbox(ICanvas& c, bool& flag, TextureRect rect, TextureHandle texture, IconCheckboxProps props) {
     const IntPoint size = countSize(props.size, IntPoint(int(rect.w * global::atlasSize.x), int(rect.h * global::atlasSize.y)));
     const IntPoint pos = c.moveCursor(props.pos, size);
 

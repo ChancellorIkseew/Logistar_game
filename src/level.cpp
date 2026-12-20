@@ -6,7 +6,6 @@
 #include "engine/assets/assets.hpp"
 #include "engine/debug/logger.hpp"
 #include "engine/render/renderer.hpp"
-#include "engine/settings/settings.hpp"
 #include "engine/window/window.hpp"
 #include "engine/window/input/bindnames.hpp"
 #include "frontend/frontend.hpp"
@@ -15,6 +14,7 @@
 #include "game/hspace_moving.hpp"
 #include "game/rspace_moving.hpp"
 #include "game/transit.hpp"
+#include "settings/settings.hpp"
 
 static debug::Logger logger("level");
 
@@ -33,7 +33,7 @@ Level::Level(Engine& engine) : galaxyCamera(Map::MAP_SIZE), systemCamera(Map::MA
     map.loadStars(galaxy_generator::generate(seed, config, Map::MAP_CENTER));
 
     hsGrid.generate(map.allStars());
-    hsGridVisual.emplace(hsGrid.toImage());
+    hsGridVisual = engine.getRenderer().createTexture(hsGrid.toImage());
     
     uint64_t startTime = engine.getWindow().getTimeMs();
     pathGraph.build(map, hsGrid);
@@ -87,12 +87,12 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     galaxyCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     renderer.setView(galaxyCamera.getMapScale(), galaxyCamera.getTranslation());
     if (showHSpaceGrid) {
-        renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
-        renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
+        renderer.setShader(assets.getShaders().uiOneChannel);
+        renderer.draw(hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
             Map::MAP_SIZE, FloatPoint(0, 0), 0.f, 0xFF'FF'FF'FF);
     }
 
-    renderer.setShaderProgram(*assets.getShaders().base);
+    renderer.setShader(assets.getShaders().base);
 
     for (const auto& star : map.allStars()) {
         int size = 1;
@@ -141,7 +141,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(it.pos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
-    renderer.setShaderProgram(*assets.getShaders().ui);
+    renderer.setShader(assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     if (showCoordGrid)
         drawCoordGrid(renderer, galaxyCamera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
@@ -173,7 +173,7 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
         systemCamera.move(window.getInput());
     systemCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     renderer.setView(systemCamera.getMapScale(), systemCamera.getTranslation());
-    renderer.setShaderProgram(*assets.getShaders().base);
+    renderer.setShader(assets.getShaders().base);
     const Star& star = map.getStarByIndex(*currentStar);
     //
     int size = 10;
@@ -192,6 +192,6 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
         if (rsd.inRSpace && rsd.currentStar == *currentStar)
             renderer.drawRect(rsd.localPos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
-    renderer.setShaderProgram(*assets.getShaders().ui);
+    renderer.setShader(assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
 }

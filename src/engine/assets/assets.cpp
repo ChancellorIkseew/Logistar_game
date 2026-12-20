@@ -5,6 +5,7 @@
 #include "engine/io/folders.hpp"
 #include "engine/render/text.hpp"
 #include "engine/render/renderer.hpp"
+#include "engine/render/render_backend.hpp"
 
 static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.clear();
@@ -18,7 +19,7 @@ static void loadTextures(Atlas& atlas, Renderer& renderer) {
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
     atlas.addTexture(String("white_rect"), whiteRect);
 
-    renderer.createAtlasTexture(atlas.build());
+    renderer.setAtlasTexture(renderer.createTexture(atlas.build()));
     renderer.setWhiteRect(atlas.at(String("white_rect")));
     text::setFont(atlas.at(String("vc_latin")), atlas.at(String("vc_cyrilic")), atlas.getSize());
 }
@@ -34,10 +35,11 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     using namespace blend;
-    std::filesystem::path path = "res/shaders";
-    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
-    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
-    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
-    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
+    auto& b = renderer.getBackend();
+    std::filesystem::path path = "res/shaders/opengl";
+    shaders.base = b.createShader(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
+    shaders.lighting = b.createShader(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
+    shaders.star = b.createShader(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
+    shaders.ui = b.createShader(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
+    shaders.uiOneChannel = b.createShader(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
 }

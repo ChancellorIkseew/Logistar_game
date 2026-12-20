@@ -1,7 +1,7 @@
 #include "engine.hpp"
 //
 #include "engine/io/folders.hpp"
-#include "engine/settings/settings.hpp"
+#include "settings/settings.hpp"
 #include "engine/window/opengl460_context.hpp"
 #include "level.hpp"
 #include "frontend/frontend.hpp"
@@ -9,7 +9,7 @@
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
 Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
     context(std::make_unique<OpenGL460Context>()),
-    window(windowTitle, *context, windowSize), renderer(windowSize) { }
+    window(windowTitle, *context, windowSize), renderer(windowSize) {}
 Engine::~Engine() = default;
 
 void Engine::run() {

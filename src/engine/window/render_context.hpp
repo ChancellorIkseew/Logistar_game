@@ -1,7 +1,10 @@
 #pragma once
+#include "string_view"
+#include "engine/math/int_point.hpp"
 
 enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
 struct SDL_Window;
+class RenderBackend;
 
 struct RenderContext {
     RenderContext() = default;
@@ -11,4 +14,5 @@ struct RenderContext {
     virtual void swapBuffers() = 0;
     // Flag must be valid before init!
     virtual int getSDLFlag() const = 0;
+    virtual std::string_view getName() const = 0;
 };
