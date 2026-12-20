@@ -42,8 +42,8 @@ namespace pw {
             return IntPoint(x, y);
         }
 
-        constexpr int fillW() const noexcept { return size.x - padding / 2; }
-        constexpr int fillH() const noexcept { return size.y - padding / 2; }
+        constexpr int fillW() const noexcept { return size.x - padding * 2; }
+        constexpr int fillH() const noexcept { return size.y - padding * 2; }
     };
 
     struct LabelProps {
