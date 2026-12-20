@@ -15,7 +15,8 @@ struct TextureRect;
 struct Image;
 
 class Renderer {
-    std::unique_ptr<RenderBackend> backend;
+    static RenderBackend* currentBackend;
+    std::unique_ptr<RenderBackend> m_backend;
     uintptr_t currentShaderProgram = 0;
     uintptr_t currentTexture = 0;
     std::unique_ptr<RenderGeometry> batchGeometry;
@@ -25,7 +26,8 @@ class Renderer {
     bool targetLightmap = false;
     bool scissorEnabled = false;
 public:
-    Renderer(RenderContext& context, const IntPoint size);
+    static RenderBackend& getBackend();
+    Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size);
     ~Renderer();
     //
     void setScissor(const IntPoint pos, const IntPoint size);
@@ -55,7 +57,6 @@ public:
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Image takeScreenshot() const;
-    const char* getBackendName() const;
 private:
     void flush();
     t1_disable_copy_and_move(Renderer)

@@ -35,8 +35,3 @@ public:
         const std::filesystem::path& fragmentPath, const Pipeline& pipeline) = 0;
     virtual void destroyProgram(const uintptr_t program) = 0;
 };
-
-namespace render {
-    RenderBackend& backend();
-    void setBackend(RenderBackend* backend) noexcept;
-}

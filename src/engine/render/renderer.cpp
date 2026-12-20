@@ -1,7 +1,6 @@
 #include "renderer.hpp"
 //
 #include "engine/debug/logger.hpp"
-#include "engine/window/render_context.hpp"
 #include "image.hpp"
 #include "render_backend.hpp"
 #include "render_geometry.hpp"
@@ -9,44 +8,38 @@
 
 static debug::Logger logger("renderer");
 
-static RenderBackend* currentBackend = nullptr;
+RenderBackend* Renderer::currentBackend = nullptr;
+RenderBackend& Renderer::getBackend() { return *currentBackend; }
 
-RenderBackend& render::backend() { return *currentBackend; }
-void render::setBackend(RenderBackend* backend) noexcept { currentBackend = backend; }
-
-Renderer::Renderer(RenderContext& context, const IntPoint size) : viewportSize(FloatPoint(size.x, size.y)) {
-    backend = context.createBackend(size);
-    render::setBackend(backend.get());
+Renderer::Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size) :
+    viewportSize(FloatPoint(size.x, size.y)), m_backend(std::move(backend)) {
+    currentBackend = m_backend.get();
     batchGeometry = std::make_unique<RenderGeometry>();
-    logger.info("Renderer created, backend: {}", backend->getName());
+    logger.info("Renderer created, backend: {}", m_backend->getName());
 }
 
 Renderer::~Renderer() {
     atlasTexture.reset();
-    render::setBackend(nullptr);
-}
-
-const char* Renderer::getBackendName() const {
-    return backend->getName();
+    currentBackend = nullptr;
 }
 
 void Renderer::flush() {
     if (batchGeometry->empty())
         return;
-    backend->drawSprites(batchGeometry->data(), batchGeometry->spriteCount());
+    m_backend->drawSprites(batchGeometry->data(), batchGeometry->spriteCount());
     batchGeometry->clear();
 }
 
 void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
     flush();
     scissorEnabled = true;
-    backend->setScissor(true, pos, size);
+    m_backend->setScissor(true, pos, size);
 }
 
 void Renderer::resetScissor() {
     flush();
     scissorEnabled = false;
-    backend->setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
+    m_backend->setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
 }
 
 void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
@@ -55,7 +48,7 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     if (pipeline.useLightmap != targetLightmap) {
         flush();
         targetLightmap = pipeline.useLightmap;
-        backend->setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
+        m_backend->setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
         currentTexture = 0;
     }
 
@@ -63,7 +56,7 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
         flush();
         currentShaderProgram = shaderProgram.getHandle();
     }
-    backend->setProgram(currentShaderProgram, pipeline);
+    m_backend->setProgram(currentShaderProgram, pipeline);
 }
 
 void Renderer::setView(const float scale, const FloatPoint translation) {
@@ -82,23 +75,23 @@ void Renderer::setView(const float scale, const FloatPoint translation) {
     view[12] = -1.0f + (-2.0f * translation.x / viewportSize.x) * scale;
     view[13] =  1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
 
-    backend->setView(view);
+    m_backend->setView(view);
 }
 
 void Renderer::clear() {
     targetLightmap = false;
-    backend->beginFrame();
+    m_backend->beginFrame();
 }
 
 void Renderer::present() {
     flush();
-    backend->endFrame();
+    m_backend->endFrame();
 }
 
 void Renderer::resize(const IntPoint size) {
     flush();
     viewportSize = FloatPoint(size.x, size.y);
-    backend->resize(size);
+    m_backend->resize(size);
 }
 
 static inline void prepareDraw(const Texture2D& texture2D, uintptr_t& currentTexture,
@@ -116,7 +109,7 @@ static inline void prepareDraw(const Texture2D& texture2D, uintptr_t& currentTex
 void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {
-    prepareDraw(texture2D, currentTexture, *batchGeometry, *backend, batchGeometry->isFull());
+    prepareDraw(texture2D, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
     batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
@@ -133,7 +126,7 @@ void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
 
 void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
     const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
-    prepareDraw(*atlasTexture, currentTexture, *batchGeometry, *backend, batchGeometry->isFull());
+    prepareDraw(*atlasTexture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
     batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
@@ -143,5 +136,5 @@ void Renderer::createAtlasTexture(const Image& image) {
 }
 
 Image Renderer::takeScreenshot() const {
-    return backend->readPixels();
+    return m_backend->readPixels();
 }

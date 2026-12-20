@@ -1,7 +1,6 @@
 #pragma once
 #include <bit>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <vector>
 #include "config.hpp"
