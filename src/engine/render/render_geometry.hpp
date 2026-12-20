@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdint>
 #include <vector>
-#include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "texture_rect.hpp"
 
@@ -122,6 +121,4 @@ public:
 
         vertexAccumulator.insert(vertexAccumulator.end(), quad, quad + 4);
     }
-private:
-    t1_disable_copy_and_move(RenderGeometry)
 };
