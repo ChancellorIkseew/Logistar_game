@@ -17,6 +17,7 @@ public:
     static struct Display {
         uint64_t fps;
         bool vSync;
+        std::string graphicsApi;
         bool fullscreen;
     } display;
     static struct Gameplay {

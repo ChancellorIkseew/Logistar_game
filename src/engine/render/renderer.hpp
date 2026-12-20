@@ -7,25 +7,25 @@
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
 
-class LightmapFramebuffer;
+class RenderBackend;
 class RenderGeometry;
 class ShaderProgram;
+struct RenderContext;
 struct TextureRect;
 struct Image;
 
 class Renderer {
-    unsigned int uboView = 0;
-    unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
-    unsigned int currentTextureID = 0xFF'FF'FF'FF;
+    std::unique_ptr<RenderBackend> backend;
+    uintptr_t currentShaderProgram = 0;
+    uintptr_t currentTexture = 0;
     std::unique_ptr<RenderGeometry> batchGeometry;
-    std::unique_ptr<LightmapFramebuffer> lightmapFBO;
     std::optional<Texture2D> atlasTexture;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
     bool scissorEnabled = false;
 public:
-    Renderer(const IntPoint size);
+    Renderer(RenderContext& context, const IntPoint size);
     ~Renderer();
     //
     void setScissor(const IntPoint pos, const IntPoint size);
@@ -55,6 +55,8 @@ public:
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Image takeScreenshot() const;
+    const char* getBackendName() const;
 private:
+    void flush();
     t1_disable_copy_and_move(Renderer)
 };

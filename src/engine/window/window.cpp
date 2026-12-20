@@ -23,9 +23,9 @@ Window::Window(const std::string_view title, RenderContext& context, const IntPo
         const std::string error = SDL_GetError();
         SDL_DestroyWindow(sdlWindow);
         SDL_Quit();
-        throw std::runtime_error("SDL_CreateWindow Error: " + error);
+        throw std::runtime_error("Render context init error: " + error);
     }
-    logger.info("Window created {}x{}, OpenGL 4.6 Core context ready.", int(size.x), int(size.y));
+    logger.info("Window created {}x{}, {} context ready.", int(size.x), int(size.y), context.getName());
 }
 
 Window::~Window() {

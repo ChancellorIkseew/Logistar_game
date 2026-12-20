@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <filesystem>
 #include "config.hpp"
 
@@ -19,19 +20,23 @@ struct Pipeline {
     Blend srcBlend = blend::SRC_ALPHA;
     Blend dstBlend = blend::ONE_MINUS_SRC_ALPHA;
     bool useLightmap = false;
+
+    constexpr Pipeline() = default;
+    constexpr Pipeline(const Blend src, const Blend dst, const bool lightmap) :
+        srcBlend(src), dstBlend(dst), useLightmap(lightmap) {}
 };
 
 namespace fs = std::filesystem;
 
 class ShaderProgram {
     Pipeline pipeline;
-    unsigned int programID = 0;
+    uintptr_t handle = 0;
 public:
     ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline);
     ~ShaderProgram();
     //
-    unsigned int getID() const { return programID; }
-    Pipeline getPipeline() const { return pipeline; }
+    uintptr_t getHandle() const noexcept { return handle; }
+    Pipeline getPipeline() const noexcept { return pipeline; }
 private:
     t1_disable_copy_and_move(ShaderProgram)
 };
