@@ -2,56 +2,73 @@
 //
 #include "engine/debug/logger.hpp"
 #include "image.hpp"
-#include "render_backend.hpp"
+#include "gl_backend.hpp"
 #include "render_geometry.hpp"
 
 static debug::Logger logger("renderer");
 
+struct Renderer::Impl {
+    GLBackend backend;
+    RenderGeometry batchGeometry;
+    Impl(IntPoint size) : backend(size) {}
+    void flush() {
+        if (batchGeometry.empty())
+            return;
+        backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
+        batchGeometry.clear();
+    }
+    void prepareDraw(const TextureHandle texture, TextureHandle& currentTexture) {
+        if (texture != currentTexture || batchGeometry.isFull()) {
+            if (!batchGeometry.empty()) {
+                backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
+                batchGeometry.clear();
+            }
+            currentTexture = texture;
+            backend.setTexture(currentTexture);
+        }
+    }
+};
+
 Renderer::~Renderer() = default;
 Renderer::Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size) :
-    viewportSize(FloatPoint(size.x, size.y)), m_backend(std::move(backend)) {
-    batchGeometry = std::make_unique<RenderGeometry>();
-    logger.info("Renderer created, backend: {}", m_backend->getName());
+    viewportSize(FloatPoint(size.x, size.y)) {
+    impl = std::make_unique<Renderer::Impl>(size);
+    logger.info("Renderer created, backend: {}", impl->backend.getName());
 }
 
-void Renderer::flush() {
-    if (batchGeometry->empty())
-        return;
-    m_backend->drawSprites(batchGeometry->data(), batchGeometry->spriteCount());
-    batchGeometry->clear();
-}
+RenderBackend& Renderer::getBackend() { return impl->backend; }
 
 void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
-    flush();
+    impl->flush();
     scissorEnabled = true;
-    m_backend->setScissor(true, pos, size);
+    impl->backend.setScissor(true, pos, size);
 }
 
 void Renderer::resetScissor() {
-    flush();
+    impl->flush();
     scissorEnabled = false;
-    m_backend->setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
+    impl->backend.setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
 }
 
 void Renderer::setShader(const Shader shader) {
     const Pipeline pipeline = shader.pipeline;
 
     if (pipeline.useLightmap != targetLightmap) {
-        flush();
+        impl->flush();
         targetLightmap = pipeline.useLightmap;
-        m_backend->setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
+        impl->backend.setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
         currentTexture.v = 0;
     }
 
     if (shader.handle != currentShader) {
-        flush();
+        impl->flush();
         currentShader = shader.handle;
     }
-    m_backend->setShader(shader);
+    impl->backend.setShader(shader);
 }
 
 void Renderer::setView(const float scale, const FloatPoint translation) {
-    flush();
+    impl->flush();
     float view[16] = {
         1.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.0f,
@@ -66,23 +83,23 @@ void Renderer::setView(const float scale, const FloatPoint translation) {
     view[12] = -1.0f + (-2.0f * translation.x / viewportSize.x) * scale;
     view[13] =  1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
 
-    m_backend->setView(view);
+    impl->backend.setView(view);
 }
 
 void Renderer::clear() {
     targetLightmap = false;
-    m_backend->beginFrame();
+    impl->backend.beginFrame();
 }
 
 void Renderer::present() {
-    flush();
-    m_backend->endFrame();
+    impl->flush();
+    impl->backend.endFrame();
 }
 
 void Renderer::resize(const IntPoint size) {
-    flush();
+    impl->flush();
     viewportSize = FloatPoint(size.x, size.y);
-    m_backend->resize(size);
+    impl->backend.resize(size);
 }
 
 static inline void prepareDraw(const TextureHandle texture, TextureHandle& currentTexture,
@@ -100,8 +117,8 @@ static inline void prepareDraw(const TextureHandle texture, TextureHandle& curre
 void Renderer::draw(const TextureHandle texture, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color) {
-    prepareDraw(texture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
-    batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
+    impl->prepareDraw(texture, currentTexture);
+    impl->batchGeometry.addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::draw(const TextureRect& textureRect,
@@ -117,20 +134,20 @@ void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
 
 void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
     const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
-    prepareDraw(atlasTexture, currentTexture, *batchGeometry, *m_backend, batchGeometry->isFull());
-    batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
+    impl->prepareDraw(atlasTexture, currentTexture);
+    impl->batchGeometry.addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
 Image Renderer::takeScreenshot() const {
-    return m_backend->readPixels();
+    return impl->backend.readPixels();
 }
 
 TextureHandle Renderer::createTexture(const Image& image, ScaleMode scaleMode,
     WrapMode wrapMode, float maxAnisotropy) {
-    return m_backend->createTexture(image, scaleMode, scaleMode, wrapMode, maxAnisotropy);
+    return impl->backend.createTexture(image, scaleMode, scaleMode, wrapMode, maxAnisotropy);
 }
 
 TextureHandle Renderer::createTexture(const Image& image, ScaleMode minFilter, ScaleMode magFilter,
     WrapMode wrapMode, float maxAnisotropy) {
-    return m_backend->createTexture(image, minFilter, magFilter, wrapMode, maxAnisotropy);
+    return impl->backend.createTexture(image, minFilter, magFilter, wrapMode, maxAnisotropy);
 }

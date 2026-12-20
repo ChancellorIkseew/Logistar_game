@@ -7,19 +7,15 @@
 #include "texture_rect.hpp"
 #include "types.hpp"
 
-class RenderBackend;
-class RenderGeometry;
-struct RenderContext;
-struct Shader;
-struct TextureRect;
 struct Image;
+class RenderBackend;
 
 class Renderer {
-    std::unique_ptr<RenderBackend> m_backend;
+    struct Impl;
+    std::unique_ptr<Impl> impl;
     ShaderHandle currentShader;
     TextureHandle currentTexture;
     TextureHandle atlasTexture;
-    std::unique_ptr<RenderGeometry> batchGeometry;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
@@ -27,7 +23,7 @@ class Renderer {
 public:
     Renderer(std::unique_ptr<RenderBackend> backend, const IntPoint size);
     ~Renderer();
-    RenderBackend& getBackend() { return *m_backend; }
+    RenderBackend& getBackend();
     //
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
@@ -62,6 +58,5 @@ public:
     TextureHandle createTexture(const Image& image, ScaleMode minFilter, ScaleMode magFilter,
         WrapMode wrapMode, float maxAnisotropy);
 private:
-    void flush();
     t1_disable_copy_and_move(Renderer)
 };
