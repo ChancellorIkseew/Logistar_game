@@ -29,7 +29,7 @@ public:
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void drawSprites(const Vertex* vertices, const size_t spriteCount);
-    Image readPixels();
+    Image readPixels() const;
 private:
     void createLightmap(const IntPoint size);
     void destroyLightmap();

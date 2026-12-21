@@ -151,7 +151,7 @@ void GLBackend::drawSprites(const Vertex* vertices, const size_t spriteCount) {
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(spriteCount * 6), GL_UNSIGNED_INT, nullptr);
 }
 
-Image GLBackend::readPixels() {
+Image GLBackend::readPixels() const {
     const int width = viewportSize.x;
     const int height = viewportSize.y;
     constexpr int CHANNELS = 4;
