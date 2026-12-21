@@ -8,6 +8,7 @@
 #include "render_geometry.hpp"
 
 static debug::Logger logger("opengl");
+static constexpr GLintptr ZERO_OFFSET = 0;
 
 enum TextureUnit : GLuint { screen = 0, lightmap = 1 };
 enum Uniform : GLuint { view = 0, time_seconds = 1, count };
@@ -24,7 +25,6 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
 
     constexpr GLuint VERTEX_SLOT_0 = 0;
     constexpr GLint COMPONENTS_VEC2 = 2;
-    constexpr GLint BUFFER_OFFSET = 0;
     enum Loc : GLuint { position = 0, texcoord = 1, color = 2, local_tex = 3 };
 
     glCreateVertexArrays(1, &vao);
@@ -34,7 +34,7 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
     glNamedBufferStorage(vbo, RenderGeometry::MAX_VERTICES * sizeof(Vertex), nullptr, GL_DYNAMIC_STORAGE_BIT);
     glNamedBufferStorage(ebo, RenderGeometry::MAX_INDICES * sizeof(unsigned int), nullptr, GL_DYNAMIC_STORAGE_BIT);
 
-    glVertexArrayVertexBuffer(vao, VERTEX_SLOT_0, vbo, BUFFER_OFFSET, sizeof(Vertex));
+    glVertexArrayVertexBuffer(vao, VERTEX_SLOT_0, vbo, ZERO_OFFSET, sizeof(Vertex));
     glVertexArrayElementBuffer(vao, ebo);
 
     glEnableVertexArrayAttrib(vao, Loc::position);
@@ -60,7 +60,7 @@ GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
         indices.insert(indices.end(), { offset + 0, offset + 1, offset + 2, offset + 3, offset + 0, offset + 2 });
         offset += 4;
     }
-    glNamedBufferSubData(ebo, 0, indices.size() * sizeof(unsigned int), indices.data());
+    glNamedBufferSubData(ebo, ZERO_OFFSET, indices.size() * sizeof(unsigned int), indices.data());
     glBindVertexArray(vao);
 
     createLightmap(size);
@@ -134,12 +134,10 @@ void GLBackend::setTexture(const GLuint handle) {
 }
 
 void GLBackend::setView(const float (&matrix)[16]) {
-    constexpr GLintptr OFFSET = 0;
-    glNamedBufferSubData(ubos[Uniform::view], OFFSET, sizeof(matrix), matrix);
+    glNamedBufferSubData(ubos[Uniform::view], ZERO_OFFSET, sizeof(matrix), matrix);
 }
 void GLBackend::setTime(const float seconds) {
-    constexpr GLintptr OFFSET = 0;
-    glNamedBufferSubData(ubos[Uniform::time_seconds], OFFSET, sizeof(seconds), &seconds);
+    glNamedBufferSubData(ubos[Uniform::time_seconds], ZERO_OFFSET, sizeof(seconds), &seconds);
 }
 
 void GLBackend::setScissor(const IntPoint pos, const IntPoint size) {
