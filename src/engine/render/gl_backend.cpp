@@ -137,12 +137,13 @@ void GLBackend::setView(const float (&matrix)[16]) {
     glNamedBufferSubData(uboView, OFFSET, sizeof(matrix), matrix);
 }
 
-void GLBackend::setScissor(const bool enabled, const IntPoint pos, const IntPoint size) {
-    if (!enabled)
-        return glDisable(GL_SCISSOR_TEST);
+void GLBackend::setScissor(const IntPoint pos, const IntPoint size) {
     glEnable(GL_SCISSOR_TEST);
     const int glPosY = viewportSize.y - (pos.y + size.y);
     glScissor(pos.x, glPosY, size.x, size.y);
+}
+void GLBackend::resetScissor() {
+    return glDisable(GL_SCISSOR_TEST);
 }
 
 void GLBackend::drawSprites(const Vertex* vertices, const size_t spriteCount) {

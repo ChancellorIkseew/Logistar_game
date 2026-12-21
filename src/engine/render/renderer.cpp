@@ -34,14 +34,12 @@ Renderer::Renderer(const IntPoint size) :
 
 void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
     impl->flush();
-    scissorEnabled = true;
-    impl->backend.setScissor(true, pos, size);
+    impl->backend.setScissor(pos, size);
 }
 
 void Renderer::resetScissor() {
     impl->flush();
-    scissorEnabled = false;
-    impl->backend.setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
+    impl->backend.resetScissor();
 }
 
 void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {

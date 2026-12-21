@@ -26,7 +26,8 @@ public:
     void setShader(const GLuint handle, const GLenum srcBlend, const GLenum dstBlend);
     void setTexture(const GLuint handle);
     void setView(const float (&matrix)[16]);
-    void setScissor(const bool enabled, const IntPoint pos, const IntPoint size);
+    void setScissor(const IntPoint pos, const IntPoint size);
+    void resetScissor();
     void drawSprites(const Vertex* vertices, const size_t spriteCount);
     Image readPixels();
 private:

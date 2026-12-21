@@ -16,7 +16,6 @@ class Renderer {
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
-    bool scissorEnabled = false;
 public:
     Renderer(const IntPoint size);
     ~Renderer();
