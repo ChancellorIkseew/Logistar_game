@@ -1,80 +1,69 @@
 #include "renderer.hpp"
 //
-#include <stdexcept>
-#include <glad/glad.h>
-#include "engine/debug/logger.hpp"
-#include "framebuffer.hpp"
+#include <optional>
 #include "image.hpp"
+#include "gl_backend.hpp"
 #include "render_geometry.hpp"
-#include "shader_program.hpp"
 
-static debug::Logger logger("renderer");
+struct Renderer::Impl {
+    GLBackend backend;
+    RenderGeometry batchGeometry;
+    std::optional<Texture2D> atlasTexture;
+    GLuint currentShader;
+    GLuint currentTexture;
 
-Renderer::Renderer(const IntPoint size) : viewportSize(FloatPoint(size.x, size.y)) {
-    if (!gladLoadGL())
-        throw std::runtime_error("GLAD initialization failed");
+    Impl(IntPoint size) : backend(size) {}
+    void flush() {
+        if (batchGeometry.empty())
+            return;
+        backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
+        batchGeometry.clear();
+    }
+    void prepareDraw(const Texture2D& texture2D) {
+        if (texture2D.getHandle() == currentTexture && !batchGeometry.full())
+            return;
+        flush();
+        currentTexture = texture2D.getHandle();
+        backend.setTexture(currentTexture);
+    }
+};
 
-    batchGeometry = std::make_unique<RenderGeometry>();
-    lightmapFBO = std::make_unique<LightmapFramebuffer>(size);
-
-    glCreateBuffers(1, &uboView);
-    glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
-    constexpr unsigned int SLOT = 0;
-    glBindBufferBase(GL_UNIFORM_BUFFER, SLOT, uboView);
-    logger.info("GLAD initialized, renderer created");
-}
-
-Renderer::~Renderer() {
-    if (uboView != 0)
-        glDeleteBuffers(1, &uboView);
-}
+Renderer::~Renderer() = default;
+Renderer::Renderer(const IntPoint size) :
+    viewportSize(mh::toFloat(size)), impl(std::make_unique<Renderer::Impl>(size)) {}
 
 void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
-    batchGeometry->flush();
-    if (!scissorEnabled) {
-        glEnable(GL_SCISSOR_TEST);
-        scissorEnabled = true;
-    }
-    const int glPosY = static_cast<int>(viewportSize.y) - (pos.y + size.y);
-    glScissor(pos.x, glPosY, size.x, size.y);
+    impl->flush();
+    scissorEnabled = true;
+    impl->backend.setScissor(true, pos, size);
 }
 
 void Renderer::resetScissor() {
-    batchGeometry->flush();
-    glDisable(GL_SCISSOR_TEST);
+    impl->flush();
     scissorEnabled = false;
+    impl->backend.setScissor(false, IntPoint(0, 0), IntPoint(0, 0));
 }
 
 void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     const Pipeline pipeline = shaderProgram.getPipeline();
-
+    const unsigned int handle = shaderProgram.getHandle();
     if (pipeline.useLightmap != targetLightmap) {
-        batchGeometry->flush();
+        impl->flush();
         targetLightmap = pipeline.useLightmap;
-        if (targetLightmap) {
-            lightmapFBO->bindForRender();
-            glClear(GL_COLOR_BUFFER_BIT);
-        }
-        else {
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            glBindTextureUnit(1, lightmapFBO->getTextureID());
-        }
-        currentTextureID = 0;
+        impl->backend.setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
+        impl->currentTexture = 0;
     }
 
-    if (shaderProgram.getID() != currentShaderProgramID) {
-        batchGeometry->flush();
-        currentShaderProgramID = shaderProgram.getID();
-        glUseProgram(currentShaderProgramID);
+    if (handle != impl->currentShader) {
+        impl->flush();
+        impl->currentShader = handle;
     }
-
-    glEnable(GL_BLEND);
-    glBlendFunc(pipeline.srcBlend.v, pipeline.dstBlend.v);
+    impl->backend.setShader(handle, pipeline.srcBlend.v, pipeline.dstBlend.v);
 }
 
 void Renderer::setView(const float scale, const FloatPoint translation) {
-    batchGeometry->flush();
-    GLfloat view[16] = {
+    impl->flush();
+    float view[16] = {
         1.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 1.0f, 0.0f,
@@ -88,87 +77,55 @@ void Renderer::setView(const float scale, const FloatPoint translation) {
     view[12] = -1.0f + (-2.0f * translation.x / viewportSize.x) * scale;
     view[13] =  1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
 
-    glNamedBufferSubData(uboView, 0, sizeof(view), view);
+    impl->backend.setView(view);
 }
 
 void Renderer::clear() {
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    targetLightmap = false;
+    impl->backend.beginFrame();
 }
 
 void Renderer::present() {
-    batchGeometry->flush();
+    impl->flush();
 }
 
 void Renderer::resize(const IntPoint size) {
+    impl->flush();
     viewportSize = FloatPoint(size.x, size.y);
-    glViewport(0, 0, size.x, size.y);
-    if (lightmapFBO)
-        lightmapFBO->resize(size);
-}
-
-static inline void prepareDraw(const Texture2D& texture2D, unsigned int& currentTextureID, RenderGeometry& batchGeometry) {
-    if (texture2D.getID() != currentTextureID || batchGeometry.isFull()) {
-        batchGeometry.flush();
-        currentTextureID = texture2D.getID();
-        constexpr unsigned int SLOT = 0;
-        glBindTextureUnit(SLOT, currentTextureID);
-    }
+    impl->backend.resize(size);
 }
 
 void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    prepareDraw(texture2D, currentTextureID, *batchGeometry);
-    batchGeometry->addQuad(textureRect, position, size, origin, angleRad, color);
+    impl->prepareDraw(texture2D);
+    impl->batchGeometry.addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::draw(const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    draw(*atlasTexture, textureRect, position, size, origin, angleRad, color);
+    draw(*impl->atlasTexture, textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    draw(*atlasTexture, whiteRect, position, size, origin, angleRad, color);
+    draw(*impl->atlasTexture, whiteRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
     const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
-    prepareDraw(*atlasTexture, currentTextureID, *batchGeometry);
-    batchGeometry->addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
+    impl->prepareDraw(*impl->atlasTexture);
+    impl->batchGeometry.addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
 void Renderer::createAtlasTexture(const Image& image) {
-    if (image.valid())
-        atlasTexture.emplace(image);
+    if (image.valid()) impl->atlasTexture.emplace(image);
 }
 
 Image Renderer::takeScreenshot() const {
-    const int width = static_cast<int>(viewportSize.x);
-    const int height = static_cast<int>(viewportSize.y);
-    constexpr int CHANNELS = 4;
-    std::vector<uint8_t> imageData(width * height * CHANNELS);
-
-    constexpr int SCREEN_BUFFER = 0;
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, SCREEN_BUFFER);
-    GLint oldAlignment;
-    glGetIntegerv(GL_PACK_ALIGNMENT, &oldAlignment);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, imageData.data());
-    glPixelStorei(GL_PACK_ALIGNMENT, oldAlignment);
-    //
-    const size_t rowBytes = size_t(width) * CHANNELS;
-    uint8_t* pixels = imageData.data();
-    //
-    for (int i = 0; i < height / 2; ++i) {
-        uint8_t* topRow = pixels + size_t(i) * rowBytes;
-        uint8_t* bottomRow = pixels + size_t(height - 1 - i) * rowBytes;
-        std::swap_ranges(topRow, topRow + rowBytes, bottomRow);
-    }
-    return Image(width, height, CHANNELS, std::move(imageData));
+    return impl->backend.readPixels();
 }

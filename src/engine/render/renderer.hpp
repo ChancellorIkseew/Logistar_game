@@ -1,25 +1,18 @@
 #pragma once
 #include <cstdint>
 #include <memory>
-#include <optional>
+#include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
 
-class LightmapFramebuffer;
-class RenderGeometry;
 class ShaderProgram;
-struct TextureRect;
 struct Image;
 
 class Renderer {
-    unsigned int uboView = 0;
-    unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
-    unsigned int currentTextureID = 0xFF'FF'FF'FF;
-    std::unique_ptr<RenderGeometry> batchGeometry;
-    std::unique_ptr<LightmapFramebuffer> lightmapFBO;
-    std::optional<Texture2D> atlasTexture;
+    struct Impl;
+    std::unique_ptr<Impl> impl;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
     bool targetLightmap = false;
