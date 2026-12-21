@@ -2,7 +2,7 @@
 #include <bit>
 #include <cmath>
 #include <cstdint>
-#include <vector>
+#include "engine/custom_stl/inplace_vector.hpp"
 #include "engine/math/float_point.hpp"
 #include "texture_rect.hpp"
 
@@ -14,18 +14,17 @@ struct Vertex {
 };
 
 class RenderGeometry {
-    std::vector<Vertex> vertexAccumulator;
 public:
     static constexpr size_t MAX_SPRITES = 10000;
     static constexpr size_t MAX_VERTICES = MAX_SPRITES * 4;
     static constexpr size_t MAX_INDICES = MAX_SPRITES * 6;
-
-    RenderGeometry() {
-        vertexAccumulator.reserve(MAX_VERTICES);
-    }
+private:
+    InplaceVector<Vertex, MAX_VERTICES> vertexAccumulator;
+public:
+    RenderGeometry() = default;
 
     bool full() const noexcept {
-        return vertexAccumulator.size() >= MAX_VERTICES;
+        return vertexAccumulator.full();
     }
     bool empty() const noexcept {
         return vertexAccumulator.empty();
@@ -71,7 +70,10 @@ public:
         quad[2].tx = p2.x; quad[2].ty = p2.y; // in texture rect.
         quad[3].tx = p3.x; quad[3].ty = p3.y;
 
-        vertexAccumulator.insert(vertexAccumulator.end(), quad, quad + 4);
+        vertexAccumulator.push_back(quad[0]);
+        vertexAccumulator.push_back(quad[1]);
+        vertexAccumulator.push_back(quad[2]);
+        vertexAccumulator.push_back(quad[3]);
     }
 
     void addQuad(const TextureRect& textureRect,
@@ -119,6 +121,9 @@ public:
         quad[2].tx = size.x; quad[2].ty = size.y;
         quad[3].tx = 0.f;    quad[3].ty = size.y;
 
-        vertexAccumulator.insert(vertexAccumulator.end(), quad, quad + 4);
+        vertexAccumulator.push_back(quad[0]);
+        vertexAccumulator.push_back(quad[1]);
+        vertexAccumulator.push_back(quad[2]);
+        vertexAccumulator.push_back(quad[3]);
     }
 };
