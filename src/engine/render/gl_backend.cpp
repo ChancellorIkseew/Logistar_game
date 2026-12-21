@@ -9,14 +9,16 @@
 
 static debug::Logger logger("opengl");
 
+enum TextureUnit : GLuint { screen = 0, lightmap = 1 };
+enum UniformSlot : GLuint { view = 0 };
+
 GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
     if (!gladLoadGL())
         throw std::runtime_error("GLAD initialization failed");
 
     glCreateBuffers(1, &uboView);
     glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
-    constexpr unsigned int VIEW_SLOT = 0;
-    glBindBufferBase(GL_UNIFORM_BUFFER, VIEW_SLOT, uboView);
+    glBindBufferBase(GL_UNIFORM_BUFFER, UniformSlot::view, uboView);
 
     constexpr GLuint VERTEX_SLOT_0 = 0;
     constexpr GLint COMPONENTS_VEC2 = 2;
@@ -101,6 +103,7 @@ void GLBackend::createLightmap(const IntPoint size) {
     glNamedFramebufferTexture(lightmapFBO, GL_COLOR_ATTACHMENT0, lightmapTexture, MIPMAP_LEVEL);
     if (glCheckNamedFramebufferStatus(lightmapFBO, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         throw std::runtime_error("Framebuffer is not complete!");
+    glBindTextureUnit(TextureUnit::lightmap, lightmapTexture);
 }
 
 void GLBackend::destroyLightmap() {
@@ -111,13 +114,11 @@ void GLBackend::destroyLightmap() {
 }
 
 void GLBackend::setRenderTarget(const RenderTarget target) {
+    if (target == RenderTarget::screen)
+        glBindFramebuffer(GL_FRAMEBUFFER, SCREEN_FBO);
     if (target == RenderTarget::lightmap) {
         glBindFramebuffer(GL_FRAMEBUFFER, lightmapFBO);
         glClear(GL_COLOR_BUFFER_BIT);
-    }
-    else {
-        glBindFramebuffer(GL_FRAMEBUFFER, SCREEN_FBO);
-        glBindTextureUnit(1, lightmapTexture);
     }
 }
 
@@ -128,8 +129,7 @@ void GLBackend::setShader(const GLuint handle, const GLenum srcBlend, const GLen
 }
 
 void GLBackend::setTexture(const GLuint handle) {
-    constexpr GLuint SLOT = 0;
-    glBindTextureUnit(SLOT, handle);
+    glBindTextureUnit(TextureUnit::screen, handle);
 }
 
 void GLBackend::setView(const float (&matrix)[16]) {
