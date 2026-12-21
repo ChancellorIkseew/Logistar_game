@@ -21,6 +21,7 @@ void Engine::run() {
         if (window.justResized())
             renderer.resize(window.getSize());
         renderer.clear();
+        renderer.setTime(float(window.getTimeMs() % 3'600'000) / 1000.f);
         if (level) {
             level->update();
             frontend::update(*this);

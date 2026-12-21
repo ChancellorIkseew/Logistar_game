@@ -23,6 +23,7 @@ public:
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void setView(const float scale, const FloatPoint translation);
+    void setTime(const float seconds);
     void setShaderProgram(const ShaderProgram& shaderProgram);
     void resize(const IntPoint size);
     //

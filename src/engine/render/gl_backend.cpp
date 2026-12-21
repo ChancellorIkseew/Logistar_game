@@ -10,15 +10,17 @@
 static debug::Logger logger("opengl");
 
 enum TextureUnit : GLuint { screen = 0, lightmap = 1 };
-enum UniformSlot : GLuint { view = 0 };
+enum Uniform : GLuint { view = 0, time_seconds = 1, count };
 
 GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
     if (!gladLoadGL())
         throw std::runtime_error("GLAD initialization failed");
 
-    glCreateBuffers(1, &uboView);
-    glNamedBufferData(uboView, sizeof(float[16]), nullptr, GL_DYNAMIC_DRAW);
-    glBindBufferBase(GL_UNIFORM_BUFFER, UniformSlot::view, uboView);
+    static_assert(Uniform::count == UNIFORMS_COUNT);
+    glCreateBuffers(UNIFORMS_COUNT, ubos);
+    glNamedBufferStorage(ubos[Uniform::view], sizeof(float[16]), nullptr, GL_DYNAMIC_STORAGE_BIT);
+    glNamedBufferStorage(ubos[Uniform::time_seconds], sizeof(float[4]),  nullptr, GL_DYNAMIC_STORAGE_BIT);
+    glBindBuffersBase(GL_UNIFORM_BUFFER, Uniform::view, UNIFORMS_COUNT, ubos);
 
     constexpr GLuint VERTEX_SLOT_0 = 0;
     constexpr GLint COMPONENTS_VEC2 = 2;
@@ -70,8 +72,7 @@ GLBackend::~GLBackend() {
     glDeleteBuffers(1, &ebo);
     glDeleteBuffers(1, &vbo);
     glDeleteVertexArrays(1, &vao);
-    if (uboView != 0)
-        glDeleteBuffers(1, &uboView);
+    glDeleteBuffers(UNIFORMS_COUNT, ubos);
 }
 
 void GLBackend::beginFrame() {
@@ -134,7 +135,11 @@ void GLBackend::setTexture(const GLuint handle) {
 
 void GLBackend::setView(const float (&matrix)[16]) {
     constexpr GLintptr OFFSET = 0;
-    glNamedBufferSubData(uboView, OFFSET, sizeof(matrix), matrix);
+    glNamedBufferSubData(ubos[Uniform::view], OFFSET, sizeof(matrix), matrix);
+}
+void GLBackend::setTime(const float seconds) {
+    constexpr GLintptr OFFSET = 0;
+    glNamedBufferSubData(ubos[Uniform::time_seconds], OFFSET, sizeof(seconds), &seconds);
 }
 
 void GLBackend::setScissor(const IntPoint pos, const IntPoint size) {

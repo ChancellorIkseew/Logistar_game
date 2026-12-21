@@ -78,6 +78,10 @@ void Renderer::setView(const float scale, const FloatPoint translation) {
     impl->backend.setView(view);
 }
 
+void Renderer::setTime(const float seconds) {
+    impl->backend.setTime(seconds);
+}
+
 void Renderer::clear() {
     targetLightmap = false;
     impl->backend.beginFrame();

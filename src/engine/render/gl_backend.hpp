@@ -11,7 +11,8 @@ enum class RenderTarget { screen, lightmap };
 
 class GLBackend {
     static constexpr GLuint SCREEN_FBO = 0;
-    GLuint uboView = 0;
+    static constexpr GLsizei UNIFORMS_COUNT = 2;
+    GLuint ubos[UNIFORMS_COUNT];
     GLuint vao = 0, vbo = 0, ebo = 0;
     GLuint lightmapFBO = 0, lightmapTexture = 0;
     IntPoint viewportSize;
@@ -26,6 +27,7 @@ public:
     void setShader(const GLuint handle, const GLenum srcBlend, const GLenum dstBlend);
     void setTexture(const GLuint handle);
     void setView(const float (&matrix)[16]);
+    void setTime(const float seconds);
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void drawSprites(const Vertex* vertices, const size_t spriteCount);
