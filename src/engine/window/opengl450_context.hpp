@@ -2,7 +2,7 @@
 #include "render_context.hpp"
 #include <SDL3/SDL.h>
 
-struct OpenGL460Context final : RenderContext {
+struct OpenGL450Context final : RenderContext {
     bool init(SDL_Window* sdlWindow) final {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
@@ -23,7 +23,7 @@ struct OpenGL460Context final : RenderContext {
     int getSDLFlag() const final {
         return SDL_WINDOW_OPENGL;
     }
-    ~OpenGL460Context() final {
+    ~OpenGL450Context() final {
         if (m_glContext) SDL_GL_DestroyContext(m_glContext);
     }
 private:
