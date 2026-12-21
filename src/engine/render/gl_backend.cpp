@@ -113,8 +113,8 @@ void GLBackend::createLightmap(const IntPoint size) {
 }
 
 void GLBackend::destroyLightmap() {
-    if (lightmapFBO) glDeleteFramebuffers(1, &lightmapFBO);
-    if (lightmapTexture) glDeleteTextures(1, &lightmapTexture);
+    glDeleteFramebuffers(1, &lightmapFBO);
+    glDeleteTextures(1, &lightmapTexture);
     lightmapFBO = 0;
     lightmapTexture = 0;
 }
@@ -151,11 +151,11 @@ void GLBackend::setScissor(const IntPoint pos, const IntPoint size) {
     glScissor(pos.x, glPosY, size.x, size.y);
 }
 void GLBackend::resetScissor() {
-    return glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_SCISSOR_TEST);
 }
 
 void GLBackend::drawSprites(const Vertex* vertices, const size_t spriteCount) {
-    glNamedBufferSubData(vbo, 0, spriteCount * 4 * sizeof(Vertex), vertices);
+    glNamedBufferSubData(vbo, ZERO_OFFSET, spriteCount * 4 * sizeof(Vertex), vertices);
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(spriteCount * 6), GL_UNSIGNED_INT, nullptr);
 }
 
@@ -277,7 +277,7 @@ GLuint gl::createTexture(const Image& image, const ScaleMode minFilter,
 }
 
 void gl::destroyTexture(const GLuint handle) {
-    if (handle != 0) glDeleteTextures(1, &handle);
+    glDeleteTextures(1, &handle);
 }
 
 static GLuint compileShader(const GLenum type, const std::filesystem::path& path) {
@@ -321,5 +321,5 @@ GLuint gl::createShader(const std::filesystem::path& vertexPath, const std::file
 }
 
 void gl::destroyShader(const GLuint handle) {
-    if (handle != 0) glDeleteProgram(handle);
+    glDeleteProgram(handle);
 }
