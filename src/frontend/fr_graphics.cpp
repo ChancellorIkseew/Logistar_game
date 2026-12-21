@@ -1,11 +1,11 @@
 #include "frontend.hpp"
 //
 #include "engine.hpp"
-#include "settings/settings.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "level.hpp"
 #include "localization/localization.hpp"
+#include "settings/settings.hpp"
 
 static void applyDraft(Settings::Display& draft, Engine& engine) {
     Settings::display = draft;

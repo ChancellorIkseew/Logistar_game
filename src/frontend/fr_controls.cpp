@@ -1,10 +1,10 @@
 #include "frontend.hpp"
 //
 #include "engine.hpp"
+#include "engine/window/input/controls.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
-#include "engine/window/input/controls.hpp"
 
 static constexpr int64_t INPUT_RELOAD_MS = 160;
 static uint64_t s_inputReloadMs = INPUT_RELOAD_MS;
