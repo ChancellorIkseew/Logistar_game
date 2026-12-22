@@ -53,8 +53,8 @@ void io::deleteFolder(const std::filesystem::path& path) {
 }
 
 enum class Contents { files, folders };
-template <Contents contents>
-static std::vector<fs::directory_entry> getRecursive(const fs::path& path) {
+template <Contents contents, class DirIter>
+static std::vector<fs::directory_entry> collect(const fs::path& path) {
     std::vector<fs::directory_entry> files;
     std::error_code ec;
     if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) {
@@ -63,7 +63,7 @@ static std::vector<fs::directory_entry> getRecursive(const fs::path& path) {
     }
     const auto options = fs::directory_options::skip_permission_denied;
     try {
-        for (const auto& entry : fs::recursive_directory_iterator(path, options, ec)) {
+        for (const auto& entry : DirIter(path, options, ec)) {
             if (ec) {
                 logger.warning("Error accessing entry in {}: {}", path.string(), ec.message());
                 ec.clear();
@@ -83,10 +83,10 @@ static std::vector<fs::directory_entry> getRecursive(const fs::path& path) {
     return files;
 }
 
-std::vector<fs::directory_entry> io::getFilesRecursive(const fs::path & path) {
-    return getRecursive<Contents::files>(path);
+std::vector<fs::directory_entry> io::getFilesRecursive(const fs::path& path) {
+    return collect<Contents::files, fs::recursive_directory_iterator>(path);
 }
 
-std::vector<fs::directory_entry> io::getFoldersRecursive(const fs::path& path) {
-    return getRecursive<Contents::folders>(path);
+std::vector<fs::directory_entry> io::getFolders(const fs::path& path) {
+    return collect<Contents::folders, fs::directory_iterator>(path);
 }

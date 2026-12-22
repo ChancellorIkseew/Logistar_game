@@ -13,5 +13,5 @@ namespace io {
     bool createOrCheckFolder(const fs::path& path);
     void deleteFolder(const fs::path& path);
     std::vector<fs::directory_entry> getFilesRecursive(const fs::path& path);
-    std::vector<fs::directory_entry> getFoldersRecursive(const fs::path& path);
+    std::vector<fs::directory_entry> getFolders(const fs::path& path);
 }
