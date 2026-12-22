@@ -18,7 +18,8 @@ static debug::Logger logger("level");
 
 // Constuctor and destructor in cpp are needed for forward declaraton "GUI" class in hpp.
 Level::~Level() = default;
-Level::Level(Engine& engine) : galaxyCamera(Map::MAP_SIZE), systemCamera(Map::MAP_SIZE) {
+Level::Level(Engine& engine) : galaxyCamera(Map::MAP_SIZE), systemCamera(Map::MAP_SIZE),
+fontAtlas(buildFontAtlas("res/fonts/JetBrainsMono-ExtraBold.ttf", 16.f, 1024)) {
     
     GalaxyConfig config;
     config.galaxy_radius_ly = 985.f;
@@ -190,6 +191,9 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
         if (rsd.inRSpace && rsd.currentStar == *currentStar)
             renderer.drawRect(rsd.localPos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
-    renderer.setShaderProgram(*assets.getShaders().ui);
+    
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
+    renderer.setShaderProgram(*assets.getShaders().vectorFont);
+    renderer.draw(fontAtlas.texture, FULL_UV_RECT, FloatPoint(), FloatPoint(1024, 1024), FloatPoint(), 0.f, 0xFF'FF'FF'FF);
+    renderer.setShaderProgram(*assets.getShaders().ui);
 }

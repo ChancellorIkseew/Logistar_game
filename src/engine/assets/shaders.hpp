@@ -9,4 +9,5 @@ public:
     std::optional<ShaderProgram> star;
     std::optional<ShaderProgram> ui;
     std::optional<ShaderProgram> uiOneChannel;
+    std::optional<ShaderProgram> vectorFont;
 };

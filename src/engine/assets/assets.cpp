@@ -40,4 +40,5 @@ void Assets::load(Renderer& renderer) {
     shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
     shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
     shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
+    shaders.vectorFont.emplace(path / "vertex.glsl", path / "fragment_vector_font.glsl", Pipeline());
 }

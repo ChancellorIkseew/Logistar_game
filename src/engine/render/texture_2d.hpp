@@ -31,5 +31,5 @@ public:
     //
     unsigned int getHandle() const noexcept { return handle; }
 private:
-    t1_disable_copy(Texture2D)
+    t1_disable_copy_and_move(Texture2D)
 };

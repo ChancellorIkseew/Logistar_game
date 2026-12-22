@@ -7,6 +7,7 @@
 #include "game/path_graph.hpp"
 #include "game/ship.hpp"
 #include "player/camera.hpp"
+#include "engine/render/font_atlas.hpp"
 
 class Assets;
 class Engine;
@@ -27,6 +28,7 @@ class Level {
     std::optional<uint16_t> currentStar;
     CamMode camMode = CamMode::galaxy;
     ShipSoA shipSoa;
+    FontAtlas fontAtlas;
 public:
     bool showHSpaceGrid = true;
     bool showCoordGrid = true;
