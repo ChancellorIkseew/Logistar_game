@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace util {
+namespace mh {
     inline constexpr float randNormalized(const uint32_t seed) {
         constexpr float UINT_TO_FLOAT = 1.0f / 4294967295.0f;
         uint32_t hash = seed;
