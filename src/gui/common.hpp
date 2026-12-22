@@ -6,7 +6,7 @@
 #include "engine/math/int_point.hpp"
 #include "engine/render/texture_rect.hpp"
 
-struct Texture2D;
+class Texture2D;
 
 namespace pw {
     inline constexpr uint32_t INVALID_COLOR = 0xFF'FF'FF'00;

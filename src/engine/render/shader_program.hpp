@@ -25,12 +25,12 @@ namespace fs = std::filesystem;
 
 class ShaderProgram {
     Pipeline pipeline;
-    unsigned int programID = 0;
+    unsigned int handle = 0;
 public:
     ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline);
     ~ShaderProgram();
     //
-    unsigned int getID() const { return programID; }
+    unsigned int getHandle() const { return handle; }
     Pipeline getPipeline() const { return pipeline; }
 private:
     t1_disable_copy_and_move(ShaderProgram)

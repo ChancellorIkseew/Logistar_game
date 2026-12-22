@@ -21,7 +21,7 @@ enum class WrapMode {
 };
 
 class Texture2D {
-    unsigned int textureID = 0;
+    unsigned int handle = 0;
 public:
     Texture2D(const Image& image, ScaleMode scaleMode = ScaleMode::nearest,
         WrapMode wrapMode = WrapMode::repeat, float maxAnisotropy = 16.f);
@@ -29,7 +29,7 @@ public:
         WrapMode wrapMode, float maxAnisotropy);
     ~Texture2D();
     //
-    unsigned int getID() const noexcept { return textureID; }
+    unsigned int getHandle() const noexcept { return handle; }
 private:
     t1_disable_copy(Texture2D)
 };

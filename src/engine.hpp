@@ -1,13 +1,12 @@
 #pragma once
 #include <memory>
 #include "engine/assets/assets.hpp"
-#include "engine/window/window.hpp"
 #include "engine/render/renderer.hpp"
+#include "engine/window/window.hpp"
 
 class Level;
 
 class Engine {
-    std::unique_ptr<RenderContext> context;
     Window window;
     Renderer renderer;
     Assets assets;
@@ -20,7 +19,6 @@ public:
     void closeGame() { window.close(); }
     Window& getWindow() { return window; }
     Renderer& getRenderer() { return renderer; }
-    RenderContext& getRenderContext() { return *context; }
     Assets& getAssets() { return assets; }
     Level& getLevel() { return *level; }
 private:

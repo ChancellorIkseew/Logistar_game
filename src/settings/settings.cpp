@@ -4,8 +4,6 @@
 #include "engine/debug/logger.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/render/load_png.hpp"
-#include "engine/window/window.hpp"
-#include "engine/window/render_context.hpp"
 
 Settings::Audio Settings::audio;
 Settings::Display Settings::display;
@@ -87,7 +85,7 @@ void Settings::applySettings(Engine& engine) {
     //
     engine.getWindow().setFPS(display.fps);
     engine.getWindow().setFullscreen(display.fullscreen);
-    engine.getRenderContext().setVSyncMode(VSyncMode(int(display.vSync)));
+    engine.getRenderer().setVSyncMode(VSyncMode(int(display.vSync)));
     // "cameraInertia" inertia is param of camera.upadete 
     // "pauseOnWorldOpen"
     // "showDebugInfo"

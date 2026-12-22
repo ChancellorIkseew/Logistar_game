@@ -1,41 +1,38 @@
 #pragma once
 #include <cstdint>
 #include <memory>
-#include <optional>
+#include "config.hpp"
 #include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
 #include "texture_2d.hpp"
 #include "texture_rect.hpp"
 
-class LightmapFramebuffer;
-class RenderGeometry;
 class ShaderProgram;
-struct TextureRect;
 struct Image;
+struct SDL_Window;
+enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
 
 class Renderer {
-    unsigned int uboView = 0;
-    unsigned int currentShaderProgramID = 0xFF'FF'FF'FF;
-    unsigned int currentTextureID = 0xFF'FF'FF'FF;
-    std::unique_ptr<RenderGeometry> batchGeometry;
-    std::unique_ptr<LightmapFramebuffer> lightmapFBO;
-    std::optional<Texture2D> atlasTexture;
+    struct Impl;
+    std::unique_ptr<Impl> impl;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
+    VSyncMode vSyncMode;
     bool targetLightmap = false;
-    bool scissorEnabled = false;
 public:
-    Renderer(const IntPoint size);
+    Renderer(SDL_Window* sdlWindow, const IntPoint size);
     ~Renderer();
     //
+    void setVSyncMode(const VSyncMode mode);
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void setView(const float scale, const FloatPoint translation);
+    void setTime(const float seconds);
     void setShaderProgram(const ShaderProgram& shaderProgram);
     void resize(const IntPoint size);
     //
     void clear();
-    void present();
+    void present(SDL_Window* sdlWindow);
     //
     void draw(const Texture2D& texture2D, const TextureRect& textureRect,
         const FloatPoint position, const FloatPoint size,
