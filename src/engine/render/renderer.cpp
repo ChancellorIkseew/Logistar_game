@@ -1,18 +1,29 @@
 #include "renderer.hpp"
 //
+#include <SDL3/SDL_video.h>
 #include <optional>
 #include "image.hpp"
 #include "gl_backend.hpp"
 #include "render_geometry.hpp"
 
 struct Renderer::Impl {
+    SDL_GLContext glContext;
     GLBackend backend;
     RenderGeometry batchGeometry;
     std::optional<Texture2D> atlasTexture;
     GLuint currentShader;
     GLuint currentTexture;
 
-    Impl(IntPoint size) : backend(size) {}
+    Impl(SDL_Window* sdlWindow, IntPoint size) {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        glContext = SDL_GL_CreateContext(sdlWindow);
+        backend.init(size);
+    }
+    ~Impl() {
+        if (glContext) SDL_GL_DestroyContext(glContext);
+    }
     void flush() {
         if (batchGeometry.empty())
             return;
@@ -29,8 +40,12 @@ struct Renderer::Impl {
 };
 
 Renderer::~Renderer() = default;
-Renderer::Renderer(const IntPoint size) :
-    viewportSize(mh::toFloat(size)), impl(std::make_unique<Renderer::Impl>(size)) {}
+Renderer::Renderer(SDL_Window* sdlWindow, const IntPoint size) :
+    viewportSize(mh::toFloat(size)), impl(std::make_unique<Renderer::Impl>(sdlWindow, size)) {}
+
+void Renderer::setVSyncMode(const VSyncMode mode) {
+    SDL_GL_SetSwapInterval(mode);
+}
 
 void Renderer::setScissor(const IntPoint pos, const IntPoint size) {
     impl->flush();
@@ -87,8 +102,9 @@ void Renderer::clear() {
     impl->backend.beginFrame();
 }
 
-void Renderer::present() {
+void Renderer::present(SDL_Window* sdlWindow) {
     impl->flush();
+    SDL_GL_SwapWindow(sdlWindow);
 }
 
 void Renderer::resize(const IntPoint size) {

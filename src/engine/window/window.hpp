@@ -22,7 +22,7 @@ class Window {
     bool lostFocus = false, gainedFocus = false, focused = true;
     bool relativeMouse = false;
 public:
-    Window(const std::string_view title, RenderContext& context, const IntPoint size);
+    Window(const std::string_view title, const IntPoint size);
     ~Window();
     //
     void close() { open = false; }
@@ -52,8 +52,7 @@ public:
     const Input& getInput() const noexcept { return input; }
     //
     void pollEvents();
-    void swapFrames(RenderContext& context);
-private:
     void makeDelay();
+private:
     t1_disable_copy_and_move(Window)
 };

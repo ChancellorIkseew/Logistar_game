@@ -18,7 +18,8 @@ static constexpr GLintptr ZERO_OFFSET = 0;
 enum TextureUnit : GLuint { screen = 0, lightmap = 1 };
 enum Uniform : GLuint { view = 0, time_seconds = 1, count };
 
-GLBackend::GLBackend(const IntPoint size) : viewportSize(size) {
+void GLBackend::init(const IntPoint size) {
+    viewportSize = size;
     if (!gladLoadGL())
         throw std::runtime_error("GLAD initialization failed");
 

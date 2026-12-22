@@ -18,7 +18,8 @@ class GLBackend {
     IntPoint viewportSize;
     IntPoint lightmapSize;
 public:
-    GLBackend(const IntPoint size);
+    void init(const IntPoint size);
+    GLBackend() = default;
     ~GLBackend();
     //
     void resize(const IntPoint size);

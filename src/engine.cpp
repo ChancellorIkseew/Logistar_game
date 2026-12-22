@@ -1,15 +1,13 @@
 #include "engine.hpp"
 //
 #include "engine/io/folders.hpp"
-#include "engine/window/opengl450_context.hpp"
-#include "level.hpp"
 #include "frontend/frontend.hpp"
+#include "level.hpp"
 #include "settings/settings.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
 Engine::Engine(const std::string_view windowTitle, const IntPoint windowSize) :
-    context(std::make_unique<OpenGL450Context>()),
-    window(windowTitle, *context, windowSize), renderer(windowSize) { }
+    window(windowTitle, windowSize), renderer(window.getSDLWindow(), windowSize) { }
 Engine::~Engine() = default;
 
 void Engine::run() {
@@ -30,7 +28,7 @@ void Engine::run() {
             if (Settings::gui.showFPS)
                 frontend::drawDebugPanel(*this);
         }
-        renderer.present();
-        window.swapFrames(*context);
+        renderer.present(window.getSDLWindow());
+        window.makeDelay();
     }
 }

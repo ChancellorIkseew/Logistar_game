@@ -9,17 +9,21 @@
 
 class ShaderProgram;
 struct Image;
+struct SDL_Window;
+enum VSyncMode : int { immediate = 0, synchronized = 1, adaptive = -1 };
 
 class Renderer {
     struct Impl;
     std::unique_ptr<Impl> impl;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
     FloatPoint viewportSize;
+    VSyncMode vSyncMode;
     bool targetLightmap = false;
 public:
-    Renderer(const IntPoint size);
+    Renderer(SDL_Window* sdlWindow, const IntPoint size);
     ~Renderer();
     //
+    void setVSyncMode(const VSyncMode mode);
     void setScissor(const IntPoint pos, const IntPoint size);
     void resetScissor();
     void setView(const float scale, const FloatPoint translation);
@@ -28,7 +32,7 @@ public:
     void resize(const IntPoint size);
     //
     void clear();
-    void present();
+    void present(SDL_Window* sdlWindow);
     //
     void draw(const Texture2D& texture2D, const TextureRect& textureRect,
         const FloatPoint position, const FloatPoint size,

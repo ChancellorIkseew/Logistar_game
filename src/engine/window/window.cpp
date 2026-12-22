@@ -5,27 +5,20 @@
 #include <stdexcept>
 #include "engine/debug/logger.hpp"
 #include "engine/render/image.hpp"
-#include "render_context.hpp"
 
 static debug::Logger logger("main_window");
 
-Window::Window(const std::string_view title, RenderContext& context, const IntPoint size) : size(size) {
+Window::Window(const std::string_view title, const IntPoint size) : size(size) {
     SDL_SetMainReady();
     if (!SDL_Init(SDL_INIT_VIDEO))
         throw std::runtime_error("Failed to init SDL.");
-    sdlWindow = SDL_CreateWindow(title.data(), size.x, size.y, SDL_WINDOW_RESIZABLE | context.getSDLFlag());
+    sdlWindow = SDL_CreateWindow(title.data(), size.x, size.y, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
     if (!sdlWindow) {
         const std::string error = SDL_GetError();
         SDL_Quit();
         throw std::runtime_error("SDL_CreateWindow Error: " + error);
     }
-    if (!context.init(sdlWindow)) {
-        const std::string error = SDL_GetError();
-        SDL_DestroyWindow(sdlWindow);
-        SDL_Quit();
-        throw std::runtime_error("SDL_CreateWindow Error: " + error);
-    }
-    logger.info("Window created {}x{}, OpenGL 4.5 Core context ready.", int(size.x), int(size.y));
+    logger.info("Window created {}x{}.", int(size.x), int(size.y));
 }
 
 Window::~Window() {
@@ -88,11 +81,6 @@ void Window::makeDelay() {
         SDL_DelayNS(requiredDelayNs - frameTimeNs);
     realDelayNs = std::max(frameTimeNs, requiredDelayNs);
     frameStartNs += realDelayNs;
-}
-
-void Window::swapFrames(RenderContext& context) {
-    context.swapBuffers();
-    makeDelay();
 }
 
 void Window::setIcon(const Image& image) {
