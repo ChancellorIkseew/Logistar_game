@@ -1,4 +1,4 @@
-#version 460 core
+#version 450 core
 //
 layout (location = 0) in vec2 outLocalPos; // [-1, 1]
 layout (location = 1) in vec4 inColor;     // RGB = color, A = intensivity

@@ -1,4 +1,4 @@
-#version 460 core
+#version 450 core
 //
 layout (location = 0) in vec2 inTexCoord;
 layout (location = 0) out vec4 fragColor;

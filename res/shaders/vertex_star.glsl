@@ -1,13 +1,11 @@
-#version 460 core
+#version 450 core
 
 layout(location = 0) in vec2 inPosition;
 layout(location = 1) in vec2 inTexCoord;   // Ужe [0.0 .. 1.0] благодаря TextureRect(0,0,1,1)
 layout(location = 2) in vec4 inColor;      // RGBA [0..1]
 layout(location = 3) in vec2 inLocalTex;   // Локальные пиксели [0 .. size]
 
-layout(std140, binding = 0) uniform CameraData {
-    mat4 u_view;
-};
+layout(std140, binding = 0) uniform CameraData { mat4 u_view; };
 
 out vec2 v_uv;
 out vec2 v_pixelSize;
