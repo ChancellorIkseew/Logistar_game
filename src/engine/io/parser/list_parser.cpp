@@ -2,7 +2,7 @@
 //
 #include "engine/debug/logger.hpp"
 #include "engine/io/io.hpp"
-#include "engine/util/string_util.hpp"
+#include "string_util.hpp"
 
 namespace fs = std::filesystem;
 static debug::Logger logger("list_parser");
@@ -21,7 +21,7 @@ list::Data list::read(fs::path path) {
     std::string_view rest(text);
     list::Data data;
     while (!rest.empty()) {
-        const auto line = util::getLine(rest);
+        const auto line = string_util::getLine(rest);
         if (!line.empty() && line[0] != '#')
             data.push_back(std::string(line));
     }

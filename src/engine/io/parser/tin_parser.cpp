@@ -1,7 +1,7 @@
 #include "tin_parser.hpp"
 //
 #include "engine/debug/logger.hpp"
-#include "engine/util/string_util.hpp"
+#include "string_util.hpp"
 
 static debug::Logger logger("tin_parser");
 
@@ -17,7 +17,7 @@ std::string tin::writeToString(const Data& data) {
 tin::Data tin::readFromString(std::string_view text) {
     tin::Data data;
     while (!text.empty()) {
-        const auto line = util::getLine(text);
+        const auto line = string_util::getLine(text);
         if (line.empty() || line.starts_with('#'))
             continue;
         const size_t eqv = line.find('=');
