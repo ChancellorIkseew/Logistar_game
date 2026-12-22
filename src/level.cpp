@@ -85,12 +85,12 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     galaxyCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     renderer.setView(galaxyCamera.getMapScale(), galaxyCamera.getTranslation());
     if (showHSpaceGrid) {
-        renderer.setShaderProgram(*assets.getShaders().uiOneChannel);
+        renderer.setShaderProgram(assets.getShaders().uiOneChannel);
         renderer.draw(*hsGridVisual, FULL_UV_RECT, FloatPoint(0, 0),
             Map::MAP_SIZE, FloatPoint(0, 0), 0.f, 0xFF'FF'FF'FF);
     }
 
-    renderer.setShaderProgram(*assets.getShaders().base);
+    renderer.setShaderProgram(assets.getShaders().base);
 
     for (const auto& star : map.allStars()) {
         int size = 1;
@@ -139,7 +139,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
         renderer.drawRect(it.pos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
 
-    renderer.setShaderProgram(*assets.getShaders().ui);
+    renderer.setShaderProgram(assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
     if (showCoordGrid)
         drawCoordGrid(renderer, galaxyCamera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
@@ -171,7 +171,7 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
         systemCamera.move(window.getInput());
     systemCamera.update(mh::toFloat(window.getSize()), window.getRealFrameDelayNs(), Settings::gameplay.cameraInertia);
     renderer.setView(systemCamera.getMapScale(), systemCamera.getTranslation());
-    renderer.setShaderProgram(*assets.getShaders().base);
+    renderer.setShaderProgram(assets.getShaders().base);
     const Star& star = map.getStarByIndex(*currentStar);
     //
     int size = 10;
@@ -190,6 +190,6 @@ void Level::drawStarSystem(Window& window, Renderer& renderer, Assets& assets) {
         if (rsd.inRSpace && rsd.currentStar == *currentStar)
             renderer.drawRect(rsd.localPos, FloatPoint(10, 10), FloatPoint(5, 5), 0.f, 0x00'FF'00'FF);
     }
-    renderer.setShaderProgram(*assets.getShaders().ui);
+    renderer.setShaderProgram(assets.getShaders().ui);
     renderer.setView(1.f, FloatPoint(0.f, 0.f));
 }

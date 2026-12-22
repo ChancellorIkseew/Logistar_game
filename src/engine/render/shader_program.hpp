@@ -27,11 +27,14 @@ class ShaderProgram {
     Pipeline pipeline;
     unsigned int handle = 0;
 public:
+    ShaderProgram() = default;
     ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline);
+    ShaderProgram& operator=(ShaderProgram&& other) noexcept;
+    ShaderProgram(ShaderProgram&& other) noexcept;
     ~ShaderProgram();
     //
     unsigned int getHandle() const { return handle; }
     Pipeline getPipeline() const { return pipeline; }
 private:
-    t1_disable_copy_and_move(ShaderProgram)
+    t1_disable_copy(ShaderProgram)
 };

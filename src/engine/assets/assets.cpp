@@ -35,9 +35,9 @@ void Assets::load(Renderer& renderer) {
 
     using namespace blend;
     std::filesystem::path path = "res/shaders";
-    shaders.base.emplace(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting.emplace(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
-    shaders.star.emplace(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
-    shaders.ui.emplace(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
-    shaders.uiOneChannel.emplace(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
+    shaders.base = ShaderProgram(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
+    shaders.lighting = ShaderProgram(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
+    shaders.star = ShaderProgram(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
+    shaders.ui = ShaderProgram(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
+    shaders.uiOneChannel = ShaderProgram(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
 }
