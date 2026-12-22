@@ -22,20 +22,15 @@ bool io::createOrCheckFolder(const std::filesystem::path& path) {
         logger.error("Failed to create directory. Invalid symbols in path. Path: {}", path.string());
         return false;
     }
-
-    try {
-        // If a file with this path exists, but this file is not a directory,
-        // "fs::create_directory" will throw an exception.
-        if (fs::create_directory(path))
-            logger.info("Created directory: {}", path.string());
-        else
-            logger.info("Directory already exists: {}", path.string());
-        return true;
-    }
-    catch (const fs::filesystem_error& exception) {
-        logger.error("Failed to create directory: {}{}{}", path.string(), FS_EXCEPTION, exception.what());
+    std::error_code ec;
+    const bool created = fs::create_directory(path, ec);
+    if (ec) {
+        logger.error("Failed to create directory: {} {}", path.string(), ec.message());
         return false;
     }
+    if (created) logger.info("Created directory: {}", path.string());
+    else         logger.info("Directory already exists: {}", path.string());
+    return created;
 }
 
 void io::deleteFolder(const std::filesystem::path& path) {
