@@ -39,17 +39,17 @@ bool io::createOrCheckFolder(const std::filesystem::path& path) {
 }
 
 void io::deleteFolder(const std::filesystem::path& path) {
-    if (!folderExists(path)) {
+    std::error_code ec;
+    if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) {
         logger.error("Directory does not exist. Path: {}", path.string());
         return;
     }
-    try {
-        fs::remove_all(path);
-        logger.info("Deleted directory: {}", path.string());
+    fs::remove_all(path, ec);
+    if (ec) {
+        logger.error("Failed to delete directory: {} {}", path.string(), ec.message());
+        return;
     }
-    catch (const fs::filesystem_error& exception) {
-        logger.error("Failed to delete directory: {}{}{}", path.string(), FS_EXCEPTION, exception.what());
-    }
+    logger.info("Deleted directory: {}", path.string());
 }
 
 enum class Contents { files, folders };
