@@ -16,7 +16,6 @@ class Renderer {
     struct Impl;
     std::unique_ptr<Impl> impl;
     TextureRect whiteRect = NULL_TEXTURE_RECT;
-    FloatPoint viewportSize;
     VSyncMode vSyncMode;
     bool targetLightmap = false;
 public:

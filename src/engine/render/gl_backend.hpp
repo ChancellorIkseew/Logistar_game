@@ -33,6 +33,7 @@ public:
     void resetScissor();
     void drawSprites(const Vertex* vertices, const size_t spriteCount);
     Image readPixels() const;
+    IntPoint getViewportSize() const noexcept { return viewportSize; }
 private:
     void createLightmap(const IntPoint size);
     void destroyLightmap();

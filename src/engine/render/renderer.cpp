@@ -41,7 +41,7 @@ struct Renderer::Impl {
 
 Renderer::~Renderer() = default;
 Renderer::Renderer(SDL_Window* sdlWindow, const IntPoint size) :
-    viewportSize(mh::toFloat(size)), impl(std::make_unique<Renderer::Impl>(sdlWindow, size)) {}
+    impl(std::make_unique<Renderer::Impl>(sdlWindow, size)) {}
 
 void Renderer::setVSyncMode(const VSyncMode mode) {
     SDL_GL_SetSwapInterval(mode);
@@ -77,18 +77,19 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
 void Renderer::setView(const float scale, const FloatPoint translation) {
     impl->flush();
     float view[16] = {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
+        1.f, 0.f, 0.f, 0.f,
+        0.f, 1.f, 0.f, 0.f,
+        0.f, 0.f, 1.f, 0.f,
+        0.f, 0.f, 0.f, 1.f
     };
 
-    view[0] = (2.0f * scale) / viewportSize.x;
-    view[5] = (-2.0f * scale) / viewportSize.y;
-    view[10] = -1.0f;
+    const FloatPoint viewportSize = mh::toFloat(impl->backend.getViewportSize());
+    view[0] = (2.f * scale) / viewportSize.x;
+    view[5] = (-2.f * scale) / viewportSize.y;
+    view[10] = -1.f;
 
-    view[12] = -1.0f + (-2.0f * translation.x / viewportSize.x) * scale;
-    view[13] =  1.0f - (-2.0f * translation.y / viewportSize.y) * scale;
+    view[12] = -1.f + (-2.f * translation.x / viewportSize.x) * scale;
+    view[13] =  1.f - (-2.f * translation.y / viewportSize.y) * scale;
 
     impl->backend.setView(view);
 }
@@ -109,7 +110,6 @@ void Renderer::present(SDL_Window* sdlWindow) {
 
 void Renderer::resize(const IntPoint size) {
     impl->flush();
-    viewportSize = FloatPoint(size.x, size.y);
     impl->backend.resize(size);
 }
 
