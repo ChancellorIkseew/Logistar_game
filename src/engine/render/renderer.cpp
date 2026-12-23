@@ -7,12 +7,12 @@
 #include "render_geometry.hpp"
 
 struct Renderer::Impl {
-    SDL_GLContext glContext;
-    GLBackend backend;
-    RenderGeometry batchGeometry;
     std::optional<Texture2D> atlasTexture;
     GLuint currentShader;
     GLuint currentTexture;
+    SDL_GLContext glContext;
+    GLBackend backend;
+    RenderGeometry batchGeometry;
 
     Impl(SDL_Window* sdlWindow, IntPoint size) {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
