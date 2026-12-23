@@ -1,6 +1,6 @@
 #pragma once
 #include <memory>
-#include "engine/assets/assets.hpp"
+#include "assets/assets.hpp"
 #include "engine/render/renderer.hpp"
 #include "engine/window/window.hpp"
 

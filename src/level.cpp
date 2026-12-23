@@ -3,7 +3,6 @@
 #include "coord_grid.hpp"
 #include "draw_line.hpp"
 #include "engine.hpp"
-#include "engine/assets/assets.hpp"
 #include "engine/debug/logger.hpp"
 #include "engine/window/input/bindnames.hpp"
 #include "frontend/frontend.hpp"
