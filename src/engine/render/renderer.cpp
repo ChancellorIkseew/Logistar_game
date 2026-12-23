@@ -8,7 +8,6 @@
 
 struct Renderer::Impl {
     std::optional<Texture2D> atlasTexture;
-    GLuint currentShader;
     GLuint currentTexture;
     SDL_GLContext glContext;
     GLBackend backend;
@@ -61,16 +60,12 @@ void Renderer::setShaderProgram(const ShaderProgram& shaderProgram) {
     const Pipeline pipeline = shaderProgram.getPipeline();
     const unsigned int handle = shaderProgram.getHandle();
     if (pipeline.useLightmap != targetLightmap) {
-        impl->flush();
         targetLightmap = pipeline.useLightmap;
         impl->backend.setRenderTarget(targetLightmap ? RenderTarget::lightmap : RenderTarget::screen);
         impl->currentTexture = 0;
     }
 
-    if (handle != impl->currentShader) {
-        impl->flush();
-        impl->currentShader = handle;
-    }
+    impl->flush();
     impl->backend.setShader(handle, pipeline.srcBlend.v, pipeline.dstBlend.v);
 }
 
