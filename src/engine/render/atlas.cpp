@@ -28,11 +28,6 @@ void Atlas::addTexture(const String& name, const Image& image) {
 }
 
 Image Atlas::build() {
-    Image whiteRect(1, 1);
-    whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
-    atlas.emplace("white_rect", TextureRect(0.f, 0.f, float(whiteRect.width), float(whiteRect.height)));
-    temporarySurfaces.emplace("white_rect", std::move(whiteRect));
-
     size = packer::arrangeRects(atlas);
     Image common(size.x, size.y);
 
