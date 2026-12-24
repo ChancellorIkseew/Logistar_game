@@ -88,16 +88,15 @@ void GLBackend::beginFrame() {
 }
 
 void GLBackend::resize(const IntPoint size) {
-    viewportSize = size;
-    glViewport(0, 0, size.x, size.y);
-    if (size != lightmapSize) {
+    if (size != viewportSize) {
+        viewportSize = size;
+        glViewport(0, 0, size.x, size.y);
         destroyLightmap();
         createLightmap(size);
     }
 }
 
 void GLBackend::createLightmap(const IntPoint size) {
-    lightmapSize = size;
     constexpr GLsizei MIPMAP_LEVELS_COUNT = 1;
     constexpr GLint MIPMAP_LEVEL = 0;
     glCreateFramebuffers(1, &lightmapFBO);

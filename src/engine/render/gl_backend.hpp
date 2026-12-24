@@ -17,7 +17,6 @@ class GLBackend {
     GLuint vao = 0, vbo = 0, ebo = 0;
     GLuint lightmapFBO = 0, lightmapTexture = 0;
     IntPoint viewportSize;
-    IntPoint lightmapSize;
 public:
     void init(const IntPoint size);
     GLBackend() = default;
