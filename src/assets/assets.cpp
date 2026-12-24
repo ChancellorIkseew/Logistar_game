@@ -7,7 +7,7 @@
 #include "engine/render/renderer.hpp"
 #include "engine/render/shader.hpp"
 
-static void loadTextures(Atlas& atlas, Renderer& renderer) {
+static void loadTextures(Atlas& atlas, Texture2D& mainTexture, Renderer& renderer) {
     atlas.clear();
     for (const auto& entry : io::getFilesRecursive("res/images")) {
         atlas.addTexture(String(entry.path().stem().string().c_str()), png::load(entry)); 
@@ -19,7 +19,8 @@ static void loadTextures(Atlas& atlas, Renderer& renderer) {
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
     atlas.addTexture(String("white_rect"), whiteRect);
 
-    renderer.createAtlasTexture(atlas.build());
+    mainTexture = Texture2D(atlas.build());
+    renderer.setMainTexture(mainTexture);
     renderer.setWhiteRect(atlas.at(String("white_rect")));
     text::setFont(atlas.at(String("vc_latin")), atlas.at(String("vc_cyrilic")), atlas.getSize());
 }
@@ -31,7 +32,7 @@ static void loadSounds(Audio& audio) {
 }
 
 void Assets::load(Renderer& renderer) {
-    loadTextures(atlas, renderer);
+    loadTextures(atlas, mainTexture, renderer);
     loadSounds(audio);
 
     std::filesystem::path path = "res/shaders";

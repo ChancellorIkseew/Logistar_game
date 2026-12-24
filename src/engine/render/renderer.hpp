@@ -33,7 +33,7 @@ public:
     void clear();
     void present(SDL_Window* sdlWindow);
     //
-    void draw(const Texture2D& texture2D, const TextureRect& textureRect,
+    void draw(const Texture2D& texture, const TextureRect& textureRect,
         const FloatPoint position, const FloatPoint size,
         const FloatPoint origin, const float angleRad, const uint32_t color);
 
@@ -47,7 +47,7 @@ public:
     void drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
         const FloatPoint p2, const FloatPoint p3, const uint32_t color);
 
-    void createAtlasTexture(const Image& image);
+    void setMainTexture(const Texture2D& texture);
     void setWhiteRect(const TextureRect rect) { whiteRect = rect; }
     //
     Image takeScreenshot() const;

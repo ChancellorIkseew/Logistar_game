@@ -1,15 +1,14 @@
 #include "renderer.hpp"
 //
 #include <SDL3/SDL_video.h>
-#include <optional>
 #include "image.hpp"
 #include "gl_backend.hpp"
 #include "render_geometry.hpp"
 
 struct Renderer::Impl {
-    std::optional<Texture2D> atlasTexture;
-    GLuint currentTexture;
-    SDL_GLContext glContext;
+    GLuint mainTexture = 0;
+    GLuint currentTexture = 0;
+    SDL_GLContext glContext = nullptr;
     GLBackend backend;
     RenderGeometry batchGeometry;
 
@@ -29,11 +28,11 @@ struct Renderer::Impl {
         backend.drawSprites(batchGeometry.data(), batchGeometry.spriteCount());
         batchGeometry.clear();
     }
-    void prepareDraw(const Texture2D& texture2D) {
-        if (texture2D.getHandle() == currentTexture && !batchGeometry.full())
+    void prepareDraw(const GLuint texture) {
+        if (texture == currentTexture && !batchGeometry.full())
             return;
         flush();
-        currentTexture = texture2D.getHandle();
+        currentTexture = texture;
         backend.setTexture(currentTexture);
     }
 };
@@ -108,11 +107,11 @@ void Renderer::resize(const IntPoint size) {
     impl->backend.resize(size);
 }
 
-void Renderer::draw(const Texture2D& texture2D, const TextureRect& textureRect,
+void Renderer::draw(const Texture2D& texture, const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    impl->prepareDraw(texture2D);
+    impl->prepareDraw(texture.getHandle());
     impl->batchGeometry.addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
@@ -120,23 +119,25 @@ void Renderer::draw(const TextureRect& textureRect,
     const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    draw(*impl->atlasTexture, textureRect, position, size, origin, angleRad, color);
+    impl->prepareDraw(impl->mainTexture);
+    impl->batchGeometry.addQuad(textureRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawRect(const FloatPoint position, const FloatPoint size,
     const FloatPoint origin, const float angleRad, const uint32_t color)
 {
-    draw(*impl->atlasTexture, whiteRect, position, size, origin, angleRad, color);
+    impl->prepareDraw(impl->mainTexture);
+    impl->batchGeometry.addQuad(whiteRect, position, size, origin, angleRad, color);
 }
 
 void Renderer::drawIrregularQuad(const FloatPoint p0, const FloatPoint p1,
     const FloatPoint p2, const FloatPoint p3, const uint32_t color) {
-    impl->prepareDraw(*impl->atlasTexture);
+    impl->prepareDraw(impl->mainTexture);
     impl->batchGeometry.addIrregularQuad(whiteRect, p0, p1, p2, p3, color);
 }
 
-void Renderer::createAtlasTexture(const Image& image) {
-    if (image.valid()) impl->atlasTexture.emplace(image);
+void Renderer::setMainTexture(const Texture2D& texture) {
+    impl->mainTexture = texture.getHandle();
 }
 
 Image Renderer::takeScreenshot() const {
