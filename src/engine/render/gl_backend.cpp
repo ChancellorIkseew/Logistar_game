@@ -277,50 +277,49 @@ GLuint gl::createTexture(const Image& image, const ScaleMode minFilter,
     return handle;
 }
 
-void gl::destroyTexture(const GLuint handle) {
-    glDeleteTextures(1, &handle);
-}
-
-static GLuint compileShader(const GLenum type, const std::filesystem::path& path) {
+GLuint gl::createShader(const GLenum type, const std::filesystem::path& path) {
     const std::string source = io::readFile(path, io::Log::only_error);
     const char* sourcePtr = source.c_str();
 
-    const GLuint shaderID = glCreateShader(type);
-    glShaderSource(shaderID, 1, &sourcePtr, nullptr);
-    glCompileShader(shaderID);
+    const GLuint handle = glCreateShader(type);
+    glShaderSource(handle, 1, &sourcePtr, nullptr);
+    glCompileShader(handle);
 
     GLint success;
-    glGetShaderiv(shaderID, GL_COMPILE_STATUS, &success);
+    glGetShaderiv(handle, GL_COMPILE_STATUS, &success);
     if (!success) {
         char infoLog[512];
-        glGetShaderInfoLog(shaderID, 512, nullptr, infoLog);
+        glGetShaderInfoLog(handle, 512, nullptr, infoLog);
         logger.error("Shader Compilation Error '{}':\n{}", path.string(), infoLog);
     }
-    return shaderID;
+    return handle;
 }
 
-GLuint gl::createShader(const std::filesystem::path& vertexPath, const std::filesystem::path& fragmentPath) {
-    const GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexPath);
-    const GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentPath);
-
+GLuint gl::createShaderProgram(const VShader& vertex, const FShader& fragment) {
     const GLuint handle(glCreateProgram());
-    glAttachShader(handle, vertexShader);
-    glAttachShader(handle, fragmentShader);
+    glAttachShader(handle, vertex.getHandle());
+    glAttachShader(handle, fragment.getHandle());
     glLinkProgram(handle);
-
+    
     GLint success;
     glGetProgramiv(handle, GL_LINK_STATUS, &success);
     if (!success) {
         char infoLog[512];
         glGetProgramInfoLog(handle, 512, nullptr, infoLog);
-        logger.error("Shader Program Linking Error: '{}'+'{}'\n{}", vertexPath.string(), fragmentPath.string(), infoLog);
+        logger.error("Shader Program Linking Error: '{}'+'{}'\n{}",
+            vertex.getName(), fragment.getName(), infoLog);
     }
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
     return handle;
 }
 
+void gl::destroyTexture(const GLuint handle) {
+    glDeleteTextures(1, &handle);
+}
+
 void gl::destroyShader(const GLuint handle) {
+    glDeleteShader(handle);
+}
+
+void gl::destroyShaderProgram(const GLuint handle) {
     glDeleteProgram(handle);
 }

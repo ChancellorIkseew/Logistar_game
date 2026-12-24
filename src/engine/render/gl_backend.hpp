@@ -2,6 +2,7 @@
 #include <glad/glad.h>
 #include "config.hpp"
 #include "engine/math/math.hpp"
+#include "shader.hpp"
 #include "shader_program.hpp"
 #include "texture_2d.hpp"
 
@@ -43,8 +44,9 @@ private:
 namespace gl {
     GLuint createTexture(const Image& image, const ScaleMode minFilter,
         const ScaleMode magFilter, const WrapMode wrapMode, const float maxAnisotropy);
+    GLuint createShader(const GLenum type, const std::filesystem::path& path);
+    GLuint createShaderProgram(const VShader& vertex, const FShader& fragment);
     void destroyTexture(const GLuint handle);
-    GLuint createShader(const std::filesystem::path& vertexPath,
-        const std::filesystem::path& fragmentPath);
     void destroyShader(const GLuint handle);
+    void destroyShaderProgram(const GLuint handle);
 }

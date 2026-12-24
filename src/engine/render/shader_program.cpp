@@ -3,8 +3,8 @@
 #include <utility>
 #include "gl_backend.hpp"
 
-ShaderProgram::ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline) :
-    pipeline(pipeline), handle(gl::createShader(vertexPath, fragmentPath)) {}
+ShaderProgram::ShaderProgram(const VShader& vertex, const FShader& fragment, const Pipeline pipeline) :
+    pipeline(pipeline), handle(gl::createShaderProgram(vertex, fragment)) {}
 
 ShaderProgram& ShaderProgram::operator=(ShaderProgram&& other) noexcept {
     std::swap(handle, other.handle);
@@ -18,5 +18,5 @@ ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept {
 }
 
 ShaderProgram::~ShaderProgram() {
-    gl::destroyShader(handle);
+    gl::destroyShaderProgram(handle);
 }

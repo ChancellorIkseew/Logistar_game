@@ -1,5 +1,4 @@
 #pragma once
-#include <filesystem>
 #include "config.hpp"
 
 struct Blend {
@@ -21,14 +20,15 @@ struct Pipeline {
     bool useLightmap = false;
 };
 
-namespace fs = std::filesystem;
+class VShader;
+class FShader;
 
 class ShaderProgram {
     Pipeline pipeline;
     unsigned int handle = 0;
 public:
     ShaderProgram() = default;
-    ShaderProgram(const fs::path vertexPath, const fs::path fragmentPath, const Pipeline pipeline);
+    ShaderProgram(const VShader& vertex, const FShader& fragment, const Pipeline pipeline);
     ShaderProgram& operator=(ShaderProgram&& other) noexcept;
     ShaderProgram(ShaderProgram&& other) noexcept;
     ~ShaderProgram();

@@ -5,6 +5,7 @@
 #include "engine/io/folders.hpp"
 #include "engine/render/text.hpp"
 #include "engine/render/renderer.hpp"
+#include "engine/render/shader.hpp"
 
 static void loadTextures(Atlas& atlas, Renderer& renderer) {
     atlas.clear();
@@ -33,11 +34,15 @@ void Assets::load(Renderer& renderer) {
     loadTextures(atlas, renderer);
     loadSounds(audio);
 
-    using namespace blend;
     std::filesystem::path path = "res/shaders";
-    shaders.base = ShaderProgram(path / "vertex.glsl", path / "fragment_texturing.glsl", Pipeline());
-    shaders.lighting = ShaderProgram(path / "vertex_lighting.glsl", path / "fragment_lighting.glsl", Pipeline(ONE, ONE, true));
-    shaders.star = ShaderProgram(path / "vertex_star.glsl", path / "fragment_star.glsl", Pipeline());
-    shaders.ui = ShaderProgram(path / "vertex.glsl", path / "fragment_ui.glsl", Pipeline());
-    shaders.uiOneChannel = ShaderProgram(path / "vertex.glsl", path / "fragment_ui_one_channel.glsl", Pipeline());
+    VShader vertex(path / "vertex.glsl");
+    using Vs = VShader;
+    using Fs = FShader;
+    using Sp = ShaderProgram;
+    using namespace blend;
+    shaders.base = Sp(vertex, Fs(path / "fragment_texturing.glsl"), Pipeline());
+    shaders.lighting = Sp(Vs(path / "vertex_lighting.glsl"), Fs(path / "fragment_lighting.glsl"), Pipeline(ONE, ONE, true));
+    shaders.star = Sp(Vs(path / "vertex_star.glsl"), Fs(path / "fragment_star.glsl"), Pipeline());
+    shaders.ui = Sp(vertex, Fs(path / "fragment_ui.glsl"), Pipeline());
+    shaders.uiOneChannel = Sp(vertex, Fs(path / "fragment_ui_one_channel.glsl"), Pipeline());
 }
