@@ -35,14 +35,12 @@ void Assets::load(Renderer& renderer) {
     loadSounds(audio);
 
     std::filesystem::path path = "res/shaders";
-    VShader vertex(path / "vertex.glsl");
-    using Vs = VShader;
-    using Fs = FShader;
-    using Sp = ShaderProgram;
+    VShader main(path / "main.vert");
+    using SPr = ShaderProgram;
     using namespace blend;
-    shaders.base = Sp(vertex, Fs(path / "fragment_texturing.glsl"), Pipeline());
-    shaders.lighting = Sp(Vs(path / "vertex_lighting.glsl"), Fs(path / "fragment_lighting.glsl"), Pipeline(ONE, ONE, true));
-    shaders.star = Sp(Vs(path / "vertex_star.glsl"), Fs(path / "fragment_star.glsl"), Pipeline());
-    shaders.ui = Sp(vertex, Fs(path / "fragment_ui.glsl"), Pipeline());
-    shaders.uiOneChannel = Sp(vertex, Fs(path / "fragment_ui_one_channel.glsl"), Pipeline());
+    shaders.base = SPr(main, FShader(path / "texturing.frag"), Pipeline());
+    shaders.lighting = SPr(VShader(path / "lighting.vert"), FShader(path / "lighting.frag"), Pipeline(ONE, ONE, true));
+    shaders.star = SPr(VShader(path / "star.vert"), FShader(path / "star.frag"), Pipeline());
+    shaders.ui = SPr(main, FShader(path / "ui.frag"), Pipeline());
+    shaders.uiOneChannel = SPr(main, FShader(path / "ui_one_channel.frag"), Pipeline());
 }
