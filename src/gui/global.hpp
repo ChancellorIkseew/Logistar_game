@@ -4,7 +4,7 @@
 #include "common.hpp"
 #include "engine.hpp"
 #include "engine/math/int_point.hpp"
-#include "engine/window/input/bindnames.hpp"
+#include "settings/bindnames.hpp"
 
 class Renderer;
 class Input;
@@ -28,7 +28,7 @@ namespace pw::global {
 
         FloatPoint pos = input->getMouseCoord();
         mousePosition = IntPoint(pos.x, pos.y);
-        mouseClicked = input->jactive(LMB);
+        mouseClicked = input->jactive(Key::mouse_btn_left);
     }
 }
 

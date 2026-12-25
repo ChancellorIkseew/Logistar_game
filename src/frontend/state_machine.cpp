@@ -2,7 +2,6 @@
 //
 #include "engine.hpp"
 #include "engine/custom_stl/inplace_vector.hpp"
-#include "engine/window/input/bindnames.hpp"
 
 namespace fr = frontend;
 static InplaceVector<fr::Screen, 8> s_stack;
@@ -25,7 +24,7 @@ bool fr::ownsMouse() {
 }
 
 void fr::drawTopmost(Engine& engine) {
-    if (engine.getWindow().getInput().jactive(Escape)) {
+    if (engine.getWindow().getInput().jactive(Key::key_escape)) {
         if (s_stack.empty()) open(Screen::menu);
         else                 closeTopmost();
     }

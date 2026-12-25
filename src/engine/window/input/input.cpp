@@ -1,7 +1,6 @@
 #include "input.hpp"
 //
 #include <SDL3/SDL_events.h>
-#include "controls.hpp"
 
 void Input::update(const SDL_Event& event) {
     if (event.type == SDL_EVENT_MOUSE_WHEEL) {
@@ -20,44 +19,51 @@ void Input::update(const SDL_Event& event) {
         return;
     }
 
-    InputType inputType = InputType::keyboard;
-    int code = -1;
+    constexpr int KEYBOARD = int(Key::keyboard_begin);
+    constexpr int MOUSE = int(Key::mouse_begin);
+
+    int code = int(Key::unknown);
     bool pressed = false;
     bool repeated = false;
+    uint8_t clicks = 0;
 
     if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
-        code = event.key.scancode;
+        code = KEYBOARD + event.key.scancode;
         pressed = event.key.down;
         repeated = event.key.repeat;
+        clicks = 1;
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        code = event.button.button;
+        code = MOUSE + event.button.button;
         pressed = event.button.down;
-        inputType = InputType::mouse;
+        clicks = event.button.clicks;
     }
     else {
         return;
     }
 
-    lastKeyPressed = Binding(code, inputType);
-    for (auto& [bindName, binding] : Controls::getBindings()) {
-        if (inputType != binding.inputType || code != binding.code)
-            continue;
-        binding.justTriggered = !binding.active && pressed;
-        binding.released = binding.active && !pressed;
-        binding.active = pressed;
-        binding.justTriggeredOrRepeated = pressed || repeated;
+    lastKeyPressed = Key(code);
+
+    uint8_t& st = keyStates[code].state;
+    const bool wasActive = (st & KeyState::ACTIVE) != 0;
+    if (pressed) {
+        if (!wasActive) st |= KeyState::JACTIVE;
+        if (repeated)   st |= KeyState::REPEATED;
+        if (clicks == 2) st |= KeyState::DOUBLED;
+        st |= KeyState::ACTIVE;
+    }
+    else {
+        if (wasActive)  st |= KeyState::RELEASED;
+        st &= ~KeyState::ACTIVE;
     }
 }
 
 void Input::reset(SDL_Window* sdlWindow) {
     mouseWheelScroll = MouseWheelScroll::none;
     textEntered = "";
-    lastKeyPressed.reset();
-    for (auto& [bindName, binding] : Controls::getBindings()) {
-        binding.justTriggeredOrRepeated = false;
-        binding.justTriggered = false;
-        binding.released = false;
+    lastKeyPressed = Key::unknown;
+    for (KeyState& keyState : keyStates) {
+        keyState.state &= ~KeyState::ONE_FRAME_FLAGS;
     }
 
     if (textInputActive && !SDL_TextInputActive(sdlWindow))
@@ -66,26 +72,26 @@ void Input::reset(SDL_Window* sdlWindow) {
         SDL_StopTextInput(sdlWindow);
 }
 
-bool Input::active(cString bindName) const {
-    return Controls::getBindings().contains(bindName) && Controls::getBindings().at(bindName).active;
+bool Input::active(const Key key) const noexcept {
+    return (keyStates[int(key)].state & KeyState::ACTIVE) != 0;
 }
-bool Input::jactive(cString bindName) const {
-    return Controls::getBindings().contains(bindName) && Controls::getBindings().at(bindName).justTriggered;
+bool Input::jactive(const Key key) const noexcept {
+    return (keyStates[int(key)].state & KeyState::JACTIVE) != 0;
 }
-bool Input::released(cString bindName) const {
-    return Controls::getBindings().contains(bindName) && Controls::getBindings().at(bindName).released;
+bool Input::released(const Key key) const noexcept {
+    return (keyStates[int(key)].state & KeyState::RELEASED) != 0;
 }
-bool Input::jactiveOrRepeated(cString bindName) const {
-    return Controls::getBindings().contains(bindName) && Controls::getBindings().at(bindName).justTriggeredOrRepeated;
+bool Input::jactiveOrRepeated(const Key key) const noexcept {
+    return jactive(key) || repeated(key);
+}
+bool Input::repeated(const Key key) const noexcept {
+    return (keyStates[int(key)].state & KeyState::REPEATED) != 0;
 }
 
-void Input::consumeMouseClicks() {
-    for (auto& [bindName, binding] : Controls::getBindings()) {
-        if (binding.inputType != InputType::mouse)
-            continue;
-        if (binding.justTriggered)
-            binding.active = false;
-        binding.justTriggered = false;
-        binding.justTriggeredOrRepeated = false; // mouse buttons do not have repaet, but just for safety.
+bool Input::setKeyState(const Key key, const KeyState state) noexcept {
+    if (key > Key::unknown && key < Key::count) {
+        keyStates[int(key)] = state;
+        return true;
     }
+    return false;
 }

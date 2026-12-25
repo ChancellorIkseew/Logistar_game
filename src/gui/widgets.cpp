@@ -139,7 +139,7 @@ bool pw::slider(ICanvas& c, float& value, SliderProps props) {
     const IntPoint handlePos(pos.x + int(t * travel), pos.y);
 
     // Сброс при отпускании LMB
-    if (s_drag.active && !pw::global::input->active(LMB))
+    if (s_drag.active && !pw::global::input->active(Key::mouse_btn_left))
         s_drag = {};
 
     const auto mouseToValue = [&]() -> float {

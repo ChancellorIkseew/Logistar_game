@@ -15,12 +15,12 @@ class Window {
     static constexpr uint64_t NS_PER_SECOND = 1'000'000'000, NS_PER_MS = 1'000'000;
     IntPoint size;
     Cursor cursor;
-    Input input;
     SDL_Window* sdlWindow = nullptr;
     uint64_t fps = 60, requiredDelayNs = NS_PER_SECOND / 60, realDelayNs = 0, frameStartNs = 0;
     bool open = true, resized = false, fullscreen = false;
     bool lostFocus = false, gainedFocus = false, focused = true;
     bool relativeMouse = false;
+    Input input;
 public:
     Window(const std::string_view title, const IntPoint size);
     ~Window();

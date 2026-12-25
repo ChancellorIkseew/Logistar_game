@@ -4,13 +4,14 @@
 #include "draw_line.hpp"
 #include "engine.hpp"
 #include "engine/debug/logger.hpp"
-#include "engine/window/input/bindnames.hpp"
 #include "frontend/frontend.hpp"
 #include "frontend/localization/localization.hpp"
 #include "game/galaxy_generator.hpp"
 #include "game/hspace_moving.hpp"
 #include "game/rspace_moving.hpp"
 #include "game/transit.hpp"
+#include "settings/bindnames.hpp"
+#include "settings/controls.hpp"
 #include "settings/settings.hpp"
 
 static debug::Logger logger("level");
@@ -55,7 +56,7 @@ static void drawTrace(Renderer& renderer, const Map& map, std::span<const PathGr
 }
 
 void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
-    if (window.getInput().jactive(Rotate_building)) {
+    if (window.getInput().jactive(Key::key_r)) {
         if (camMode == CamMode::system) {
             currentStar = std::nullopt;
             camMode = CamMode::galaxy;
@@ -113,7 +114,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
             const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             const uint32_t color = result.transital ? 0x00'FF'00'FF : 0xFF'00'00'FF;
             drawLine(renderer, hsd.pos, starB->pos, 1.2f, color);
-            if (input.jactive(LMB)) {
+            if (input.jactive(Key::mouse_btn_left)) {
                 const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
                 if (result.transital) {
                     const uint16_t index = map.getStarAbsoluteIndex(*starB);
@@ -144,7 +145,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
         drawCoordGrid(renderer, galaxyCamera, Map::MAP_SIZE.x, Map::CHUNK_SIZE_LIGHT_YEARS, Map::GRID_SIZE.x);
 
     //const Input& input = window.getInput();
-    if (input.jactive(RMB)) {
+    if (input.jactive(Key::mouse_btn_right)) {
         HSpaceData hsd{ .hdPower = HDP, .pos = Map::MAP_CENTER };
         std::string_view str = fmt("ship_{}", shipSoa.count);
         String name(str.data(), str.size());

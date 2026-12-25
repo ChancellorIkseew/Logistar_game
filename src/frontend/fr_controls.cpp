@@ -1,10 +1,11 @@
 #include "frontend.hpp"
 //
 #include "engine.hpp"
-#include "engine/window/input/controls.hpp"
+#include "engine/window/input/input.hpp"
 #include "gui/common.hpp"
 #include "gui/global.hpp"
 #include "localization/localization.hpp"
+#include "settings/controls.hpp"
 
 static constexpr int64_t INPUT_RELOAD_MS = 160;
 static uint64_t s_inputReloadMs = INPUT_RELOAD_MS;
@@ -17,9 +18,9 @@ static void rebind(const Input& input, uint64_t deltaTime) {
     }
     if (s_target.empty())
         return;
-    const std::optional<Binding> newKey = input.getLastKeyPressed();
-    if (newKey) {
-        Controls::rebind(std::string(s_target), *newKey);
+    const Key key = input.getLastKeyPressed();
+    if (key != Key::unknown) {
+        Controls::rebind(std::string(s_target), key);
         s_target = "";
         s_inputReloadMs = INPUT_RELOAD_MS;
     }
@@ -28,7 +29,7 @@ static void rebind(const Input& input, uint64_t deltaTime) {
 void frontend::drawControls(Engine& engine) {
     constexpr pw::LabelProps LBL{ .size = IntPoint(120, 20) };
     constexpr pw::ButtonProps BTN{ .size = IntPoint(100, 20) };
-    const int bindCount = Controls::countChangableBindings();
+    const int bindCount = Controls::getBindings().size();
 
     pw::CanvasProps canvas;
     canvas.size = canvas.sizeFromSameWidgets(LBL.size, bindCount + 1);
@@ -37,18 +38,17 @@ void frontend::drawControls(Engine& engine) {
 
     pw::Canvas c(canvas);
     for (const auto& [bindname, binding] : Controls::getBindings()) {
-        if (!binding.changable) continue;
         pw::Row row(c);
         pw::label(row, bindname, LBL);
         const bool checked = bindname == s_target;
-        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding)), BTN, checked)) {
+        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding.key)), BTN, checked)) {
             s_target = bindname;
             s_inputReloadMs = INPUT_RELOAD_MS;
         }
     }
 
     pw::ButtonProps back;
-    back.size.x = canvas.fillW();
+    back.size = IntPoint(canvas.fillW(), LBL.size.y);
 
     if (pw::button(c, tr("Back"), back)) {
         Controls::writeBindings();
