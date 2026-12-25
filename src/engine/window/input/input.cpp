@@ -44,11 +44,10 @@ void Input::update(const SDL_Event& event) {
         return;
     }
 
-    lastKeyPressed = Key(code);
-
     uint8_t& st = keyStates[code].state;
     const bool wasActive = (st & KeyState::ACTIVE) != 0;
     if (pressed) {
+        lastKeyPressed = Key(code);
         if (!wasActive) st |= KeyState::JACTIVE;
         if (repeated)   st |= KeyState::REPEATED;
         if (clicks == 2) st |= KeyState::DOUBLED;

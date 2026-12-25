@@ -38,6 +38,8 @@ public:
     std::string_view getTextEntered() const { return textEntered; }
     ///@brief start/stop checking.
     void enableTextInput(const bool flag) { textInputActive = flag; }
+    std::string_view getClipboardText();
+    bool setClipboardText(std::string_view text);
 
     KeyState getKeyState(const Key key) const noexcept { return keyStates[int(key)]; }
     bool setKeyState(const Key key, const KeyState state) noexcept;
