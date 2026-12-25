@@ -11,6 +11,7 @@ class Window;
 class Input {
     std::string_view textEntered;
     FloatPoint mousePos;
+    FloatPoint mouseDelta;
     Key lastKeyPressed = Key::unknown;
     MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
     bool textInputActive = false;
@@ -31,6 +32,7 @@ public:
     FloatPoint getMousePos() const { return mousePos; }
     ///@brief (none/up/down)
     MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
+    FloatPoint getMouseDelta() const { return mouseDelta; }
 
     Key getLastKeyPressed() const { return lastKeyPressed; }
     std::string_view getTextEntered() const { return textEntered; }

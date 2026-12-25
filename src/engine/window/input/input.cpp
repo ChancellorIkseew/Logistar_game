@@ -13,6 +13,7 @@ void Input::update(const SDL_Event& event) {
     }
     if (event.type == SDL_EVENT_MOUSE_MOTION) {
         mousePos = FloatPoint(event.motion.x, event.motion.y);
+        mouseDelta += FloatPoint(event.motion.xrel, event.motion.yrel);
         return;
     }
     if (event.type == SDL_EVENT_TEXT_INPUT) {
@@ -61,6 +62,7 @@ void Input::update(const SDL_Event& event) {
 
 void Input::reset(SDL_Window* sdlWindow) {
     mouseWheelScroll = MouseWheelScroll::none;
+    mouseDelta = FloatPoint(0, 0);
     textEntered = "";
     lastKeyPressed = Key::unknown;
     for (KeyState& keyState : keyStates) {
