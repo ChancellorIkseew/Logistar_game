@@ -10,7 +10,7 @@ class Window;
 
 class Input {
     std::string_view textEntered;
-    FloatPoint mouseCoord;
+    FloatPoint mousePos;
     Key lastKeyPressed = Key::unknown;
     MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
     bool textInputActive = false;
@@ -28,7 +28,7 @@ public:
     bool repeated(const Key key) const noexcept;
 
     ///@brief Coordinate in window.
-    FloatPoint getMouseCoord() const { return mouseCoord; }
+    FloatPoint getMousePos() const { return mousePos; }
     ///@brief (none/up/down)
     MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
 

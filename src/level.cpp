@@ -62,7 +62,7 @@ void Level::draw(Window& window, Renderer& renderer, Assets& assets) {
             camMode = CamMode::galaxy;
         }
         else {
-            const Star* star = map.findNearestStar(galaxyCamera.fromScreenToMap(window.getInput().getMouseCoord()));
+            const Star* star = map.findNearestStar(galaxyCamera.fromScreenToMap(window.getInput().getMousePos()));
             if (star) {
                 currentStar = map.getStarAbsoluteIndex(*star);
                 camMode = CamMode::system;
@@ -109,7 +109,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     if (!shipSoa.hsd.empty()) {
         auto& hsd = shipSoa.hsd.back();
         const Star* starA = map.findNearestStar(hsd.pos);
-        const Star* starB = map.findNearestStar(galaxyCamera.fromScreenToMap(input.getMouseCoord()));
+        const Star* starB = map.findNearestStar(galaxyCamera.fromScreenToMap(input.getMousePos()));
         if (starA && starB) {
             const auto result = transit::computePathTransital(hsGrid, starA->pos, starB->pos, hsd.hdPower);
             const uint32_t color = result.transital ? 0x00'FF'00'FF : 0xFF'00'00'FF;

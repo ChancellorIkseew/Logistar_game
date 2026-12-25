@@ -37,9 +37,9 @@ void Camera::move(const Input& input) {
 
 void Camera::moveByMouse(const Input& input) {
     if (Controls::jactive(Drag_camera))
-        m_movingStartMouseCoord = input.getMouseCoord();
+        m_movingStartMouseCoord = input.getMousePos();
     else if (Controls::active(Drag_camera)) {
-        const FloatPoint mouseScreenCoord = input.getMouseCoord();
+        const FloatPoint mouseScreenCoord = input.getMousePos();
         m_targetCenter += (m_movingStartMouseCoord - mouseScreenCoord) / m_mapScale;
         m_movingStartMouseCoord = mouseScreenCoord;
     }

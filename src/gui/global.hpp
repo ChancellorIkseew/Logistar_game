@@ -26,7 +26,7 @@ namespace pw::global {
         atlasSize = engine.getAssets().getAtlas().getSize();
         windowSize = engine.getWindow().getSize();
 
-        FloatPoint pos = input->getMouseCoord();
+        FloatPoint pos = input->getMousePos();
         mousePosition = IntPoint(pos.x, pos.y);
         mouseClicked = input->jactive(Key::mouse_btn_left);
     }
