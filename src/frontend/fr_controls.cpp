@@ -9,7 +9,7 @@
 
 static constexpr int64_t INPUT_RELOAD_MS = 160;
 static uint64_t s_inputReloadMs = INPUT_RELOAD_MS;
-static std::string_view s_target;
+static String s_target;
 
 static void rebind(const Input& input, uint64_t deltaTime) {
     if (s_inputReloadMs > 0) {
@@ -20,8 +20,8 @@ static void rebind(const Input& input, uint64_t deltaTime) {
         return;
     const Key key = input.getLastKeyPressed();
     if (key != Key::unknown) {
-        Controls::rebind(std::string(s_target), key);
-        s_target = "";
+        Controls::rebind(s_target, key);
+        s_target.clear();
         s_inputReloadMs = INPUT_RELOAD_MS;
     }
 }
@@ -52,7 +52,7 @@ void frontend::drawControls(Engine& engine) {
 
     if (pw::button(c, tr("Back"), back)) {
         Controls::writeBindings();
-        s_target = "";
+        s_target.clear();
         s_inputReloadMs = INPUT_RELOAD_MS;
         frontend::closeTopmost();
     }

@@ -1,6 +1,7 @@
 #include "input.hpp"
 //
 #include <array>
+#include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_events.h>
 
 void Input::update(const SDL_Event& event) {
@@ -17,7 +18,7 @@ void Input::update(const SDL_Event& event) {
         return;
     }
     if (event.type == SDL_EVENT_TEXT_INPUT) {
-        textEntered = event.text.text;
+        textEntered.append_clamped(event.text.text);
         return;
     }
 
@@ -62,7 +63,7 @@ void Input::update(const SDL_Event& event) {
 void Input::reset(SDL_Window* sdlWindow) {
     mouseWheelScroll = MouseWheelScroll::none;
     mouseDelta = FloatPoint(0, 0);
-    textEntered = "";
+    textEntered.clear();
     lastKeyPressed = Key::unknown;
     for (KeyState& keyState : keyStates) {
         keyState.state &= ~KeyState::ONE_FRAME_FLAGS;
@@ -98,18 +99,30 @@ bool Input::setKeyState(const Key key, const KeyState state) noexcept {
     return false;
 }
 
+String Input::getClipboardText() {
+    char* raw = SDL_GetClipboardText();
+    if (!raw) return String();
+    String result;
+    result.append_clamped(raw);
+    SDL_free(raw);
+    return result;
+}
+bool Input::setClipboardText(const String text) {
+    return SDL_SetClipboardText(text.c_str());
+}
+
 constexpr std::array<std::string_view, 6> MOUSE_CODES{ "_", "LMB", "MidMB", "RMB", "Mouse_4", "Mouse_5" };
 static_assert(int(Key::unknown) == SDL_SCANCODE_UNKNOWN);
 
-std::string_view input::getKeyName(const Key key) {
+String input::getKeyName(const Key key) {
     if (key > Key::mouse_begin && key < Key::mouse_end)
-        return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
+        return String(MOUSE_CODES[int(key) - int(Key::mouse_begin)]);
     if (key > Key::keyboard_begin && key < Key::keyboard_end)
-        return SDL_GetScancodeName(SDL_Scancode(key));
-    return ""; //empty, same with SDL
+        return String(SDL_GetScancodeName(SDL_Scancode(key)));
+    return String(); //empty, same with SDL
 }
 
-Key input::getKeyByName(std::string_view name) {
+Key input::getKeyByName(const String name) {
     for (int code = 1; code < MOUSE_CODES.size(); ++code) {
         if (name == MOUSE_CODES[code])
             return Key(int(Key::mouse_begin) + code);

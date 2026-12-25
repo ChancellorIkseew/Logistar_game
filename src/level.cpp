@@ -147,8 +147,7 @@ void Level::drawGalaxy(Window& window, Renderer& renderer, Assets& assets) {
     //const Input& input = window.getInput();
     if (input.jactive(Key::mouse_btn_right)) {
         HSpaceData hsd{ .hdPower = HDP, .pos = Map::MAP_CENTER };
-        std::string_view str = fmt("ship_{}", shipSoa.count);
-        String name(str.data(), str.size());
+        String name(fmt("ship_{}", shipSoa.count));
         shipSoa.add(name, hsd);
     }
 }

@@ -1,6 +1,4 @@
 #pragma once
-#include <string>
-#include <string_view>
 #include <unordered_map>
 #include "engine/window/input/key.hpp"
 #include "engine/custom_stl/string.hpp"
@@ -17,18 +15,18 @@ struct Binding {
 };
 
 class Controls {
-    static std::unordered_map<std::string, Binding> bindings;
+    static std::unordered_map<String, Binding> bindings;
 public:
-    static const std::unordered_map<std::string, Binding>& getBindings() { return bindings; }
+    static const std::unordered_map<String, Binding>& getBindings() { return bindings; }
     static void writeBindings();
     static void readBindings();
-    static void rebind(const std::string& bindName, const Binding binding);
-    static void addBinding(const std::string& bindName, const std::string& keyName);
+    static void rebind(const String& bindName, const Binding binding);
+    static void addBinding(const String& bindName, const String& keyName);
     static void initDefaults();
     static void update(const Input& input);
 
-    static bool active(std::string_view bindName);
-    static bool jactive(std::string_view bindName);
-    static bool released(std::string_view bindName);
-    static bool jactiveOrRepeated(std::string_view bindName);
+    static bool active(const String& bindName);
+    static bool jactive(const String& bindName);
+    static bool released(const String& bindName);
+    static bool jactiveOrRepeated(const String& bindName);
 };

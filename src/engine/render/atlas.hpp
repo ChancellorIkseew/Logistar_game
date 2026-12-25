@@ -1,7 +1,6 @@
 #pragma once
 #include "engine/custom_stl/flat_hash_map.hpp"
 #include "engine/custom_stl/string.hpp"
-#include "engine/custom_stl/string_hash.hpp"
 #include "engine/math/float_point.hpp"
 #include "image.hpp"
 #include "texture_rect.hpp"
@@ -17,7 +16,7 @@ public:
     //
     void clear();
     Image build();
-    void addTexture(const String& name, const Image& image);
-    TextureRect at(const String& name) const noexcept;
+    void addTexture(std::string_view name, const Image& image);
+    TextureRect at(std::string_view name) const noexcept;
     FloatPoint getSize() const noexcept { return size; }
 };

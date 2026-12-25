@@ -18,9 +18,9 @@ static void blitImage(const Image& src, Image& dst, const FloatPoint position) {
     }
 }
 
-void Atlas::addTexture(const String& name, const Image& image) {
-    if (atlas.contains(name))
-        return logger.warning("Image already exists: '{}'.", name.c_str());
+void Atlas::addTexture(const std::string_view name, const Image& image) {
+    if (atlas.contains(String(name)))
+        return logger.warning("Image already exists: '{}'.", name);
     if (!image.valid())
         return logger.error("Failed to load image: '{}'.", name);
     atlas.emplace(name, TextureRect(0.f, 0.f, float(image.width), float(image.height)));
@@ -47,10 +47,10 @@ Image Atlas::build() {
     return common;
 }
 
-TextureRect Atlas::at(const String& name) const noexcept {
-    if (atlas.contains(name))
-        return atlas.at(name);
-    logger.error("Texture was not created yet or does not exist: '{}'.", name.c_str());
+TextureRect Atlas::at(const std::string_view name) const noexcept {
+    if (atlas.contains(String(name)))
+        return atlas.at(String(name));
+    logger.error("Texture was not created yet or does not exist: '{}'.", name);
     return NULL_TEXTURE_RECT;
 }
 

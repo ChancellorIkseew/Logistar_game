@@ -4,7 +4,7 @@
 #include <cassert>
 #include <iterator>
 #include "engine/custom_stl/flat_hash_map.hpp"
-#include "engine/custom_stl/string_hash.hpp"
+#include "engine/custom_stl/string.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 
 static std::array<char, 1024> s_buffer;
@@ -29,13 +29,13 @@ void Localization::load(std::string_view langName) {
     s_dictionary.clear();
     s_dictionary.reserve(data.size());
     for (auto& [key, value] : data) {
-        s_dictionary.emplace(String(key.data(), key.size()), std::move(value));
+        s_dictionary.emplace(String(key), std::move(value));
     }
 }
 
 std::string_view Localization::get(std::string_view key) {
     assert(key.size() <= String::capacity());
-    const auto it = s_dictionary.find(String(key.data(), key.size()));
+    const auto it = s_dictionary.find(String(key));
     if (it != s_dictionary.end())
         return it->second;
     return key;

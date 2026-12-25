@@ -10,19 +10,19 @@
 static void loadTextures(Atlas& atlas, Texture2D& mainTexture, Renderer& renderer) {
     atlas.clear();
     for (const auto& entry : io::getFilesRecursive("res/images")) {
-        atlas.addTexture(String(entry.path().stem().string().c_str()), png::load(entry)); 
+        atlas.addTexture(entry.path().stem().string(), png::load(entry)); 
     }
-    atlas.addTexture(String("vc_latin"),   png::load("res/fonts/vc_latin.png"));
-    atlas.addTexture(String("vc_cyrilic"), png::load("res/fonts/vc_cyrilic.png"));
+    atlas.addTexture("vc_latin",   png::load("res/fonts/vc_latin.png"));
+    atlas.addTexture("vc_cyrilic", png::load("res/fonts/vc_cyrilic.png"));
 
     Image whiteRect(1, 1);
     whiteRect.setPixel(0, 0, 0xFF'FF'FF'FF);
-    atlas.addTexture(String("white_rect"), whiteRect);
+    atlas.addTexture("white_rect", whiteRect);
 
     mainTexture = Texture2D(atlas.build());
     renderer.setMainTexture(mainTexture);
-    renderer.setWhiteRect(atlas.at(String("white_rect")));
-    text::setFont(atlas.at(String("vc_latin")), atlas.at(String("vc_cyrilic")), atlas.getSize());
+    renderer.setWhiteRect(atlas.at("white_rect"));
+    text::setFont(atlas.at("vc_latin"), atlas.at("vc_cyrilic"), atlas.getSize());
 }
 
 static void loadSounds(Audio& audio) {
