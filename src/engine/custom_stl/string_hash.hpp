@@ -51,15 +51,14 @@
 
 namespace string_hash_detail {
 
-inline constexpr std::uint64_t kFnvOffset64 = 14695981039346656037ULL;
-inline constexpr std::uint64_t kFnvPrime64  = 1099511628211ULL;
-
 // FNV-1a 64-bit over n bytes.
 constexpr std::uint64_t fnv1a64(const char* data, std::size_t n) noexcept {
-    std::uint64_t h = kFnvOffset64;
+    constexpr std::uint64_t FNV_OFFSET_64 = 14695981039346656037ULL;
+    constexpr std::uint64_t FNV_PRIME_64 = 1099511628211ULL;
+    std::uint64_t h = FNV_OFFSET_64;
     for (std::size_t i = 0; i < n; ++i) {
         h ^= static_cast<std::uint8_t>(data[i]);
-        h *= kFnvPrime64;
+        h *= FNV_PRIME_64;
     }
     return h;
 }
