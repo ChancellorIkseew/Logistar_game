@@ -107,7 +107,7 @@ std::string_view input::getKeyName(const Key key) {
         return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
     if (key > Key::keyboard_begin && key < Key::keyboard_end)
         return SDL_GetScancodeName(SDL_Scancode(key));
-    return "unknown";
+    return ""; //empty, same with SDL
 }
 
 Key input::getKeyByName(std::string_view name) {
