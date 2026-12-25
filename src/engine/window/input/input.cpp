@@ -1,5 +1,6 @@
 #include "input.hpp"
 //
+#include <array>
 #include <SDL3/SDL_events.h>
 
 void Input::update(const SDL_Event& event) {
@@ -94,4 +95,23 @@ bool Input::setKeyState(const Key key, const KeyState state) noexcept {
         return true;
     }
     return false;
+}
+
+constexpr std::array<std::string_view, 6> MOUSE_CODES{ "_", "LMB", "MidMB", "RMB", "Mouse_4", "Mouse_5" };
+static_assert(int(Key::unknown) == SDL_SCANCODE_UNKNOWN);
+
+std::string_view input::getKeyName(const Key key) {
+    if (key > Key::mouse_begin && key < Key::mouse_end)
+        return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
+    if (key > Key::keyboard_begin && key < Key::keyboard_end)
+        return SDL_GetScancodeName(SDL_Scancode(key));
+    return "unknown";
+}
+
+Key input::getKeyByName(std::string_view name) {
+    for (int code = 1; code < MOUSE_CODES.size(); ++code) {
+        if (name == MOUSE_CODES[code])
+            return Key(int(Key::mouse_begin) + code);
+    }
+    return Key(SDL_GetScancodeFromName(name.data()));
 }

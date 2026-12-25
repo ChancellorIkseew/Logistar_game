@@ -41,7 +41,7 @@ void frontend::drawControls(Engine& engine) {
         pw::Row row(c);
         pw::label(row, bindname, LBL);
         const bool checked = bindname == s_target;
-        if (pw::button(row, fmt("[{}]", Controls::getKeyName(binding.key)), BTN, checked)) {
+        if (pw::button(row, fmt("[{}]", input::getKeyName(binding.key)), BTN, checked)) {
             s_target = bindname;
             s_inputReloadMs = INPUT_RELOAD_MS;
         }

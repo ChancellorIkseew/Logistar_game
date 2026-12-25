@@ -3,6 +3,7 @@
 #include <string_view>
 #include <unordered_map>
 #include "engine/window/input/key.hpp"
+#include "engine/custom_stl/string.hpp"
 
 class Input;
 
@@ -19,7 +20,6 @@ class Controls {
     static std::unordered_map<std::string, Binding> bindings;
 public:
     static const std::unordered_map<std::string, Binding>& getBindings() { return bindings; }
-    static std::string_view getKeyName(const Key key);
     static void writeBindings();
     static void readBindings();
     static void rebind(const std::string& bindName, const Binding binding);

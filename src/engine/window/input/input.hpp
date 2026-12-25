@@ -32,8 +32,6 @@ public:
     ///@brief (none/up/down)
     MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
 
-    ///@brief Int code and input type(keyboard/mouse) of the last key/button press.
-    /// Is used for controls rebinding, but can have other usages.
     Key getLastKeyPressed() const { return lastKeyPressed; }
     std::string_view getTextEntered() const { return textEntered; }
     ///@brief start/stop checking.
@@ -47,3 +45,8 @@ private:
     void reset(SDL_Window* sdlWindow);
     t1_disable_copy_and_move(Input)
 };
+
+namespace input {
+    std::string_view getKeyName(const Key key);
+    Key getKeyByName(std::string_view name);
+}
