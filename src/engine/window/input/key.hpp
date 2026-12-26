@@ -17,9 +17,9 @@ enum class Key : int16_t {
     unknown = 0,
     //======KEYBOARD===================
     keyboard_begin = 0,
-    offset__ = 3,
+    offset__ = 3, //same with SDL
     key_a, key_b, key_c, key_d, key_e, key_f, key_g,
-    key_h, ket_i, key_j, key_k, key_l, key_m, key_n,
+    key_h, key_i, key_j, key_k, key_l, key_m, key_n,
     key_o, key_p, key_q, key_r, key_s, key_t, key_u,
     key_v, key_w, key_x, key_y, key_z,
     //
@@ -36,7 +36,7 @@ enum class Key : int16_t {
     key_equals,
     key_lbracket,
     key_rbracket,
-    key_bcackslash,
+    key_backslash,
     //
     key_nonushash,
     key_semicolon,
@@ -67,7 +67,7 @@ enum class Key : int16_t {
     //
     key_numlockclear,
     //
-    key_kp_div,
+    key_kp_div, // kp - keypad (numpad is type of keypad)
     key_kp_mul,
     key_kp_minus,
     key_kp_plus,
@@ -97,7 +97,7 @@ enum class Key : int16_t {
     key_mute,
     key_volumeup,
     key_volumedown,
-    offset__1, offset__2, offset__3,
+    offset__1, offset__2, offset__3, //same with SDL
     key_kp_comma,
     key_kp_equals400,
     //
@@ -115,13 +115,17 @@ enum class Key : int16_t {
     key_lang_7, key_lang_8, key_lang_9,
     keyboard_end,
     //======MOUSE======================
-    mouse_begin = 502,
-    mouse_btn_left,
+    mouse_begin = 501,
+    mouse_btns_begin = mouse_begin,
+    mouse_btn_left = mouse_btns_begin,
     mouse_btn_mid,
     mouse_btn_right,
     mouse_btn_4,
     mouse_btn_5,
-    mouse_end,
+    mouse_btn_6,
+    mouse_btn_7,
+    mouse_btns_end = mouse_btn_7,
+    mouse_end = mouse_btn_7,
     //add other keyboard keys later if need 
     //add joystick and gamepad later if need
     count = 512

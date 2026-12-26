@@ -33,12 +33,16 @@ void Input::update(const SDL_Event& event) {
 
     if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
         code = KEYBOARD + event.key.scancode;
+        if (Key(code) < Key::keyboard_begin || Key(code) > Key::keyboard_end)
+            return;
         pressed = event.key.down;
         repeated = event.key.repeat;
         clicks = 1;
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
         code = MOUSE + event.button.button;
+        if (Key(code) < Key::mouse_btns_begin || Key(code) > Key::mouse_btns_end)
+            return;
         pressed = event.button.down;
         clicks = event.button.clicks;
     }
@@ -112,13 +116,14 @@ bool Input::setClipboardText(const std::string& text) {
     return SDL_SetClipboardText(text.c_str());
 }
 
-constexpr std::array<const char*, 6> MOUSE_CODES{ "", "LMB", "MidMB", "RMB", "Mouse_4", "Mouse_5" };
+constexpr std::array<const char*, 8> MOUSE_CODES{ "", "LMB", "MidMB", "RMB",
+    "Mouse_4", "Mouse_5", "Mouse_6", "Mouse_7" };
 static_assert(int(Key::unknown) == SDL_SCANCODE_UNKNOWN);
 
 std::string_view keymap::getKeyName(const Key key) {
-    if (key > Key::mouse_begin && key < Key::mouse_end)
+    if (key >= Key::mouse_begin && key <= Key::mouse_end)
         return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
-    if (key > Key::keyboard_begin && key < Key::keyboard_end)
+    if (key >= Key::keyboard_begin && key <= Key::keyboard_end)
         return SDL_GetScancodeName(SDL_Scancode(key));
     return ""; //empty, same with SDL
 }
