@@ -20,8 +20,8 @@ public:
     static const std::unordered_map<String, Binding>& getBindings() { return bindings; }
     static void writeBindings();
     static void readBindings();
-    static void rebind(const String& bindName, const Binding binding);
-    static void addBinding(const String& bindName, const String& keyName);
+    static void rebind(const String& bindName, Key key);
+    static void addBinding(const String& bindName, Key keyName);
     static void initDefaults();
     static void update(const Input& input);
 

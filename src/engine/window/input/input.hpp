@@ -4,7 +4,6 @@
 #include "config.hpp"
 #include "key.hpp"
 #include "engine/math/float_point.hpp"
-#include "engine/custom_stl/string.hpp"
 
 struct SDL_Window;
 union SDL_Event;
@@ -52,7 +51,7 @@ private:
     t1_disable_copy_and_move(Input)
 };
 
-namespace input {
-    String getKeyName(const Key key);
-    Key getKeyByName(const String name);
+namespace keymap {
+    std::string_view getKeyName(Key key);
+    Key getKeyByName(std::string_view name);
 }

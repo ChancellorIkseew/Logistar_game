@@ -8,14 +8,14 @@ static std::filesystem::path controls = "controls.tin";
 static debug::Logger logger("controls");
 std::unordered_map<String, Binding> Controls::bindings;
 
-void Controls::rebind(const String& bindName, const Binding binding) {
+void Controls::rebind(const String& bindName, const Key binding) {
     bindings.insert_or_assign(bindName, binding);
 }
 
 void Controls::writeBindings() {
     tin::Data data;
     for (const auto& [bindName, binding] : bindings) {
-        data.emplace(std::string(bindName), std::string(input::getKeyName(binding.key)));
+        data.emplace(std::string(bindName), std::string(keymap::getKeyName(binding.key)));
     }
     tin::write(controls, data);
 }
@@ -29,18 +29,17 @@ void Controls::readBindings() {
         return;
     }
     for (const auto& [bindName, keyName] : data) {
-        rebind(String(bindName), input::getKeyByName(String(keyName)));
+        rebind(String(bindName), keymap::getKeyByName(keyName));
     }
 }
 
-void Controls::addBinding(const String& bindName, const String& keyName) {
+void Controls::addBinding(const String& bindName, const Key key) {
     if (bindings.contains(bindName)) {
         logger.warning("BindName already exists: '{}'", bindName);
         return;
     }
-    const Key key = input::getKeyByName(keyName);
     if (key == Key::unknown) {
-        logger.error("Unknown keyName: '{}'", keyName.view());
+        logger.error("Unknown key: '{}'", int(key));
         return;
     }
     bindings.emplace(bindName, Binding(key));

@@ -3,6 +3,7 @@
 #include <array>
 #include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_events.h>
+#include "engine/custom_stl/string.hpp"
 
 void Input::update(const SDL_Event& event) {
     if (event.type == SDL_EVENT_MOUSE_WHEEL) {
@@ -111,21 +112,21 @@ bool Input::setClipboardText(const std::string& text) {
     return SDL_SetClipboardText(text.c_str());
 }
 
-constexpr std::array<std::string_view, 6> MOUSE_CODES{ "_", "LMB", "MidMB", "RMB", "Mouse_4", "Mouse_5" };
+constexpr std::array<const char*, 6> MOUSE_CODES{ "", "LMB", "MidMB", "RMB", "Mouse_4", "Mouse_5" };
 static_assert(int(Key::unknown) == SDL_SCANCODE_UNKNOWN);
 
-String input::getKeyName(const Key key) {
+std::string_view keymap::getKeyName(const Key key) {
     if (key > Key::mouse_begin && key < Key::mouse_end)
-        return String(MOUSE_CODES[int(key) - int(Key::mouse_begin)]);
+        return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
     if (key > Key::keyboard_begin && key < Key::keyboard_end)
-        return String(SDL_GetScancodeName(SDL_Scancode(key)));
-    return String(); //empty, same with SDL
+        return SDL_GetScancodeName(SDL_Scancode(key));
+    return ""; //empty, same with SDL
 }
 
-Key input::getKeyByName(const String name) {
+Key keymap::getKeyByName(const std::string_view name) {
     for (int code = 1; code < MOUSE_CODES.size(); ++code) {
         if (name == MOUSE_CODES[code])
             return Key(int(Key::mouse_begin) + code);
-    }
-    return Key(SDL_GetScancodeFromName(name.data()));
+    } // mb create own keys list later instead of SDL
+    return Key(SDL_GetScancodeFromName(String(name).c_str()));
 }
