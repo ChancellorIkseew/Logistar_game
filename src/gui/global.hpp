@@ -1,41 +1,30 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
-#include "common.hpp"
-#include "engine.hpp"
+#include "engine/math/float_point.hpp"
 #include "engine/math/int_point.hpp"
-#include "settings/bindnames.hpp"
+#include "engine/render/texture_rect.hpp"
 
+class Engine;
 class Renderer;
-class Input;
+class Texture2D;
 
 namespace pw::global {
-    inline IntPoint defautlCheckboxSize = IntPoint(16, 16);
-
-    inline const Input* input;
     inline Renderer* renderer;
     inline FloatPoint atlasSize;
-    inline IntPoint windowSize = INVALID_POINT;
-
-    inline IntPoint mousePosition = INVALID_POINT;
-
+    inline IntPoint windowSize;
+    inline IntPoint mousePos;
+    inline float mouseWheelScroll = 0.f;
     inline bool mouseClicked = false;
+    inline bool mouseHold = false;
 
-    inline void update(Engine& engine) {
-        pw::global::input = &engine.getWindow().getInput();
-        pw::global::renderer = &engine.getRenderer();
-        atlasSize = engine.getAssets().getAtlas().getSize();
-        windowSize = engine.getWindow().getSize();
-
-        FloatPoint pos = input->getMousePos();
-        mousePosition = IntPoint(pos.x, pos.y);
-        mouseClicked = input->jactive(Key::mouse_btn_left);
-    }
+    // update all pw::global state every frame
+    void update(Engine& engine);
 }
 
 namespace pw::backend {
     void drawRect(IntPoint pos, IntPoint size, uint32_t color);
-    void drawTexture(TextureRect rect, Texture2D* texture, IntPoint pos, IntPoint size, uint32_t color);
+    void drawTexture(const TextureRect& rect, Texture2D* texture, IntPoint pos, IntPoint size, uint32_t color);
     void drawString(std::string_view str, IntPoint pos, IntPoint glyphSize, uint32_t color);
     bool hovered(IntPoint pos, IntPoint size);
     bool clicked(IntPoint pos, IntPoint size);

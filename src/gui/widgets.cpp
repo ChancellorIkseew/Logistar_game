@@ -139,11 +139,11 @@ bool pw::slider(ICanvas& c, float& value, SliderProps props) {
     const IntPoint handlePos(pos.x + int(t * travel), pos.y);
 
     // Сброс при отпускании LMB
-    if (s_drag.active && !pw::global::input->active(Key::mouse_btn_left))
+    if (s_drag.active && !pw::global::mouseHold)
         s_drag = {};
 
     const auto mouseToValue = [&]() -> float {
-        const int relX = pw::global::mousePosition.x - pos.x - handleSize.x / 2;  // центрируем handle на курсоре
+        const int relX = pw::global::mousePos.x - pos.x - handleSize.x / 2;  // центрируем handle на курсоре
         float nt = float(relX) / float(travel);
         if (nt < 0.f) nt = 0.f;
         if (nt > 1.f) nt = 1.f;
@@ -168,7 +168,7 @@ bool pw::slider(ICanvas& c, float& value, SliderProps props) {
     
     // Опционально: колесо мыши, когда курсор над слайдером и мы не тащим.
     if (props.wheelStep > 0.f && hoveredAny && !s_drag.active) {
-        const float scroll = pw::global::input->getMouseWheelScroll().y;
+        const float scroll = pw::global::mouseWheelScroll;
         if (scroll != 0) {
             float v = value + scroll * props.wheelStep;
             if (v < props.min) v = props.min;
