@@ -64,7 +64,7 @@ void Input::update(const SDL_Event& event) {
         clicks = 1;
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        key = MOUSE_BTNS + event.button.button;
+        key = Key(MOUSE_BTNS + event.button.button);
         if (key < Key::mouse_btns_begin || key > Key::mouse_btns_end)
             return;
         pressed = event.button.down;
