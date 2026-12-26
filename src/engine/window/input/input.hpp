@@ -21,13 +21,12 @@ public:
     Input() = default;
 
     bool active(Key key) const noexcept;
-    ///@brief Check only short press/click.
     bool jactive(Key key) const noexcept;
-    ///@brief Check any press/click ended.
     bool released(Key key) const noexcept;
-    ///@brief Check key activity with OS timings.
     bool jactiveOrRepeated(Key key) const noexcept;
     bool repeated(Key key) const noexcept;
+    // only for mouse buttons
+    bool doubleClicked(Key key) const noexcept;
 
     FloatPoint getMousePos() const noexcept { return mousePos; }
     FloatPoint getMouseDelta() const noexcept { return mouseDelta; }
@@ -35,7 +34,6 @@ public:
 
     Key getLastKeyPressed() const noexcept { return lastKeyPressed; }
     std::string_view getTextEntered() const noexcept { return textEntered; }
-    ///@brief start/stop checking.
     void enableTextInput(bool flag) noexcept { textInputActive = flag; }
     std::string getClipboardText();
     bool setClipboardText(const std::string& text);

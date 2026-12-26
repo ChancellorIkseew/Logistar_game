@@ -65,7 +65,7 @@ enum class Key : int16_t {
     //
     key_numlockclear,
     //
-    key_kp_div, // kp - keypad (numpad is type of keypad)
+    key_kp_div, //kp - keypad (numpad is type of keypad)
     key_kp_mul,
     key_kp_minus,
     key_kp_plus,
@@ -107,7 +107,6 @@ enum class Key : int16_t {
     mouse_wh_left,
     mouse_wh_right,
     mouse_end = mouse_wh_right,
-    //add other keyboard keys later if need 
     //add joystick and gamepad later if need
     count = 256
 };

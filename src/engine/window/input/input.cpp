@@ -120,6 +120,9 @@ bool Input::jactiveOrRepeated(const Key key) const noexcept {
 bool Input::repeated(const Key key) const noexcept {
     return (keyStates[int(key)].state & KeyState::REPEATED) != 0;
 }
+bool Input::doubleClicked(const Key key) const noexcept {
+    return (keyStates[int(key)].state & KeyState::DOUBLED) != 0;
+}
 
 std::string Input::getClipboardText() {
     struct SdlText {
