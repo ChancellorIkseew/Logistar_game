@@ -74,9 +74,6 @@ public:
 
     constexpr void clear() noexcept { m_size = 0; m_data[0] = '\0'; }
 
-    constexpr bool operator==(const String& other) const noexcept {
-        return String::view() == other.view();
-    }
     constexpr bool operator==(std::string_view sv) const noexcept {
         return String::view() == sv;
     }
