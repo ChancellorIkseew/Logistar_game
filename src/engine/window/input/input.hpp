@@ -20,37 +20,49 @@ class Input {
 public:
     Input() = default;
 
-    bool active(const Key key) const noexcept;
+    bool active(Key key) const noexcept;
     ///@brief Check only short press/click.
-    bool jactive(const Key key) const noexcept;
+    bool jactive(Key key) const noexcept;
     ///@brief Check any press/click ended.
-    bool released(const Key key) const noexcept;
+    bool released(Key key) const noexcept;
     ///@brief Check key activity with OS timings.
-    bool jactiveOrRepeated(const Key key) const noexcept;
-    bool repeated(const Key key) const noexcept;
+    bool jactiveOrRepeated(Key key) const noexcept;
+    bool repeated(Key key) const noexcept;
 
-    ///@brief Coordinate in window.
-    FloatPoint getMousePos() const { return mousePos; }
-    FloatPoint getMouseDelta() const { return mouseDelta; }
-    FloatPoint getMouseWheelScroll() const { return mouseWheelScroll; }
+    FloatPoint getMousePos() const noexcept { return mousePos; }
+    FloatPoint getMouseDelta() const noexcept { return mouseDelta; }
+    FloatPoint getMouseWheelScroll() const noexcept { return mouseWheelScroll; }
 
-    Key getLastKeyPressed() const { return lastKeyPressed; }
-    std::string_view getTextEntered() const { return textEntered; }
+    Key getLastKeyPressed() const noexcept { return lastKeyPressed; }
+    std::string_view getTextEntered() const noexcept { return textEntered; }
     ///@brief start/stop checking.
-    void enableTextInput(const bool flag) { textInputActive = flag; }
+    void enableTextInput(bool flag) noexcept { textInputActive = flag; }
     std::string getClipboardText();
     bool setClipboardText(const std::string& text);
-
-    KeyState getKeyState(const Key key) const noexcept { return keyStates[int(key)]; }
-    bool setKeyState(const Key key, const KeyState state) noexcept;
 private:
     friend Window;
     void update(const SDL_Event& event);
     void reset(SDL_Window* sdlWindow);
+    void triggerWheel(Key key);
     t1_disable_copy_and_move(Input)
 };
 
 namespace keymap {
+    constexpr bool isValidForBinding(Key key) noexcept {
+        return  key == Key::key_kp_comma || key == Key::key_kp_equals400 ||
+            (key >= Key::key_a && key <= Key::key_kp_equals) ||
+            (key >= Key::key_lctrl && key <= Key::key_rgui) ||
+            (key >= Key::mouse_begin && key <= Key::mouse_end);
+    }
+    constexpr bool isKeyboard(Key key) noexcept {
+        return key >= Key::keyboard_begin && key <= Key::keyboard_end;
+    }
+    constexpr bool isMouseBtn(Key key) noexcept {
+        return key >= Key::mouse_btns_begin && key <= Key::mouse_btns_end;
+    }
+    constexpr bool isMouseWheel(Key key) noexcept {
+        return key >= Key::mouse_wh_up && key <= Key::mouse_wh_right;
+    }
     std::string_view getKeyName(Key key);
     Key getKeyByName(std::string_view name);
 }

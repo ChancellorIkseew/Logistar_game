@@ -8,8 +8,9 @@ static std::filesystem::path controls = "controls.tin";
 static debug::Logger logger("controls");
 std::unordered_map<String, Binding> Controls::bindings;
 
-void Controls::rebind(const String& bindName, const Key binding) {
-    bindings.insert_or_assign(bindName, binding);
+void Controls::rebind(const String& bindName, const Key key) {
+    if (keymap::isValidForBinding(key))
+        bindings.insert_or_assign(bindName, Binding(key));
 }
 
 void Controls::writeBindings() {
@@ -38,8 +39,8 @@ void Controls::addBinding(const String& bindName, const Key key) {
         logger.warning("BindName already exists: '{}'", bindName);
         return;
     }
-    if (key == Key::unknown) {
-        logger.error("Unknown key: '{}'", int(key));
+    if (!keymap::isValidForBinding(key)) {
+        logger.error("Key is not valid for binding: '{}'", int(key));
         return;
     }
     bindings.emplace(bindName, Binding(key));

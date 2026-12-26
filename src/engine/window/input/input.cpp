@@ -5,36 +5,28 @@
 #include <SDL3/SDL_events.h>
 #include "engine/custom_stl/string.hpp"
 
+void Input::triggerWheel(const Key key) {
+    uint8_t& st = keyStates[int(key)].state;
+    lastKeyPressed = key;
+    if (st & KeyState::RELEASED) {
+        st &= ~KeyState::RELEASED;
+        st |= KeyState::REPEATED;
+    }
+    else if (!(st & KeyState::ACTIVE)) {
+        st |= KeyState::JACTIVE;
+    }
+    st |= KeyState::ACTIVE;
+}
+
 void Input::update(const SDL_Event& event) {
     if (event.type == SDL_EVENT_MOUSE_WHEEL) {
-        float wx = event.wheel.x;
-        float wy = event.wheel.y;
-        if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
-            wx = -wx;
-            wy = -wy;
-        }
-
-        mouseWheelScroll += FloatPoint(wx, wy);
-
-        auto triggerWheelKey = [this](const Key key) {
-            uint8_t& st = keyStates[int(key)].state;
-            lastKeyPressed = key;
-
-            if (st & KeyState::RELEASED) {
-                st &= ~KeyState::RELEASED;
-                st |= KeyState::REPEATED;
-            }
-            else if (!(st & KeyState::ACTIVE)) {
-                st |= KeyState::JACTIVE;
-            }
-            st |= KeyState::ACTIVE;
-            };
-
-        if (wy > 0.0f)      triggerWheelKey(Key::mouse_wh_up);
-        else if (wy < 0.0f) triggerWheelKey(Key::mouse_wh_down);
-        if (wx > 0.0f)      triggerWheelKey(Key::mouse_wh_right);
-        else if (wx < 0.0f) triggerWheelKey(Key::mouse_wh_left);
-
+        const FloatPoint delta(event.wheel.x, event.wheel.y);
+        const float dir = (event.wheel.direction == SDL_MOUSEWHEEL_NORMAL) ? 1.f : -1.f;
+        mouseWheelScroll += delta * dir;
+        if (delta.y > 0.0f) triggerWheel(Key::mouse_wh_up);
+        if (delta.y < 0.0f) triggerWheel(Key::mouse_wh_down);
+        if (delta.x > 0.0f) triggerWheel(Key::mouse_wh_right);
+        if (delta.x < 0.0f) triggerWheel(Key::mouse_wh_left);
         return;
     }
     if (event.type == SDL_EVENT_MOUSE_MOTION) {
@@ -128,14 +120,6 @@ bool Input::jactiveOrRepeated(const Key key) const noexcept {
 }
 bool Input::repeated(const Key key) const noexcept {
     return (keyStates[int(key)].state & KeyState::REPEATED) != 0;
-}
-
-bool Input::setKeyState(const Key key, const KeyState state) noexcept {
-    if (key > Key::unknown && key < Key::count) {
-        keyStates[int(key)] = state;
-        return true;
-    }
-    return false;
 }
 
 std::string Input::getClipboardText() {
