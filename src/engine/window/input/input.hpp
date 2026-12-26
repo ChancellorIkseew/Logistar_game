@@ -1,8 +1,8 @@
 #pragma once
-#include <optional>
+#include <string>
 #include <string_view>
 #include "config.hpp"
-#include "binding.hpp"
+#include "key.hpp"
 #include "engine/math/float_point.hpp"
 
 struct SDL_Window;
@@ -10,39 +10,57 @@ union SDL_Event;
 class Window;
 
 class Input {
-    std::optional<Binding> lastKeyPressed;
-    std::string_view textEntered;
-    FloatPoint mouseCoord;
-    MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
+    std::string textEntered;
+    FloatPoint mousePos;
+    FloatPoint mouseDelta;
+    FloatPoint mouseWheelScroll;
+    Key lastKeyPressed = Key::unknown;
     bool textInputActive = false;
+    KeyState keyStates[int(Key::count)] = {};
 public:
     Input() = default;
 
-    ///@brief Check any press/click.
-    bool active(cString bindName) const;
-    ///@brief Check only short press/click.
-    bool jactive(cString bindName) const;
-    ///@brief Check any press/click ended.
-    bool released(cString bindName) const;
-    ///@brief Check key activity with OS timings.
-    bool jactiveOrRepeated(cString bindName) const;
+    bool active(Key key) const noexcept;
+    bool jactive(Key key) const noexcept;
+    bool released(Key key) const noexcept;
+    bool jactiveOrRepeated(Key key) const noexcept;
+    bool repeated(Key key) const noexcept;
+    // only for mouse buttons
+    bool doubleClicked(Key key) const noexcept;
 
-    ///@brief Coordinate in window.
-    FloatPoint getMouseCoord() const { return mouseCoord; }
-    ///@brief (none/up/down)
-    MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
+    FloatPoint getMousePos() const noexcept { return mousePos; }
+    FloatPoint getMouseDelta() const noexcept { return mouseDelta; }
+    FloatPoint getMouseWheelScroll() const noexcept { return mouseWheelScroll; }
 
-    ///@brief Int code and input type(keyboard/mouse) of the last key/button press.
-    /// Is used for controls rebinding, but can have other usages.
-    std::optional<Binding> getLastKeyPressed() const { return lastKeyPressed; }
-    std::string_view getTextEntered() const { return textEntered; }
-    ///@brief start/stop checking.
-    void enableTextInput(const bool flag) { textInputActive = flag; }
-
-    void consumeMouseClicks();
+    Key getLastKeyPressed() const noexcept { return lastKeyPressed; }
+    std::string_view getTextEntered() const noexcept { return textEntered; }
+    void enableTextInput(bool flag) noexcept { textInputActive = flag; }
+    std::string getClipboardText();
+    bool setClipboardText(const std::string& text);
 private:
     friend Window;
     void update(const SDL_Event& event);
     void reset(SDL_Window* sdlWindow);
+    void triggerWheel(Key key);
     t1_disable_copy_and_move(Input)
 };
+
+namespace keymap {
+    constexpr bool isValidForBinding(Key key) noexcept {
+        return  key == Key::key_kp_comma || key == Key::key_kp_equals400 ||
+            (key >= Key::key_a && key <= Key::key_kp_equals) ||
+            (key >= Key::key_lctrl && key <= Key::key_rgui) ||
+            (key >= Key::mouse_begin && key <= Key::mouse_end);
+    }
+    constexpr bool isKeyboard(Key key) noexcept {
+        return key >= Key::keyboard_begin && key <= Key::keyboard_end;
+    }
+    constexpr bool isMouseBtn(Key key) noexcept {
+        return key >= Key::mouse_btns_begin && key <= Key::mouse_btns_end;
+    }
+    constexpr bool isMouseWheel(Key key) noexcept {
+        return key >= Key::mouse_wh_up && key <= Key::mouse_wh_right;
+    }
+    std::string_view getKeyName(Key key);
+    Key getKeyByName(std::string_view name);
+}

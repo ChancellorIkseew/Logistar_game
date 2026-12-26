@@ -29,7 +29,7 @@ void frontend::drawStarInfo(Level& level) {
     if (frontend::ownsMouse())
         return;
 
-    const FloatPoint mousePos = pw::global::input->getMouseCoord();
+    const FloatPoint mousePos = mh::toFloat(pw::global::mousePos);
     const FloatPoint worldPos = level.getCamera().fromScreenToMap(mousePos);
     auto star = level.getMap().findNearestStar(worldPos);
     if (!star/* || !mh::areCloserCircle(star->pos, worldPos, 5.f)*/)
@@ -50,5 +50,5 @@ void frontend::drawStarInfo(Level& level) {
 
 void frontend::update(Engine& engine) {
     pw::global::update(engine);
-    x1_btn = engine.getAssets().getAtlas().at(String("x1_btn"));
+    x1_btn = engine.getAssets().getAtlas().at("x1_btn");
 }

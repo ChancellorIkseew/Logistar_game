@@ -3,6 +3,7 @@
 #include "engine/io/folders.hpp"
 #include "frontend/frontend.hpp"
 #include "level.hpp"
+#include "settings/controls.hpp"
 #include "settings/settings.hpp"
 
 // Constuctor and destructor in cpp are needed for forward declaraton "Level" class in hpp.
@@ -16,6 +17,7 @@ void Engine::run() {
 
     while (window.isOpen()) {
         window.pollEvents();
+        Controls::update(window.getInput());
         if (window.justResized())
             renderer.resize(window.getSize());
         renderer.clear();

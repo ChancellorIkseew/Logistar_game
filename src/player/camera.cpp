@@ -1,7 +1,9 @@
 #include "camera.hpp"
 //
 #include "engine/math/math.hpp"
-#include "engine/window/input/bindnames.hpp"
+#include "engine/window/input/input.hpp"
+#include "settings/bindnames.hpp"
+#include "settings/controls.hpp"
 
 constexpr float MIN_MAP_SCALE = 0.25f, MAX_MAP_SCALE = 5.0f;
 constexpr float SCALE_FACTOR = 1.2f;
@@ -34,10 +36,10 @@ void Camera::move(const Input& input) {
 }
 
 void Camera::moveByMouse(const Input& input) {
-    if (input.jactive(Drag_camera))
-        m_movingStartMouseCoord = input.getMouseCoord();
-    else if (input.active(Drag_camera)) {
-        const FloatPoint mouseScreenCoord = input.getMouseCoord();
+    if (Controls::jactive(Drag_camera))
+        m_movingStartMouseCoord = input.getMousePos();
+    else if (Controls::active(Drag_camera)) {
+        const FloatPoint mouseScreenCoord = input.getMousePos();
         m_targetCenter += (m_movingStartMouseCoord - mouseScreenCoord) / m_mapScale;
         m_movingStartMouseCoord = mouseScreenCoord;
     }
@@ -46,13 +48,13 @@ void Camera::moveByMouse(const Input& input) {
 void Camera::moveByWASD(const Input& input) {
     FloatPoint delta;
 
-    if (input.active(Move_up))
+    if (Controls::active(Move_up))
         delta.y -= 1.0f;
-    if (input.active(Move_left))
+    if (Controls::active(Move_left))
         delta.x -= 1.0f;
-    if (input.active(Move_down))
+    if (Controls::active(Move_down))
         delta.y += 1.0f;
-    if (input.active(Move_right))
+    if (Controls::active(Move_right))
         delta.x += 1.0f;
 
     if (delta != FloatPoint(0.0f, 0.0f))
@@ -60,16 +62,11 @@ void Camera::moveByWASD(const Input& input) {
 }
 
 void Camera::scale(const Input& input) {
-    switch (input.getMouseWheelScroll()) {
-    case MouseWheelScroll::none:
-        return;
-    case MouseWheelScroll::up:
-        m_mapScale /= SCALE_FACTOR;
-        break;
-    case MouseWheelScroll::down:
-        m_mapScale *= SCALE_FACTOR;
-        break;
-    }
+    const float scroll = std::abs(input.getMouseWheelScroll().y);
+    if (input.jactive(Key::mouse_wh_up))
+        m_mapScale *= SCALE_FACTOR * scroll;
+    if (input.jactive(Key::mouse_wh_down))
+        m_mapScale /= SCALE_FACTOR * scroll;
     m_mapScale = mh::clamp(m_mapScale, MIN_MAP_SCALE, MAX_MAP_SCALE);
 }
 

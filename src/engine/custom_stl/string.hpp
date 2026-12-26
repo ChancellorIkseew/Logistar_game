@@ -1,34 +1,26 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
+#include <string_view>
 
 class alignas(32) String {
     static constexpr uint8_t CAPACITY = 31; // 30 sym + '\0'
     uint8_t m_size = 0;
     char    m_data[CAPACITY] = {};
 public:
+    String(std::nullptr_t) = delete;
     constexpr String() noexcept = default;
-    explicit constexpr String(const char* str) noexcept {
-        if (!str)
+    explicit constexpr String(std::string_view sv) noexcept {
+        if (sv.size() >= CAPACITY)
             return;
-        const size_t len = std::strlen(str);
-        if (len >= CAPACITY)
-            return;
-        m_size = static_cast<uint8_t>(len);
-        std::memcpy(m_data, str, len + 1);
-    }
-    explicit constexpr String(const char* str, const size_t len) noexcept {
-        if (!str || len >= CAPACITY)
-            return;
-        m_size = static_cast<uint8_t>(len);
-        std::memcpy(m_data, str, len);
+        m_size = static_cast<uint8_t>(sv.size());
+        std::char_traits<char>::copy(m_data, sv.data(), m_size);
     }
 
     static constexpr uint8_t capacity() noexcept { return CAPACITY - 1; }
 
     constexpr uint8_t     size()  const noexcept { return m_size; }
-    constexpr bool        full()  const noexcept { return m_size == String::capacity(); }
+    constexpr bool        full()  const noexcept { return m_size >= String::capacity(); }
     constexpr bool        empty() const noexcept { return m_size == 0; }
     constexpr const char* c_str() const noexcept { return m_data; }
     constexpr const char* data()  const noexcept { return m_data; }
@@ -47,10 +39,21 @@ public:
         m_data[++m_size] = '\0';
     }
     constexpr bool append_checked(char symbol) noexcept {
-        if (m_size >= String::capacity())
+        if (String::full())
             return false;
         append_unsafe(symbol);
         return true;
+    }
+
+    constexpr size_t append_clamped(std::string_view sv) noexcept {
+        const uint8_t space = String::capacity() - m_size;
+        const size_t count = sv.size() < space ? sv.size() : space;
+        if (count > 0) {
+            std::char_traits<char>::copy(m_data + m_size, sv.data(), count);
+            m_size += static_cast<uint8_t>(count);
+            m_data[m_size] = '\0';
+        }
+        return count;
     }
 
     // UB if String is empty
@@ -64,17 +67,24 @@ public:
         return true;
     }
 
+    constexpr operator std::string_view() const noexcept { return view(); }
+    constexpr std::string_view view() const noexcept {
+        return std::string_view(m_data, m_size);
+    }
+
     constexpr void clear() noexcept { m_size = 0; m_data[0] = '\0'; }
 
     constexpr bool operator==(const String& other) const noexcept {
-        return m_size == other.m_size && std::memcmp(m_data, other.m_data, m_size) == 0;
+        return String::view() == other.view();
     }
-    constexpr bool operator==(const char* str) const noexcept {
-        if (!str)
-            return m_size == 0;
-        const size_t len = std::strlen(str);
-        if (len != m_size)
-            return false;
-        return std::memcmp(m_data, str, m_size) == 0;
+    constexpr bool operator==(std::string_view sv) const noexcept {
+        return String::view() == sv;
+    }
+};
+
+template<>
+struct std::hash<String> {
+    size_t operator()(const String& s) const noexcept {
+        return std::hash<std::string_view>{}(s.view());
     }
 };
