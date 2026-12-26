@@ -1,8 +1,6 @@
 #pragma once
 #include <cstdint>
 
-enum class MouseWheelScroll : uint8_t { none, up, down };
-
 struct KeyState {
     static constexpr uint8_t ACTIVE /*--*/ = 0b1000'0000;
     static constexpr uint8_t JACTIVE /*-*/ = 0b0100'0000;
@@ -125,7 +123,11 @@ enum class Key : int16_t {
     mouse_btn_6,
     mouse_btn_7,
     mouse_btns_end = mouse_btn_7,
-    mouse_end = mouse_btn_7,
+    mouse_wh_up,
+    mouse_wh_down,
+    mouse_wh_left,
+    mouse_wh_right,
+    mouse_end = mouse_wh_right,
     //add other keyboard keys later if need 
     //add joystick and gamepad later if need
     count = 512

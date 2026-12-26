@@ -165,13 +165,12 @@ bool pw::slider(ICanvas& c, float& value, SliderProps props) {
         const float v = mouseToValue();
         if (v != value) { value = v; changed = true; }
     }
-
+    
     // Опционально: колесо мыши, когда курсор над слайдером и мы не тащим.
     if (props.wheelStep > 0.f && hoveredAny && !s_drag.active) {
-        const MouseWheelScroll wheel = pw::global::input->getMouseWheelScroll();
-        if (wheel != MouseWheelScroll::none) {
-            const float dir = (wheel == MouseWheelScroll::up) ? 1.f : -1.f;
-            float v = value + dir * props.wheelStep;
+        const float scroll = pw::global::input->getMouseWheelScroll().y;
+        if (scroll != 0) {
+            float v = value + scroll * props.wheelStep;
             if (v < props.min) v = props.min;
             if (v > props.max) v = props.max;
             if (v != value) { value = v; changed = true; }

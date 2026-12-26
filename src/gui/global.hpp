@@ -18,6 +18,7 @@ namespace pw::global {
     inline IntPoint windowSize = INVALID_POINT;
 
     inline IntPoint mousePosition = INVALID_POINT;
+
     inline bool mouseClicked = false;
 
     inline void update(Engine& engine) {

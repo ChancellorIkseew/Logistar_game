@@ -13,8 +13,9 @@ class Input {
     std::string textEntered;
     FloatPoint mousePos;
     FloatPoint mouseDelta;
+    FloatPoint mouseWheelScroll; //новое
     Key lastKeyPressed = Key::unknown;
-    MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
+    //MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
     bool textInputActive = false;
     KeyState keyStates[int(Key::count)] = {};
 public:
@@ -31,9 +32,8 @@ public:
 
     ///@brief Coordinate in window.
     FloatPoint getMousePos() const { return mousePos; }
-    ///@brief (none/up/down)
-    MouseWheelScroll getMouseWheelScroll() const { return mouseWheelScroll; }
     FloatPoint getMouseDelta() const { return mouseDelta; }
+    FloatPoint getMouseWheelScroll() const { return mouseWheelScroll; }
 
     Key getLastKeyPressed() const { return lastKeyPressed; }
     std::string_view getTextEntered() const { return textEntered; }

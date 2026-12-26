@@ -62,16 +62,11 @@ void Camera::moveByWASD(const Input& input) {
 }
 
 void Camera::scale(const Input& input) {
-    switch (input.getMouseWheelScroll()) {
-    case MouseWheelScroll::none:
-        return;
-    case MouseWheelScroll::up:
-        m_mapScale /= SCALE_FACTOR;
-        break;
-    case MouseWheelScroll::down:
-        m_mapScale *= SCALE_FACTOR;
-        break;
-    }
+    const float scroll = std::abs(input.getMouseWheelScroll().y);
+    if (input.jactive(Key::mouse_wh_up))
+        m_mapScale *= SCALE_FACTOR * scroll;
+    if (input.jactive(Key::mouse_wh_down))
+        m_mapScale /= SCALE_FACTOR * scroll;
     m_mapScale = mh::clamp(m_mapScale, MIN_MAP_SCALE, MAX_MAP_SCALE);
 }
 
