@@ -78,42 +78,21 @@ enum class Key : int16_t {
     key_power,
     key_kp_equals,
     //
-    key_f13, key_f14, key_f15, key_f16, key_f17, key_f18,
-    key_f19, key_f20, key_f21, key_f22, key_f23, key_f24,
+    key_kp_comma = 133,
+    key_kp_equals400 = 134,
     //
-    key_execute,
-    key_help,
-    key_menu,
-    key_select,
-    key_stop,
-    key_again,
-    key_undo,
-    key_cut,
-    key_copy,
-    key_paste,
-    key_find,
-    key_mute,
-    key_volumeup,
-    key_volumedown,
-    offset__1, offset__2, offset__3, //same with SDL
-    key_kp_comma,
-    key_kp_equals400,
+    key_lctrl = 224,
+    key_lshift = 225,
+    key_lalt = 226,
+    key_lgui = 227,
+    key_rctrl = 228,
+    key_rshift = 229,
+    key_ralt = 230,
+    key_rgui = 231,
     //
-    key_international_1,
-    key_international_2,
-    key_international_3,
-    key_international_4,
-    key_international_5,
-    key_international_6,
-    key_international_7,
-    key_international_8,
-    key_international_9,
-    key_lang_1, key_lang_2, key_lang_3,
-    key_lang_4, key_lang_5, key_lang_6,
-    key_lang_7, key_lang_8, key_lang_9,
-    keyboard_end,
+    keyboard_end = key_rgui,
     //======MOUSE======================
-    mouse_begin = 501,
+    mouse_begin,
     mouse_btns_begin = mouse_begin,
     mouse_btn_left = mouse_btns_begin,
     mouse_btn_mid,
@@ -130,5 +109,5 @@ enum class Key : int16_t {
     mouse_end = mouse_wh_right,
     //add other keyboard keys later if need 
     //add joystick and gamepad later if need
-    count = 512
+    count = 256
 };

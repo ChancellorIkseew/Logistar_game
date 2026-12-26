@@ -13,9 +13,8 @@ class Input {
     std::string textEntered;
     FloatPoint mousePos;
     FloatPoint mouseDelta;
-    FloatPoint mouseWheelScroll; //новое
+    FloatPoint mouseWheelScroll;
     Key lastKeyPressed = Key::unknown;
-    //MouseWheelScroll mouseWheelScroll = MouseWheelScroll::none;
     bool textInputActive = false;
     KeyState keyStates[int(Key::count)] = {};
 public:
