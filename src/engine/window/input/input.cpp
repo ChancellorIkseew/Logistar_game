@@ -50,22 +50,22 @@ void Input::update(const SDL_Event& event) {
     constexpr int KEYBOARD = int(Key::keyboard_begin);
     constexpr int MOUSE_BTNS = int(Key::mouse_btns_begin) - 1;
 
-    int code = int(Key::unknown);
+    Key key = Key::unknown;
     bool pressed = false;
     bool repeated = false;
     uint8_t clicks = 0;
 
     if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
-        code = KEYBOARD + event.key.scancode;
-        if (Key(code) < Key::keyboard_begin || Key(code) > Key::keyboard_end)
+        key = Key(KEYBOARD + event.key.scancode);
+        if (key < Key::keyboard_begin || key > Key::keyboard_end)
             return;
         pressed = event.key.down;
         repeated = event.key.repeat;
         clicks = 1;
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        code = MOUSE_BTNS + event.button.button;
-        if (Key(code) < Key::mouse_btns_begin || Key(code) > Key::mouse_btns_end)
+        key = MOUSE_BTNS + event.button.button;
+        if (key < Key::mouse_btns_begin || key > Key::mouse_btns_end)
             return;
         pressed = event.button.down;
         clicks = event.button.clicks;
@@ -74,10 +74,10 @@ void Input::update(const SDL_Event& event) {
         return;
     }
 
-    uint8_t& st = keyStates[code].state;
+    uint8_t& st = keyStates[int(key)].state;
     const bool wasActive = (st & KeyState::ACTIVE) != 0;
     if (pressed) {
-        lastKeyPressed = Key(code);
+        lastKeyPressed = key;
         if (!wasActive) st |= KeyState::JACTIVE;
         if (repeated)   st |= KeyState::REPEATED;
         if (clicks == 2) st |= KeyState::DOUBLED;
