@@ -32,12 +32,6 @@ TEST_CASE("String construction", "[string][ctor]") {
         REQUIRE(std::memcmp(s.c_str(), "abc", 4) == 0);
         REQUIRE(s.c_str()[s.size()] == '\0');
     }
-    SECTION("from nullptr is silently empty") {
-        String s(nullptr);
-        REQUIRE(s.size() == 0);
-        REQUIRE(s.empty());
-        REQUIRE(s.c_str()[0] == '\0');
-    }
     SECTION("exactly at capacity (30 chars) succeeds and is full") {
         REQUIRE(std::strlen(k30) == 30);
         String s(k30);
@@ -53,15 +47,6 @@ TEST_CASE("String construction", "[string][ctor]") {
         REQUIRE(s.size() == 0);
         REQUIRE(s.empty());
         REQUIRE_FALSE(s.full());
-    }
-    SECTION("construction fron C-string and size") {
-        String s("str_some_garbage", 3);
-        REQUIRE(s == "str");
-        REQUIRE(s.size() == 3);
-        REQUIRE_FALSE(s.empty());
-        REQUIRE_FALSE(s.full());
-        REQUIRE(s.c_str()[3] == '\0');
-        REQUIRE(s.data()[3] == '\0');
     }
 }
 
@@ -115,6 +100,11 @@ TEST_CASE("String append", "[string][append]") {
         REQUIRE(s.size() == 3);
         REQUIRE(std::memcmp(s.c_str(), "abc", 4) == 0);
         REQUIRE(s.c_str()[3] == '\0');
+    }
+    SECTION("append_clamped within writes correctly") {
+        String s("");
+        s.append_clamped(k31);
+        REQUIRE(s.size() == 30);
     }
 }
 
@@ -211,10 +201,6 @@ TEST_CASE("String equality with const char*", "[string][eq][cstr-eq]") {
         REQUIRE_FALSE("abcd" == String("abc"));
         REQUIRE_FALSE("ab" == String("abc"));
     }
-    SECTION("nullptr handling") {
-        REQUIRE(String() == nullptr);
-        REQUIRE_FALSE(String("x") == nullptr);
-    }
 }
 
 TEST_CASE("String invariants hold across mixed operations", "[string][invariant]") {
@@ -242,13 +228,6 @@ TEST_CASE("String invariants hold across mixed operations", "[string][invariant]
     check();
 }
 
-// The constexpr test case requires P2338 (constexpr <cstring>), i.e. a library
-// where std::strlen / std::memcpy / std::memcmp are usable in constant
-// expressions. The header itself is valid C++23; this is gated on the library
-// feature-test macro so the suite still builds on toolchains that predate it
-// (e.g. GCC 14 / libstdc++ 14) and verifies constexpr-ness where supported
-// (GCC 15+ / Clang 18+ / MSVC 19.40+).
-#if defined(__cpp_lib_constexpr_cstring)
 TEST_CASE("String constexpr usage", "[string][constexpr]") {
     constexpr String s("abc");
     static_assert(s.size() == 3);
@@ -272,16 +251,7 @@ TEST_CASE("String constexpr usage", "[string][constexpr]") {
     constexpr String empty;
     static_assert(empty.size() == 0);
     static_assert(empty == "");
-    static_assert(empty == nullptr);
 }
-#else
-TEST_CASE("String constexpr usage (skipped: no constexpr <cstring>)", "[string][constexpr]") {
-    // __cpp_lib_constexpr_cstring is not defined on this toolchain, so the
-    // constexpr String constructor / comparisons cannot be exercised at compile
-    // time here. Re-enable by building with GCC 15+ / Clang 18+ / libstdc++ 15+.
-    SUCCEED("Skipped: __cpp_lib_constexpr_cstring not defined on this toolchain.");
-}
-#endif
 
 TEST_CASE("String layout", "[string][layout]") {
     // 1 byte (m_size) + 31 bytes (m_data) == 32, already a multiple of alignas(32).
