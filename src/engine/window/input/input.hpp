@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <string_view>
 #include "config.hpp"
 #include "key.hpp"
 #include "engine/math/float_point.hpp"
@@ -9,7 +11,7 @@ union SDL_Event;
 class Window;
 
 class Input {
-    String textEntered;
+    std::string textEntered;
     FloatPoint mousePos;
     FloatPoint mouseDelta;
     Key lastKeyPressed = Key::unknown;
@@ -35,11 +37,11 @@ public:
     FloatPoint getMouseDelta() const { return mouseDelta; }
 
     Key getLastKeyPressed() const { return lastKeyPressed; }
-    String getTextEntered() const { return textEntered; }
+    std::string_view getTextEntered() const { return textEntered; }
     ///@brief start/stop checking.
     void enableTextInput(const bool flag) { textInputActive = flag; }
-    String getClipboardText();
-    bool setClipboardText(const String text);
+    std::string getClipboardText();
+    bool setClipboardText(const std::string& text);
 
     KeyState getKeyState(const Key key) const noexcept { return keyStates[int(key)]; }
     bool setKeyState(const Key key, const KeyState state) noexcept;

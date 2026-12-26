@@ -18,7 +18,7 @@ void Input::update(const SDL_Event& event) {
         return;
     }
     if (event.type == SDL_EVENT_TEXT_INPUT) {
-        textEntered.append_clamped(event.text.text);
+        textEntered.append(event.text.text);
         return;
     }
 
@@ -99,15 +99,15 @@ bool Input::setKeyState(const Key key, const KeyState state) noexcept {
     return false;
 }
 
-String Input::getClipboardText() {
-    char* raw = SDL_GetClipboardText();
-    if (!raw) return String();
-    String result;
-    result.append_clamped(raw);
-    SDL_free(raw);
-    return result;
+std::string Input::getClipboardText() {
+    struct SdlText {
+        char* raw;
+        ~SdlText() { SDL_free(raw); }
+    };
+    const SdlText text(SDL_GetClipboardText());
+    return std::string(text.raw ? text.raw : "");
 }
-bool Input::setClipboardText(const String text) {
+bool Input::setClipboardText(const std::string& text) {
     return SDL_SetClipboardText(text.c_str());
 }
 
