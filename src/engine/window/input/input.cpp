@@ -5,6 +5,8 @@
 #include <SDL3/SDL_events.h>
 #include "engine/custom_stl/string.hpp"
 
+static constexpr Key operator+(Key a, Key b) { return Key(int(a) + int(b)); };
+
 void Input::triggerWheel(const Key key) {
     uint8_t& st = keyStates[int(key)].state;
     lastKeyPressed = key;
@@ -39,25 +41,22 @@ void Input::update(const SDL_Event& event) {
         return;
     }
 
-    constexpr int KEYBOARD = int(Key::keyboard_begin);
-    constexpr int MOUSE_BTNS = int(Key::mouse_btns_begin) - 1;
-
     Key key = Key::unknown;
     bool pressed = false;
     bool repeated = false;
     uint8_t clicks = 0;
 
     if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
-        key = Key(KEYBOARD + event.key.scancode);
-        if (key < Key::keyboard_begin || key > Key::keyboard_end)
+        key = Key::keyboard_begin + Key(event.key.scancode);
+        if (!keymap::isKeyboard(key))
             return;
         pressed = event.key.down;
         repeated = event.key.repeat;
         clicks = 1;
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        key = Key(MOUSE_BTNS + event.button.button);
-        if (key < Key::mouse_btns_begin || key > Key::mouse_btns_end)
+        key = Key::mouse_btns_begin + Key(event.button.button - 1);
+        if (!keymap::isMouseBtn(key))
             return;
         pressed = event.button.down;
         clicks = event.button.clicks;
@@ -140,17 +139,15 @@ constexpr std::array<const char*, 11> MOUSE_CODES{
 static_assert(int(Key::unknown) == SDL_SCANCODE_UNKNOWN);
 
 std::string_view keymap::getKeyName(const Key key) {
-    if (key >= Key::mouse_begin && key <= Key::mouse_end)
+    if (isMouseBtn(key) || isMouseWheel(key))
         return MOUSE_CODES[int(key) - int(Key::mouse_begin)];
-    if (key >= Key::keyboard_begin && key <= Key::keyboard_end)
-        return SDL_GetScancodeName(SDL_Scancode(key));
-    return ""; //empty, same with SDL
+    return SDL_GetScancodeName(SDL_Scancode(key));
 }
 
 Key keymap::getKeyByName(const std::string_view name) {
     for (int code = 0; code < MOUSE_CODES.size(); ++code) {
         if (name == MOUSE_CODES[code])
-            return Key(int(Key::mouse_begin) + code);
+            return Key::mouse_begin + Key(code);
     } // mb create own keys list later instead of SDL
     return Key(SDL_GetScancodeFromName(String(name).c_str()));
 }
