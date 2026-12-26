@@ -50,5 +50,5 @@ void frontend::drawStarInfo(Level& level) {
 
 void frontend::update(Engine& engine) {
     pw::global::update(engine);
-    x1_btn = engine.getAssets().getAtlas().at(String("x1_btn"));
+    x1_btn = engine.getAssets().getAtlas().at("x1_btn");
 }
