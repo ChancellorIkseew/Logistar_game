@@ -28,8 +28,8 @@ namespace validator {
         else if constexpr (std::is_same_v<T, int8_t>)   return stringToNumber<int8_t>(str);
         else if constexpr (std::is_same_v<T, float>)    return stringToNumber<float>(str);
         else if constexpr (std::is_same_v<T, bool>)     return toBool(str);
-        else if constexpr (std::is_same_v<T, FloatPoint>) return stringToPoint<FloatPoint, int>(str);
-        else if constexpr (std::is_same_v<T, IntPoint>)   return stringToPoint<IntPoint, float>(str);
+        else if constexpr (std::is_same_v<T, FloatPoint>) return stringToPoint<FloatPoint, float>(str);
+        else if constexpr (std::is_same_v<T, IntPoint>)   return stringToPoint<IntPoint, int>(str);
         else {
             static_assert(false, "Unsupported type for validator::to<T>");
             return std::nullopt;
