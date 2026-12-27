@@ -16,7 +16,7 @@ class Input {
     FloatPoint mouseWheelScroll;
     Key lastKeyPressed = Key::unknown;
     bool textInputActive = false;
-    KeyState keyStates[int(Key::count)] = {};
+    uint8_t keyStates[int(Key::count)] = {};
 public:
     Input() = default;
 

@@ -1,16 +1,6 @@
 #pragma once
 #include <cstdint>
 
-struct KeyState {
-    static constexpr uint8_t ACTIVE /*--*/ = 0b1000'0000;
-    static constexpr uint8_t JACTIVE /*-*/ = 0b0100'0000;
-    static constexpr uint8_t RELEASED /**/ = 0b0010'0000;
-    static constexpr uint8_t REPEATED /**/ = 0b0001'0000;
-    static constexpr uint8_t DOUBLED /*-*/ = 0b0000'1000;
-    static constexpr uint8_t ONE_FRAME_FLAGS = JACTIVE | RELEASED | REPEATED | DOUBLED;
-    uint8_t state = 0;
-};
-
 enum class Key : int16_t {
     unknown = 0,
     //======KEYBOARD===================

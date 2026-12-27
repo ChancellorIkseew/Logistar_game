@@ -5,19 +5,28 @@
 #include <SDL3/SDL_events.h>
 #include "engine/custom_stl/string.hpp"
 
+namespace flags {
+    constexpr uint8_t ACTIVE /*--*/ = 0b1000'0000;
+    constexpr uint8_t JACTIVE /*-*/ = 0b0100'0000;
+    constexpr uint8_t RELEASED /**/ = 0b0010'0000;
+    constexpr uint8_t REPEATED /**/ = 0b0001'0000;
+    constexpr uint8_t DOUBLED /*-*/ = 0b0000'1000;
+    constexpr uint8_t ONE_FRAME_FLAGS = JACTIVE | RELEASED | REPEATED | DOUBLED;
+};
+
 static constexpr Key operator+(Key a, Key b) { return Key(int(a) + int(b)); };
 
 void Input::triggerWheel(const Key key) {
-    uint8_t& st = keyStates[int(key)].state;
+    uint8_t& st = keyStates[int(key)];
     lastKeyPressed = key;
-    if (st & KeyState::RELEASED) {
-        st &= ~KeyState::RELEASED;
-        st |= KeyState::REPEATED;
+    if (st & flags::RELEASED) {
+        st &= ~flags::RELEASED;
+        st |= flags::REPEATED;
     }
-    else if (!(st & KeyState::ACTIVE)) {
-        st |= KeyState::JACTIVE;
+    else if (!(st & flags::ACTIVE)) {
+        st |= flags::JACTIVE;
     }
-    st |= KeyState::ACTIVE;
+    st |= flags::ACTIVE;
 }
 
 void Input::update(const SDL_Event& event) {
@@ -65,18 +74,18 @@ void Input::update(const SDL_Event& event) {
         return;
     }
 
-    uint8_t& st = keyStates[int(key)].state;
-    const bool wasActive = (st & KeyState::ACTIVE) != 0;
+    uint8_t& st = keyStates[int(key)];
+    const bool wasActive = (st & flags::ACTIVE) != 0;
     if (pressed) {
         lastKeyPressed = key;
-        if (!wasActive) st |= KeyState::JACTIVE;
-        if (repeated)   st |= KeyState::REPEATED;
-        if (clicks == 2) st |= KeyState::DOUBLED;
-        st |= KeyState::ACTIVE;
+        if (!wasActive) st |= flags::JACTIVE;
+        if (repeated)   st |= flags::REPEATED;
+        if (clicks == 2) st |= flags::DOUBLED;
+        st |= flags::ACTIVE;
     }
     else {
-        if (wasActive)  st |= KeyState::RELEASED;
-        st &= ~KeyState::ACTIVE;
+        if (wasActive)  st |= flags::RELEASED;
+        st &= ~flags::ACTIVE;
     }
 }
 
@@ -89,14 +98,14 @@ void Input::reset(SDL_Window* sdlWindow) {
     constexpr std::array<Key, 4> WHEEL_KEYS = {
         Key::mouse_wh_up, Key::mouse_wh_down, Key::mouse_wh_left, Key::mouse_wh_right };
     for (const Key key : WHEEL_KEYS) {
-        uint8_t& st = keyStates[int(key)].state;
-        if (st & KeyState::ACTIVE) {
-            st &= ~KeyState::ACTIVE;
-            st |= KeyState::RELEASED;
+        uint8_t& st = keyStates[int(key)];
+        if (st & flags::ACTIVE) {
+            st &= ~flags::ACTIVE;
+            st |= flags::RELEASED;
         }
     }
-    for (KeyState& keyState : keyStates) {
-        keyState.state &= ~KeyState::ONE_FRAME_FLAGS;
+    for (uint8_t& state : keyStates) {
+        state &= ~flags::ONE_FRAME_FLAGS;
     }
 
     if (textInputActive && !SDL_TextInputActive(sdlWindow))
@@ -106,22 +115,22 @@ void Input::reset(SDL_Window* sdlWindow) {
 }
 
 bool Input::active(const Key key) const noexcept {
-    return (keyStates[int(key)].state & KeyState::ACTIVE) != 0;
+    return (keyStates[int(key)] & flags::ACTIVE) != 0;
 }
 bool Input::jactive(const Key key) const noexcept {
-    return (keyStates[int(key)].state & KeyState::JACTIVE) != 0;
+    return (keyStates[int(key)] & flags::JACTIVE) != 0;
 }
 bool Input::released(const Key key) const noexcept {
-    return (keyStates[int(key)].state & KeyState::RELEASED) != 0;
+    return (keyStates[int(key)] & flags::RELEASED) != 0;
 }
 bool Input::jactiveOrRepeated(const Key key) const noexcept {
     return jactive(key) || repeated(key);
 }
 bool Input::repeated(const Key key) const noexcept {
-    return (keyStates[int(key)].state & KeyState::REPEATED) != 0;
+    return (keyStates[int(key)] & flags::REPEATED) != 0;
 }
 bool Input::doubleClicked(const Key key) const noexcept {
-    return (keyStates[int(key)].state & KeyState::DOUBLED) != 0;
+    return (keyStates[int(key)] & flags::DOUBLED) != 0;
 }
 
 std::string Input::getClipboardText() {
