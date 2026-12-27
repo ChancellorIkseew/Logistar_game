@@ -32,13 +32,24 @@ tin::Data tin::readFromString(std::string_view text) {
 
 void tin::write(const fs::path& path, const Data& data, const io::Log log) {
     const std::string text = writeToString(data);
-    io::writeFile(path, text, log);
+    io::writeTextFile(path, text, log);
 }
 
 tin::Data tin::read(const fs::path& path, const io::Log log) {
-    const std::string text = io::readFile(path, log);
+    const std::string text = io::readTextFile(path, log);
     const Data data = readFromString(text);
     if (log == io::Log::error_and_success)
         logger.info("Parsed file: {}", path.string());
     return data;
+}
+
+std::vector<std::string> tin::Data::getList(const std::string& key) const {
+    std::vector<std::string> list;
+    if (!data.contains(key))
+        return list;
+    std::string_view text = data.at(key);
+    while (!text.empty()) {
+        list.push_back(std::string(string_util::getLine(text, ',')));
+    }
+    return list;
 }

@@ -17,7 +17,7 @@ struct SpngContextDeleter {
 using SpngContextPtr = std::unique_ptr<spng_ctx, SpngContextDeleter>;
 
 Image png::load(const std::filesystem::path& path) {
-    const std::string blob = io::readFile(path, io::Log::only_error);
+    const std::vector<uint8_t> blob = io::readBinFile(path, io::Log::only_error);
     if (blob.empty()) {
         return Image();
     }
@@ -111,12 +111,11 @@ bool png::save(const std::filesystem::path& path, const Image& image) {
     }
 
     size_t pngSize = 0;
-    void* pngBuf = spng_get_png_buffer(ctx.get(), &pngSize, &err);
+    uint8_t* pngBuf = reinterpret_cast<uint8_t*>(spng_get_png_buffer(ctx.get(), &pngSize, &err));
     if (!pngBuf || err != 0) {
         logger.error("spng_get_png_buffer failed for '{}': {}", path.string(), spng_strerror(err));
         return false;
     }
 
-    const std::string_view blob(static_cast<const char*>(pngBuf), pngSize);
-    return io::writeFile(path, blob);
+    return io::writeBinFile(path, std::span<const uint8_t>(pngBuf, pngSize));
 }

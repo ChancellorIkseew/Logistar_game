@@ -70,7 +70,7 @@ void Audio::loadSound(const std::filesystem::path& path) {
         logger.warning("Track already exists: \"{}\".", name);
         return;
     }
-    std::string blob = io::readFile(path, io::Log::only_error);
+    const std::vector<uint8_t> blob = io::readBinFile(path, io::Log::only_error);
     SDL_IOStream* stream = SDL_IOFromConstMem(blob.data(), blob.size());
     MIX_Audio* audio = MIX_LoadAudio_IO(mixer, stream, false, true);
     if (!audio) {

@@ -277,7 +277,7 @@ GLuint gl::createTexture(const Image& image, const ScaleMode minFilter,
 }
 
 GLuint gl::createShader(const GLenum type, const std::filesystem::path& path) {
-    const std::string source = io::readFile(path, io::Log::only_error);
+    const std::string source = io::readTextFile(path, io::Log::only_error);
     const char* sourcePtr = source.c_str();
 
     const GLuint handle = glCreateShader(type);

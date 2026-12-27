@@ -33,11 +33,11 @@ jtin::Data jtin::readFromString(std::string_view text) {
 
 void jtin::write(const fs::path& path, const jtin::Data& data, const io::Log log) {
     std::string text = writeToString(data);
-    io::writeFile(path, text, log);
+    io::writeTextFile(path, text, log);
 }
 
 jtin::Data jtin::read(const fs::path& path, const io::Log log) {
-    const std::string text = io::readFile(path, log);
+    const std::string text = io::readTextFile(path, log);
     const Data data = readFromString(text);
     if (log == io::Log::error_and_success)
         logger.info("Parsed file: {}", path.string());

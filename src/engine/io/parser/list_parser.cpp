@@ -13,11 +13,11 @@ void list::write(fs::path path, const list::Data& data) {
     for (const auto& str : data) {
         text += str + '\n';
     }
-    io::writeFile(path, text);
+    io::writeTextFile(path, text);
 }
 
 list::Data list::read(fs::path path) {
-    const std::string text = io::readFile(path, io::Log::only_error);
+    const std::string text = io::readTextFile(path, io::Log::only_error);
     std::string_view rest(text);
     list::Data data;
     while (!rest.empty()) {

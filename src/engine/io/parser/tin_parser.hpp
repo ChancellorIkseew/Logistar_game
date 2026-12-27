@@ -39,17 +39,7 @@ namespace tin {
             return validator::to<T>(data.at(key));
         }
 
-        std::vector<std::string> getList(const std::string& key) const {
-            std::vector<std::string> list;
-            if (!data.contains(key)) return list;
-            //
-            std::stringstream ss(data.at(key));
-            std::string line;
-            while (std::getline(ss, line, ',')) {
-                list.push_back(line);
-            }
-            return list;
-        }
+        std::vector<std::string> getList(const std::string& key) const;
 
         auto release() noexcept { return std::move(data); }
 
