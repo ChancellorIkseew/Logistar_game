@@ -41,7 +41,7 @@ private:
     friend Window;
     void update(const SDL_Event& event);
     void reset(SDL_Window* sdlWindow);
-    void triggerWheel(Key key);
+    void triggerKey(Key key, bool active, bool repeated, int clicks);
     t1_disable_copy_and_move(Input)
 };
 

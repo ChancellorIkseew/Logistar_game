@@ -16,17 +16,20 @@ namespace flags {
 
 static constexpr Key operator+(Key a, Key b) { return Key(int(a) + int(b)); };
 
-void Input::triggerWheel(const Key key) {
+void Input::triggerKey(const Key key, const bool active, const bool repeated, const int clicks) {
     uint8_t& st = keyStates[int(key)];
-    lastKeyPressed = key;
-    if (st & flags::RELEASED) {
-        st &= ~flags::RELEASED;
-        st |= flags::REPEATED;
+    const bool wasActive = (st & flags::ACTIVE) != 0;
+    if (active) {
+        lastKeyPressed = key;
+        if (!wasActive)  st |= flags::JACTIVE;
+        if (repeated)    st |= flags::REPEATED;
+        if (clicks == 2) st |= flags::DOUBLED;
+        st |= flags::ACTIVE;
     }
-    else if (!(st & flags::ACTIVE)) {
-        st |= flags::JACTIVE;
+    else {
+        if (wasActive) st |= flags::RELEASED;
+        st &= ~flags::ACTIVE;
     }
-    st |= flags::ACTIVE;
 }
 
 void Input::update(const SDL_Event& event) {
@@ -34,58 +37,28 @@ void Input::update(const SDL_Event& event) {
         const FloatPoint delta(event.wheel.x, event.wheel.y);
         const float dir = (event.wheel.direction == SDL_MOUSEWHEEL_NORMAL) ? 1.f : -1.f;
         mouseWheelScroll += delta * dir;
+        auto triggerWheel = [&](const Key key) { triggerKey(key, true, false, 1); };
         if (delta.y > 0.0f) triggerWheel(Key::mouse_wh_up);
         if (delta.y < 0.0f) triggerWheel(Key::mouse_wh_down);
         if (delta.x > 0.0f) triggerWheel(Key::mouse_wh_right);
         if (delta.x < 0.0f) triggerWheel(Key::mouse_wh_left);
-        return;
     }
     if (event.type == SDL_EVENT_MOUSE_MOTION) {
         mousePos = FloatPoint(event.motion.x, event.motion.y);
         mouseDelta += FloatPoint(event.motion.xrel, event.motion.yrel);
-        return;
     }
     if (event.type == SDL_EVENT_TEXT_INPUT) {
         textEntered.append(event.text.text);
-        return;
     }
-
-    Key key = Key::unknown;
-    bool pressed = false;
-    bool repeated = false;
-    uint8_t clicks = 0;
-
     if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
-        key = Key::keyboard_begin + Key(event.key.scancode);
-        if (!keymap::isKeyboard(key))
-            return;
-        pressed = event.key.down;
-        repeated = event.key.repeat;
-        clicks = 1;
+        const Key key = Key::keyboard_begin + Key(event.key.scancode);
+        if (keymap::isKeyboard(key))
+            triggerKey(key, event.key.down, event.key.repeat, 1);
     }
-    else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        key = Key::mouse_btns_begin + Key(event.button.button - 1);
-        if (!keymap::isMouseBtn(key))
-            return;
-        pressed = event.button.down;
-        clicks = event.button.clicks;
-    }
-    else {
-        return;
-    }
-
-    uint8_t& st = keyStates[int(key)];
-    const bool wasActive = (st & flags::ACTIVE) != 0;
-    if (pressed) {
-        lastKeyPressed = key;
-        if (!wasActive) st |= flags::JACTIVE;
-        if (repeated)   st |= flags::REPEATED;
-        if (clicks == 2) st |= flags::DOUBLED;
-        st |= flags::ACTIVE;
-    }
-    else {
-        if (wasActive)  st |= flags::RELEASED;
-        st &= ~flags::ACTIVE;
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+        const Key key = Key::mouse_btns_begin + Key(event.button.button - 1);
+        if (keymap::isMouseBtn(key))
+            triggerKey(key, event.button.down, false, event.button.clicks);
     }
 }
 
@@ -95,17 +68,12 @@ void Input::reset(SDL_Window* sdlWindow) {
     textEntered.clear();
     lastKeyPressed = Key::unknown;
 
-    constexpr std::array<Key, 4> WHEEL_KEYS = {
-        Key::mouse_wh_up, Key::mouse_wh_down, Key::mouse_wh_left, Key::mouse_wh_right };
-    for (const Key key : WHEEL_KEYS) {
-        uint8_t& st = keyStates[int(key)];
-        if (st & flags::ACTIVE) {
-            st &= ~flags::ACTIVE;
-            st |= flags::RELEASED;
-        }
-    }
     for (uint8_t& state : keyStates) {
         state &= ~flags::ONE_FRAME_FLAGS;
+    }
+    for (int i = int(Key::mouse_wh_up); i <= int(Key::mouse_wh_right); ++i) {
+        // need to reset ACTIVE because wheel does not have release event
+        keyStates[i] &= ~flags::ACTIVE;
     }
 
     if (textInputActive && !SDL_TextInputActive(sdlWindow))
