@@ -80,6 +80,9 @@ public:
     constexpr bool operator==(std::string_view sv) const noexcept {
         return String::view() == sv;
     }
+    constexpr bool operator<(const String& other) const noexcept {
+        return String::view() < other.view();
+    }
 };
 
 template<>

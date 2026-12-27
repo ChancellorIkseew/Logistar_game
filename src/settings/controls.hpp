@@ -1,5 +1,5 @@
 #pragma once
-#include <unordered_map>
+#include <flat_map>
 #include "engine/window/input/key.hpp"
 #include "engine/custom_stl/string.hpp"
 
@@ -15,9 +15,9 @@ struct Binding {
 };
 
 class Controls {
-    static std::unordered_map<String, Binding> bindings;
+    static std::flat_map<String, Binding> bindings;
 public:
-    static const std::unordered_map<String, Binding>& getBindings() { return bindings; }
+    static const std::flat_map<String, Binding>& getBindings() { return bindings; }
     static void writeBindings();
     static void readBindings();
     static void rebind(const String& bindName, Key key);

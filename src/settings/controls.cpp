@@ -1,12 +1,13 @@
 #include "controls.hpp"
 //
+#include <ranges>
 #include "engine/debug/logger.hpp"
 #include "engine/io/parser/tin_parser.hpp"
 #include "engine/window/input/input.hpp"
 
 static std::filesystem::path controls = "controls.tin";
 static debug::Logger logger("controls");
-std::unordered_map<String, Binding> Controls::bindings;
+std::flat_map<String, Binding> Controls::bindings;
 
 void Controls::rebind(const String& bindName, const Key key) {
     if (keymap::isValidForBinding(key))
@@ -47,7 +48,7 @@ void Controls::addBinding(const String& bindName, const Key key) {
 }
 
 void Controls::update(const Input& input) {
-    for (auto& [bindName, binding] : bindings) {
+    for (auto& binding : bindings | std::views::values) {
         binding.active = input.active(binding.key);
         binding.jactive = input.jactive(binding.key);
         binding.released = input.released(binding.key);
